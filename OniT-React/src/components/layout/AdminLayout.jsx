@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { usePlatform } from '../../context/AppContext'
 import { ADMIN_ROLE_PROFILES, computeNeedsAttention } from '../../utils/adminConfig'
+import OniTLogo from '../common/OniTLogo'
 
 const NAV_GROUPS = [
   {
@@ -88,8 +89,7 @@ export default function AdminLayout({ children }) {
   )
 
   function handleLogout() {
-    actions.demoLogout()
-    navigate('/admin/login')
+    actions.demoLogout({ redirectTo: '/admin/login' })
   }
 
   function handleGlobalSearch(e) {
@@ -107,13 +107,19 @@ export default function AdminLayout({ children }) {
         aria-label="Administration navigation"
       >
         <div className="adm-sidebar-head">
-          <Link to="/admin" className="adm-brand" onClick={() => setMobileOpen(false)}>
-            <img src="/logo.svg" alt="" width="26" height="28" />
+          <Link
+            to="/admin"
+            className="adm-brand"
+            aria-label="OniT Admin Console"
+            onClick={() => setMobileOpen(false)}
+          >
+            <OniTLogo
+              variant="dark"
+              size={collapsed ? 'compact' : 'dashboard'}
+              alt=""
+            />
             {!collapsed && (
               <span className="adm-brand-text">
-                <strong>
-                  Oni<span>T</span>
-                </strong>
                 <small>Admin Console</small>
               </span>
             )}

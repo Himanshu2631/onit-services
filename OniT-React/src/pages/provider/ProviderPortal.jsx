@@ -24,7 +24,8 @@ export default function ProviderPortal() {
   const [execJobId, setExecJobId] = useState('')
   const [profileDirty, setProfileDirty] = useState(false)
 
-  const providerId = session?.userId || state.serviceProviders[0].id
+  const isProviderSession = session?.role === ROLE_IDS.PROVIDER
+  const providerId = isProviderSession ? session.userId : state.serviceProviders[0].id
   const provider =
     state.serviceProviders.find((p) => p.id === providerId) || state.serviceProviders[0]
 
@@ -164,6 +165,8 @@ export default function ProviderPortal() {
         <ProviderJobDetailDrawer
           job={detailJob}
           providerId={provider.id}
+          provider={provider}
+          earnings={state.earnings}
           onClose={() => setDetailJobId('')}
           onStartExecution={(j) => setExecJobId(j.id)}
         />

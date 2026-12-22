@@ -1,9 +1,21 @@
 // Pure helpers for Customer Notification Inbox: categorization, contextual actions,
-// relative timestamp formatting, day grouping, and filtering.
+// relative timestamp formatting, day/month grouping, and filtering.
 // Never invents fake timestamps or record IDs.
+
+import {
+  buildMonthOptions,
+  filterItemsByMonth,
+  groupItemsByMonth,
+} from './customerBookings.js'
 
 const MIN_MS = 60000
 const HOUR_MS = 3600000
+const DAY_MS = 86400000
+
+export const NOTIFICATION_PAGE_SIZE = 5
+
+const getNotificationTimestamp = (n) =>
+  typeof n?.createdAt === 'number' && Number.isFinite(n.createdAt) ? n.createdAt : null
 
 export const NOTIFICATION_CATEGORIES = Object.freeze([
   { value: 'all', label: 'All updates' },
@@ -146,4 +158,75 @@ export function groupNotifications(items = [], now = Date.now()) {
   return ['Today', 'Yesterday', 'Earlier']
     .filter((label) => buckets[label].length > 0)
     .map((label) => ({ label, items: buckets[label] }))
+}
+
+export function buildNotificationMonthOptions(items = []) {
+  return buildMonthOptions(items, {
+    getTimestamp: getNotificationTimestamp,
+    fallbackLabel: 'Undated',
+  })
+}
+
+export function filterNotificationsByMonth(items = [], monthKey = 'all') {
+  return filterItemsByMonth(items, monthKey, {
+    getTimestamp: getNotificationTimestamp,
+    fallbackLabel: 'Undated',
+  })
+}
+
+export function groupNotificationsByMonth(items = []) {
+  const sorted = [...items].sort(
+    (a, b) => (getNotificationTimestamp(b) ?? -Infinity) - (getNotificationTimestamp(a) ?? -Infinity),
+  )
+  return groupItemsByMonth(sorted, {
+    getTimestamp: getNotificationTimestamp,
+    fallbackLabel: 'Undated',
+  })
+}
+
+export function groupNotificationsWithinMonth(items = [], now = Date.now()) {
+  const sorted = [...items].sort(
+    (a, b) => (getNotificationTimestamp(b) ?? -Infinity) - (getNotificationTimestamp(a) ?? -Infinity),
+  )
+  const cur = new Date(now)
+  const startToday = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()).getTime()
+  const startYesterday = startToday - DAY_MS
+  const startThisWeek = startToday - 6 * DAY_MS
+
+  const groups = []
+  const map = new Map()
+
+  for (const item of sorted) {
+    const ts = getNotificationTimestamp(item)
+    let key = 'undated'
+    let label = 'Undated'
+    if (ts !== null) {
+      if (ts >= startToday) {
+        key = 'today'
+        label = 'Today'
+      } else if (ts >= startYesterday) {
+        key = 'yesterday'
+        label = 'Yesterday'
+      } else if (ts >= startThisWeek) {
+        key = 'earlier-this-week'
+        label = 'Earlier this week'
+      } else {
+        const d = new Date(ts)
+        key = `date-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        label = d.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      }
+    }
+    if (!map.has(key)) {
+      const entry = { key, label, items: [] }
+      map.set(key, entry)
+      groups.push(entry)
+    }
+    map.get(key).items.push(item)
+  }
+
+  return groups
 }

@@ -5,10 +5,13 @@ import {
   buildPaginationItems,
   computeRequestSummary,
   filterAndSortRequests,
+  formatCompactSchedule,
   getBoardColumns,
   getPriorityMeta,
   getRequestProgressIndex,
   getStatusMeta,
+  getTabCounts,
+  groupRequestRows,
   isAwaitingAssignment,
   isUrgentUnassigned,
 } from '../src/utils/corporateRequests.js'
@@ -126,4 +129,41 @@ test('reconciles with seeded client-201 corporate dataset (48 tickets)', () => {
   const completedTab = filterAndSortRequests({ jobs: corpJobs, historyTab: 'completed' })
   const cancelledTab = filterAndSortRequests({ jobs: corpJobs, historyTab: 'cancelled' })
   assert.equal(activeTab.length + completedTab.length + cancelledTab.length, 48)
+})
+
+test('tab counts, compact schedule formatting, assignment filter, and dynamic grouping work cleanly', () => {
+  const counts = getTabCounts(JOBS, 'all')
+  assert.deepEqual(counts, {
+    all: 5,
+    active: 3,
+    unassigned: 1,
+    completed: 1,
+    cancelled: 1,
+  })
+
+  assert.equal(formatCompactSchedule('22 Dec 2026', '9 am – 11 am', NOW), 'Today · 9–11 AM')
+  assert.equal(formatCompactSchedule('23 Dec 2026', '2 pm – 4 pm', NOW), 'Tomorrow · 2–4 PM')
+  assert.match(formatCompactSchedule('25 Dec 2026', '10 am – 12 pm', NOW), /25 Dec · 10 AM–12 PM/i)
+  assert.match(formatCompactSchedule('5 Jan 2027', '', NOW), /2027/)
+
+  const unassignedOnly = filterAndSortRequests({
+    jobs: JOBS,
+    historyTab: 'unassigned',
+    now: NOW,
+  })
+  assert.deepEqual(unassignedOnly.map((j) => j.id), ['1'])
+
+  const assignedOnly = filterAndSortRequests({
+    jobs: JOBS,
+    assignmentFilter: 'assigned',
+    now: NOW,
+  })
+  assert.deepEqual(assignedOnly.map((j) => j.id), ['3', '2', '4'])
+
+  const groupedBySite = groupRequestRows(JOBS.slice(0, 3), 'site', JOBS)
+  assert.equal(groupedBySite.length, 2)
+  assert.equal(groupedBySite[0].label, 'HQ Noida')
+  assert.equal(groupedBySite[0].totalCount, 3) // total across all filtered JOBS, not just slice
+  assert.equal(groupedBySite[0].items.length, 2)
+  assert.deepEqual(groupRequestRows(JOBS, 'none'), [])
 })

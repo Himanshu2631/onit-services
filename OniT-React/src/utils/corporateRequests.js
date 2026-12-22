@@ -134,6 +134,106 @@ export function getPersonInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
+export function getTabCounts(jobs = [], selectedSiteId = 'all') {
+  const scoped = (Array.isArray(jobs) ? jobs : []).filter(
+    (j) => j && (selectedSiteId === 'all' || j.siteId === selectedSiteId),
+  )
+  return {
+    all: scoped.length,
+    active: scoped.filter((j) => ACTIVE_STATUSES.has(j.status)).length,
+    unassigned: scoped.filter(isAwaitingAssignment).length,
+    completed: scoped.filter((j) => j.status === 'completed').length,
+    cancelled: scoped.filter((j) => j.status === 'cancelled').length,
+  }
+}
+
+export function formatCompactSlot(slot) {
+  if (!slot || typeof slot !== 'string') return ''
+  return slot
+    .replace(/\s*[–-]\s*/g, '–')
+    .replace(/\s*am/gi, ' AM')
+    .replace(/\s*pm/gi, ' PM')
+    .replace(/(\d+)\s+AM–(\d+)\s+AM/g, '$1–$2 AM')
+    .replace(/(\d+)\s+PM–(\d+)\s+PM/g, '$1–$2 PM')
+    .trim()
+}
+
+export function formatCompactSchedule(scheduledDate, scheduledSlot = '', now = Date.now()) {
+  if (!scheduledDate || typeof scheduledDate !== 'string') return 'Not scheduled'
+  const cleanDate = scheduledDate.trim()
+  let dateLabel = cleanDate
+
+  const lower = cleanDate.toLowerCase()
+  if (lower === 'today') {
+    dateLabel = 'Today'
+  } else if (lower === 'tomorrow') {
+    dateLabel = 'Tomorrow'
+  } else {
+    const parsed = Date.parse(cleanDate)
+    if (Number.isFinite(parsed)) {
+      const target = new Date(parsed)
+      const cur = new Date(now)
+      const startTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime()
+      const startToday = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate()).getTime()
+      const diffDays = Math.round((startTarget - startToday) / DAY_MS)
+      if (diffDays === 0) dateLabel = 'Today'
+      else if (diffDays === 1) dateLabel = 'Tomorrow'
+      else {
+        dateLabel = target.toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          ...(target.getFullYear() !== cur.getFullYear() ? { year: 'numeric' } : {}),
+        })
+      }
+    }
+  }
+
+  const slotLabel = formatCompactSlot(scheduledSlot)
+  return slotLabel ? `${dateLabel} · ${slotLabel}` : dateLabel
+}
+
+export function groupRequestRows(rows = [], groupBy = 'none', allFilteredRows = null) {
+  if (!groupBy || groupBy === 'none') return []
+  const labelFor = (job) => {
+    if (groupBy === 'site') return job.siteLabel || 'Unspecified site'
+    if (groupBy === 'service') return getServiceById(job.serviceId)?.name || job.serviceId || 'Other'
+    if (groupBy === 'status') return getStatusMeta(job.status).label
+    return 'All'
+  }
+  const keyFor = (job) => {
+    if (groupBy === 'site') return job.siteId || job.siteLabel || 'none'
+    if (groupBy === 'service') return job.serviceId || 'other'
+    if (groupBy === 'status') return job.status || 'unknown'
+    return 'all'
+  }
+
+  const totalCounts = new Map()
+  for (const row of Array.isArray(allFilteredRows) ? allFilteredRows : rows) {
+    if (!row) continue
+    const k = keyFor(row)
+    totalCounts.set(k, (totalCounts.get(k) || 0) + 1)
+  }
+
+  const groups = []
+  const map = new Map()
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row) continue
+    const key = keyFor(row)
+    if (!map.has(key)) {
+      const entry = {
+        key,
+        label: labelFor(row),
+        totalCount: totalCounts.get(key) || 0,
+        items: [],
+      }
+      map.set(key, entry)
+      groups.push(entry)
+    }
+    map.get(key).items.push(row)
+  }
+  return groups
+}
+
 export function filterAndSortRequests({
   jobs = [],
   sites = [],
@@ -142,6 +242,7 @@ export function filterAndSortRequests({
   statusFilter = 'all',
   serviceFilter = 'all',
   priorityFilter = 'all',
+  assignmentFilter = 'all',
   dateRange = 'all',
   search = '',
   sortBy = 'newest',
@@ -165,8 +266,12 @@ export function filterAndSortRequests({
       if (selectedSiteId !== 'all' && job.siteId !== selectedSiteId) return false
 
       if (historyTab === 'active' && !ACTIVE_STATUSES.has(job.status)) return false
+      if (historyTab === 'unassigned' && !isAwaitingAssignment(job)) return false
       if (historyTab === 'completed' && job.status !== 'completed') return false
       if (historyTab === 'cancelled' && job.status !== 'cancelled') return false
+
+      if (assignmentFilter === 'assigned' && !job.assignedProviderId) return false
+      if (assignmentFilter === 'unassigned' && job.assignedProviderId) return false
 
       if (statusFilter === 'awaiting_assignment') {
         if (!isAwaitingAssignment(job)) return false
@@ -245,11 +350,12 @@ export function buildActiveFilterChips({
   statusFilter = 'all',
   serviceFilter = 'all',
   priorityFilter = 'all',
+  assignmentFilter = 'all',
   dateRange = 'all',
 } = {}) {
   const chips = []
   if (statusFilter === 'awaiting_assignment') {
-    chips.push({ key: 'status', label: 'Awaiting assignment' })
+    chips.push({ key: 'status', label: 'Unassigned' })
   } else if (statusFilter === 'urgent_unassigned') {
     chips.push({ key: 'status', label: 'Urgent unassigned' })
   } else if (statusFilter !== 'all') {
@@ -259,7 +365,12 @@ export function buildActiveFilterChips({
     chips.push({ key: 'service', label: getServiceById(serviceFilter)?.name || serviceFilter })
   }
   if (priorityFilter !== 'all') {
-    chips.push({ key: 'priority', label: priorityFilter })
+    chips.push({ key: 'priority', label: `${priorityFilter} priority` })
+  }
+  if (assignmentFilter === 'assigned') {
+    chips.push({ key: 'assignment', label: 'Assigned' })
+  } else if (assignmentFilter === 'unassigned') {
+    chips.push({ key: 'assignment', label: 'Unassigned' })
   }
   if (dateRange !== 'all') {
     const labelMap = { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days' }

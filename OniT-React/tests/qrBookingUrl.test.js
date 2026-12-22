@@ -1,9 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  DEFAULT_BOOKING_URL,
   QR_HEADING,
   QR_SUPPORTING_TEXT,
+  getQrLinkTarget,
   isLocalOrLoopbackHost,
+  resolveBookingUrl,
   validateBookingUrl,
 } from '../src/utils/qrBooking.js'
 
@@ -68,4 +71,42 @@ test('validateBookingUrl allows explicit test URLs in local development mode', (
   const localDev = validateBookingUrl('http://localhost:5173/services', { isProd: false })
   assert.equal(localDev.valid, true)
   assert.equal(localDev.isLocal, true)
+})
+
+test('resolveBookingUrl defaults to deployed Services URL and preserves valid overrides', () => {
+  assert.equal(DEFAULT_BOOKING_URL, 'https://onit-react.vercel.app/services')
+
+  for (const emptyVal of [undefined, '', '   ']) {
+    const prod = resolveBookingUrl(emptyVal, { isProd: true })
+    assert.equal(prod.valid, true)
+    assert.equal(prod.url, 'https://onit-react.vercel.app/services')
+    assert.equal(prod.isHttps, true)
+    assert.equal(prod.isLocal, false)
+
+    const dev = resolveBookingUrl(emptyVal, { isProd: false })
+    assert.equal(dev.valid, true)
+    assert.equal(dev.url, 'https://onit-react.vercel.app/services')
+  }
+
+  const override = resolveBookingUrl('https://custom.onit.example/services', { isProd: true })
+  assert.equal(override.valid, true)
+  assert.equal(override.url, 'https://custom.onit.example/services')
+
+  const badProdOverride = resolveBookingUrl('http://localhost:5173/services', { isProd: true })
+  assert.equal(badProdOverride.valid, false)
+  assert.equal(badProdOverride.reason, 'https_required')
+})
+
+test('getQrLinkTarget navigates internally for default or same-origin URLs and externally otherwise', () => {
+  const defaultTarget = getQrLinkTarget('https://onit-react.vercel.app/services', 'http://localhost:5173')
+  assert.equal(defaultTarget.isInternal, true)
+  assert.equal(defaultTarget.to, '/services')
+
+  const sameOriginDev = getQrLinkTarget('http://localhost:5173/services?ref=qr', 'http://localhost:5173')
+  assert.equal(sameOriginDev.isInternal, true)
+  assert.equal(sameOriginDev.to, '/services?ref=qr')
+
+  const externalTarget = getQrLinkTarget('https://booking.partner.example/services', 'http://localhost:5173')
+  assert.equal(externalTarget.isInternal, false)
+  assert.equal(externalTarget.href, 'https://booking.partner.example/services')
 })

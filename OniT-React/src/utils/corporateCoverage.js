@@ -3,6 +3,7 @@
 // Never invents coordinates, professional availability, or coverage records.
 
 import { searchPublicTechnicians } from './dispatch.js'
+import { COVERAGE_COORDINATES } from '../data/coverageCoordinates.js'
 
 export function isValidPin(input) {
   return /^\d{6}$/.test(String(input || '').trim())
@@ -232,4 +233,77 @@ export function hasGeographicCoordinates(pincodeCoverage = []) {
       typeof e?.lng === 'number' &&
       Number.isFinite(e.lng),
   )
+}
+
+export function enrichCoverageLocations({
+  pincodeCoverage = [],
+  providers = [],
+  serviceCatalog = [],
+  coordinatesByPin = COVERAGE_COORDINATES,
+} = {}) {
+  return (Array.isArray(pincodeCoverage) ? pincodeCoverage : [])
+    .filter(Boolean)
+    .map((entry) => {
+      const coords =
+        typeof entry.lat === 'number' &&
+        Number.isFinite(entry.lat) &&
+        typeof entry.lng === 'number' &&
+        Number.isFinite(entry.lng)
+          ? { lat: entry.lat, lng: entry.lng, state: entry.state || '' }
+          : coordinatesByPin?.[entry.pincode] || null
+
+      const serviceBreakdown = entry.active
+        ? buildServiceAvailabilityForArea({
+            entry,
+            providers,
+            serviceCatalog,
+            selectedServiceId: 'all',
+          })
+        : []
+
+      // Deduplicated count of unique eligible available professionals across mapped services
+      const uniquePros = entry.active
+        ? getEligibleProvidersForArea(providers, entry.pincode)
+        : []
+
+      return {
+        ...entry,
+        active: Boolean(entry.active),
+        lat: coords?.lat ?? null,
+        lng: coords?.lng ?? null,
+        state: coords?.state || (entry.city === 'New Delhi' ? 'New Delhi' : 'Uttar Pradesh'),
+        hasCoordinates: Boolean(
+          typeof coords?.lat === 'number' &&
+            Number.isFinite(coords.lat) &&
+            typeof coords?.lng === 'number' &&
+            Number.isFinite(coords.lng),
+        ),
+        eligibleCount: entry.active ? uniquePros.length : null,
+        mappedCount: Array.isArray(entry.serviceIds) ? entry.serviceIds.length : 0,
+        serviceBreakdown,
+      }
+    })
+}
+
+export function filterCoverageLocations({
+  locations = [],
+  statusFilter = 'all',
+  serviceId = 'all',
+  query = '',
+} = {}) {
+  const q = String(query || '').trim().toLowerCase()
+  return (Array.isArray(locations) ? locations : []).filter((loc) => {
+    if (!loc) return false
+    if (statusFilter === 'active' && !loc.active) return false
+    if (statusFilter === 'pending' && loc.active) return false
+    if (serviceId && serviceId !== 'all') {
+      if (!loc.active) return false
+      if (!Array.isArray(loc.serviceIds) || !loc.serviceIds.includes(serviceId)) return false
+    }
+    if (q) {
+      const hay = `${loc.pincode || ''} ${loc.areaName || ''} ${loc.city || ''} ${loc.state || ''}`.toLowerCase()
+      if (!hay.includes(q)) return false
+    }
+    return true
+  })
 }

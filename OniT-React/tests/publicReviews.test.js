@@ -5,6 +5,7 @@ import {
   CAROUSEL_AUTOPLAY_MS,
   RATING_LABELS,
   REVIEW_FAQS,
+  REVIEW_TRUST_POINTS,
   buildPublishedSummaries,
   deriveOverallHighlights,
   getManualPageInfo,
@@ -109,16 +110,26 @@ test('rating labels, highlights, and How reviews work FAQs are complete and accu
     'Transparent pricing',
   ])
 
+  assert.deepEqual(REVIEW_TRUST_POINTS, [
+    'Feedback linked to service visits',
+    'Reviews checked before publication',
+    'Transparent rating information',
+  ])
+
   assert.equal(REVIEW_FAQS.length, 4)
+  assert.equal(new Set(REVIEW_FAQS.map((f) => f.id)).size, 4)
   assert.deepEqual(
     REVIEW_FAQS.map((f) => f.q),
     [
       'Who can leave a review?',
-      'Can I review a visit twice?',
+      'Can I review the same service twice?',
       'What happens after I submit a review?',
       'Where does the 4.8 rating come from?',
     ],
   )
+  const afterSubmit = REVIEW_FAQS.find((f) => f.id === 'after-submit')
+  assert.match(afterSubmit?.a || '', /pending review/i)
+  assert.match(afterSubmit?.a || '', /checked before publication/i)
 })
 
 test('pending customer demo reviews stay isolated from published stories and published rating', () => {

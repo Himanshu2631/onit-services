@@ -4,6 +4,7 @@
 
 import { areas, getServiceById } from '../data/catalog.js'
 import { parseLocalCalendarDay } from './customerOverview.js'
+import { resolveProviderJobEarnings } from './providerEarnings.js'
 
 const DAY_MS = 86400000
 
@@ -117,7 +118,7 @@ export function getAuthorizedLocationText(job) {
     : `${areaName} · ${job?.pincode || ''}`.trim()
 }
 
-export function enrichProviderJobs({ jobs = [], earnings = [], providerId, now = Date.now() } = {}) {
+export function enrichProviderJobs({ jobs = [], earnings = [], providerId, provider = null, now = Date.now() } = {}) {
   if (!providerId) return []
   const earnByJob = new Map()
   for (const e of Array.isArray(earnings) ? earnings : []) {
@@ -140,9 +141,8 @@ export function enrichProviderJobs({ jobs = [], earnings = [], providerId, now =
       const acceptedOrLater = ['accepted', 'in_progress', 'completed'].includes(job.status)
       const areaName = Number.isInteger(job.areaIndex) ? areas[job.areaIndex] || '' : ''
       const earning = earnByJob.get(job.id) || null
-      const estimatedEarnings = earning
-        ? Math.round(Number(earning.payoutAmount) || 0)
-        : Math.round(Number(job.payoutAmount) || 0)
+      const earningsInfo = resolveProviderJobEarnings(job, { earning, provider })
+      const estimatedEarnings = earningsInfo.amount
 
       return {
         ...job,
@@ -157,6 +157,7 @@ export function enrichProviderJobs({ jobs = [], earnings = [], providerId, now =
         areaName,
         locationText: getAuthorizedLocationText(job),
         earning,
+        earningsInfo,
         estimatedEarnings,
         searchHaystack: [
           job.ref,

@@ -3,6 +3,7 @@ import { Mail, Phone, MapPin } from 'lucide-react'
 import { serviceCatalog } from '../data/catalog'
 import { COMPANY_FACTS } from '../data/company'
 import { useApp } from '../context/AppContext'
+import OniTLogo from './common/OniTLogo'
 
 export default function Footer() {
   const { open } = useApp()
@@ -13,12 +14,7 @@ export default function Footer() {
         <div className="footer-grid-v2">
           <div className="footer-brand">
             <Link to="/" className="footer-logo-link" aria-label="OniT home">
-              <span className="footer-logo-chip">
-                <img src="/logo.svg" alt="" width="24" height="26" />
-              </span>
-              <span className="footer-logo-word">
-                Oni<span>T</span>
-              </span>
+              <OniTLogo variant="dark" size="footer" alt="" loading="lazy" />
             </Link>
             <p className="footer-brand-desc">
               Home repairs, installations and after-sales service coordination managed by{' '}

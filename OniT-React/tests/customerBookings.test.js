@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  PAST_BOOKINGS_PAGE_SIZE,
+  buildPastMonthOptions,
   filterAndSortBookings,
+  filterPastBookingsByMonth,
   getBookingActions,
   getFriendlyStatusMessage,
   getRelativeDateMeta,
@@ -13,6 +16,7 @@ import {
   platformReducer,
   selectJobsForSession,
 } from '../src/utils/workflow.js'
+import { SERVICE_THUMB_MAP, resolveServiceIdForBooking } from '../src/utils/taskMedia.js'
 
 const DAY = 86400000
 
@@ -69,18 +73,53 @@ test('groupPastBookingsByMonth groups history entries newest month first', () =>
   const nov = new Date(2026, 10, 14, 12, 0, 0).getTime()
   const dec1 = new Date(2026, 11, 18, 12, 0, 0).getTime()
   const dec2 = new Date(2026, 11, 4, 12, 0, 0).getTime()
+  const decPrevYear = new Date(2025, 11, 20, 12, 0, 0).getTime()
 
   const groups = groupPastBookingsByMonth([
-    { id: '1', completedAt: dec1 },
-    { id: '2', completedAt: dec2 },
     { id: '3', completedAt: nov },
+    { id: '1', completedAt: dec1 },
+    { id: '4', completedAt: decPrevYear },
+    { id: '2', completedAt: dec2 },
   ])
 
-  assert.equal(groups.length, 2)
+  assert.equal(groups.length, 3)
+  assert.equal(groups[0].key, '2026-12')
   assert.match(groups[0].label, /December 2026/i)
   assert.deepEqual(groups[0].items.map((i) => i.id), ['1', '2'])
+  assert.equal(groups[1].key, '2026-11')
   assert.match(groups[1].label, /November 2026/i)
   assert.deepEqual(groups[1].items.map((i) => i.id), ['3'])
+  assert.equal(groups[2].key, '2025-12')
+  assert.match(groups[2].label, /December 2025/i)
+  assert.deepEqual(groups[2].items.map((i) => i.id), ['4'])
+})
+
+test('buildPastMonthOptions and filterPastBookingsByMonth handle multiple years and counts dynamically', () => {
+  const jobs = [
+    { id: 'a', completedAt: new Date(2026, 11, 18).getTime() },
+    { id: 'b', completedAt: new Date(2026, 11, 5).getTime() },
+    { id: 'c', updatedAt: new Date(2026, 10, 12).getTime() },
+    { id: 'd', createdAt: new Date(2025, 11, 25).getTime() },
+  ]
+
+  const options = buildPastMonthOptions(jobs)
+  assert.equal(PAST_BOOKINGS_PAGE_SIZE, 5)
+  assert.deepEqual(
+    options.map((o) => ({ key: o.key, count: o.count })),
+    [
+      { key: '2026-12', count: 2 },
+      { key: '2026-11', count: 1 },
+      { key: '2025-12', count: 1 },
+    ],
+  )
+  assert.match(options[0].label, /December 2026/i)
+  assert.match(options[2].label, /December 2025/i)
+
+  assert.deepEqual(filterPastBookingsByMonth(jobs, 'all').map((j) => j.id), ['a', 'b', 'c', 'd'])
+  assert.deepEqual(filterPastBookingsByMonth(jobs, '2026-12').map((j) => j.id), ['a', 'b'])
+  assert.deepEqual(filterPastBookingsByMonth(jobs, '2025-12').map((j) => j.id), ['d'])
+  assert.deepEqual(filterPastBookingsByMonth(jobs, '2026-09'), [])
+  assert.deepEqual(buildPastMonthOptions([]), [])
 })
 
 test('getBookingActions enforces strict status-specific action permissions', () => {
@@ -214,4 +253,36 @@ test('getFriendlyStatusMessage generates accurate copy from actual status and pr
     getFriendlyStatusMessage({ status: 'cancelled', cancelReason: 'Plans changed' }, '', 'CCTV'),
     'Cancelled: Plans changed',
   )
+})
+
+test('resolveServiceIdForBooking maps all 9 categories, legacy aliases, and numeric indices to SERVICE_THUMB_MAP', () => {
+  const expectedNine = [
+    'electrician',
+    'plumber',
+    'carpenter',
+    'ro-services',
+    'kitchen-appliances',
+    'ac-services',
+    'cctv',
+    'digital-lock',
+    'pick-and-drop',
+  ]
+  for (const id of expectedNine) {
+    assert.equal(resolveServiceIdForBooking({ serviceId: id }), id)
+    assert.ok(SERVICE_THUMB_MAP[id]?.startsWith('/service-icons/'))
+  }
+
+  // Legacy aliases and numeric indices from stored localStorage records
+  assert.equal(resolveServiceIdForBooking('ac-repair'), 'ac-services')
+  assert.equal(resolveServiceIdForBooking('plumbing'), 'plumber')
+  assert.equal(resolveServiceIdForBooking('electrical'), 'electrician')
+  assert.equal(resolveServiceIdForBooking({ i: 0 }), 'ac-services')
+  assert.equal(resolveServiceIdForBooking({ i: 1 }), 'plumber')
+  assert.equal(resolveServiceIdForBooking({ i: 2 }), 'electrician')
+  assert.equal(resolveServiceIdForBooking({ i: 4 }), 'kitchen-appliances')
+  assert.equal(resolveServiceIdForBooking({ i: 5 }), 'carpenter')
+
+  // Archived / unknown falls back honestly without mapping to a wrong image
+  assert.equal(SERVICE_THUMB_MAP[resolveServiceIdForBooking('cleaning')], undefined)
+  assert.equal(resolveServiceIdForBooking(null), '')
 })

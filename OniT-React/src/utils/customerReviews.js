@@ -2,6 +2,8 @@
 // draft persistence, moderation metadata, and review history filtering.
 // Never mutates published company ratings or invents review records.
 
+import { buildMonthOptions, filterItemsByMonth } from './customerBookings.js'
+
 export const RATING_LABELS = {
   1: 'Very poor',
   2: 'Poor',
@@ -9,6 +11,39 @@ export const RATING_LABELS = {
   4: 'Good',
   5: 'Excellent',
 }
+
+export const CUSTOMER_RATING_LABELS = Object.freeze({
+  1: 'Poor',
+  2: 'Fair',
+  3: 'Average',
+  4: 'Good',
+  5: 'Excellent',
+})
+
+export const SUBMITTED_REVIEWS_PAGE_SIZE = 6
+
+export const RATING_FILTER_OPTIONS = Object.freeze([
+  { value: 'all', label: 'All ratings' },
+  { value: '5', label: '5 stars' },
+  { value: '4', label: '4 stars' },
+  { value: '3', label: '3 stars' },
+  { value: '2', label: '2 stars' },
+  { value: '1', label: '1 star' },
+])
+
+export const REVIEW_SORT_OPTIONS = Object.freeze([
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'highest', label: 'Highest rating' },
+  { value: 'lowest', label: 'Lowest rating' },
+])
+
+const getReviewTimestamp = (r) =>
+  typeof r?.createdAt === 'number' && Number.isFinite(r.createdAt)
+    ? r.createdAt
+    : typeof r?.updatedAt === 'number' && Number.isFinite(r.updatedAt)
+      ? r.updatedAt
+      : null
 
 export const FEEDBACK_TAGS_BY_BAND = {
   positive: [
@@ -128,6 +163,42 @@ export function filterAndSortCustomerReviews(reviews = [], tab = 'all') {
     return true
   })
   return { items, counts }
+}
+
+export function buildReviewMonthOptions(reviews = []) {
+  return buildMonthOptions(reviews, {
+    getTimestamp: getReviewTimestamp,
+    fallbackLabel: 'Earlier',
+  })
+}
+
+export function filterAndSortSubmittedReviews(
+  reviews = [],
+  { month = 'all', rating = 'all', sortBy = 'newest' } = {},
+) {
+  const byMonth = filterItemsByMonth(reviews, month, {
+    getTimestamp: getReviewTimestamp,
+    fallbackLabel: 'Earlier',
+  })
+  const ratingNum = rating === 'all' ? null : Number(rating)
+  const filtered = ratingNum
+    ? byMonth.filter((r) => Number(r.stars) === ratingNum)
+    : byMonth
+
+  return [...filtered].sort((a, b) => {
+    const ta = getReviewTimestamp(a) ?? 0
+    const tb = getReviewTimestamp(b) ?? 0
+    if (sortBy === 'oldest') return ta - tb
+    if (sortBy === 'highest') {
+      const diff = Number(b.stars || 0) - Number(a.stars || 0)
+      return diff !== 0 ? diff : tb - ta
+    }
+    if (sortBy === 'lowest') {
+      const diff = Number(a.stars || 0) - Number(b.stars || 0)
+      return diff !== 0 ? diff : tb - ta
+    }
+    return tb - ta
+  })
 }
 
 const DRAFT_KEY_PREFIX = 'onit.reviewDrafts.v1.'

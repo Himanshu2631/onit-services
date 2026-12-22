@@ -17,6 +17,115 @@ export const STATUS_GROUPS = Object.freeze([
   { key: 'other', label: 'Other', color: '#94A3B8' },
 ])
 
+export const SERVICE_PERFORMANCE_GROUPS = Object.freeze([
+  {
+    id: 'appliances',
+    label: 'Appliance services',
+    chipLabel: 'Appliances',
+    accent: '#00766C',
+    bg: '#EFFAF7',
+    serviceIds: ['ac-services', 'ro-services', 'kitchen-appliances'],
+  },
+  {
+    id: 'maintenance',
+    label: 'Repairs & maintenance',
+    chipLabel: 'Maintenance',
+    accent: '#2563EB',
+    bg: '#EFF6FF',
+    serviceIds: ['electrician', 'plumber', 'carpenter'],
+  },
+  {
+    id: 'security',
+    label: 'Security & access',
+    chipLabel: 'Security',
+    accent: '#7C3AED',
+    bg: '#F5F3FF',
+    serviceIds: ['cctv', 'digital-lock'],
+  },
+  {
+    id: 'logistics',
+    label: 'Logistics',
+    chipLabel: 'Logistics',
+    accent: '#B45309',
+    bg: '#FFFBEB',
+    serviceIds: ['pick-and-drop'],
+  },
+])
+
+const SERVICE_GROUP_BY_ID = new Map()
+for (const group of SERVICE_PERFORMANCE_GROUPS) {
+  for (const sid of group.serviceIds) {
+    SERVICE_GROUP_BY_ID.set(sid, group)
+  }
+}
+
+export function getServiceGroupMeta(serviceId) {
+  return (
+    SERVICE_GROUP_BY_ID.get(serviceId) || {
+      id: 'other',
+      label: 'Other services',
+      chipLabel: 'Other',
+      accent: '#00766C',
+      bg: '#F5F9F8',
+      serviceIds: [],
+    }
+  )
+}
+
+export function formatPercentLabel(rate) {
+  const num = Number(rate)
+  if (!Number.isFinite(num)) return '0%'
+  const rounded = Number(num.toFixed(1))
+  return Number.isInteger(rounded) ? `${rounded}%` : `${rounded.toFixed(1)}%`
+}
+
+export function groupServicePerformanceRows(rows = []) {
+  const byGroup = new Map()
+  for (const group of SERVICE_PERFORMANCE_GROUPS) {
+    byGroup.set(group.id, { ...group, items: [] })
+  }
+  const extraGroup = {
+    id: 'other',
+    label: 'Other services',
+    chipLabel: 'Other',
+    accent: '#00766C',
+    bg: '#F5F9F8',
+    items: [],
+  }
+
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const meta = getServiceGroupMeta(row?.serviceId)
+    if (byGroup.has(meta.id)) {
+      byGroup.get(meta.id).items.push(row)
+    } else {
+      extraGroup.items.push(row)
+    }
+  }
+
+  const ordered = [...byGroup.values()]
+  if (extraGroup.items.length > 0) ordered.push(extraGroup)
+
+  return ordered
+    .filter((group) => group.items.length > 0)
+    .map((group) => ({
+      ...group,
+      summary: computePerformanceTotals(group.items),
+    }))
+}
+
+export function buildServiceGroupFilterCounts(rows = []) {
+  const safeRows = Array.isArray(rows) ? rows : []
+  const counts = { all: safeRows.length }
+  for (const group of SERVICE_PERFORMANCE_GROUPS) {
+    counts[group.id] = 0
+  }
+  for (const row of safeRows) {
+    const meta = getServiceGroupMeta(row?.serviceId)
+    if (meta.id in counts) counts[meta.id] += 1
+  }
+  return counts
+}
+
 export function formatInr(amount) {
   const num = Number(amount)
   if (!Number.isFinite(num)) return '—'

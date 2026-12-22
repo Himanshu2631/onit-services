@@ -49,7 +49,8 @@ export default function CoverageChecker() {
 
   return (
     <section id="coverage" className="ct-coverage" aria-labelledby="ct-coverage-heading">
-      <div className="ct-wrap ct-cover-grid">
+      <div className="ct-wrap">
+        <div className="ct-coverage-card ct-cover-grid">
         <div>
           <div className="ct-eyebrow">SERVICE COVERAGE</div>
           <h2 id="ct-coverage-heading">Do we serve your area?</h2>
@@ -150,6 +151,7 @@ export default function CoverageChecker() {
               )}
             </div>
           )}
+        </div>
         </div>
       </div>
     </section>

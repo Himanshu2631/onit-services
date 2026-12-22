@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import {
   ArrowLeft,
   Bell,
@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { usePlatform } from '../../context/AppContext'
-import DemoRoleSwitcher from '../auth/DemoRoleSwitcher'
+import OniTLogo from '../common/OniTLogo'
 
 const SIDEBAR_ITEMS = [
   { to: '/customer', label: 'Overview', Icon: HomeIcon, end: true },
@@ -32,7 +32,6 @@ const SIDEBAR_ITEMS = [
 
 export default function CustomerLayout({ children }) {
   const { session, actions, selectors } = usePlatform()
-  const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileRef = useRef(null)
@@ -61,7 +60,6 @@ export default function CustomerLayout({ children }) {
     setProfileOpen(false)
     setDrawerOpen(false)
     actions.demoLogout()
-    navigate('/login')
   }
 
   return (
@@ -71,8 +69,7 @@ export default function CustomerLayout({ children }) {
         <aside className={'cust-sidebar' + (drawerOpen ? ' is-open' : '')} aria-label="Customer navigation">
           <div className="dash-brand-row">
             <Link to="/" className="logo" aria-label="OniT home">
-              <img src="/logo.svg" alt="" width="28" height="30" />
-              Oni<span>T</span>
+              <OniTLogo variant="light" size="dashboard" alt="" />
             </Link>
             <button
               type="button"
@@ -192,9 +189,6 @@ export default function CustomerLayout({ children }) {
                     >
                       My Profile
                     </Link>
-                    <div className="py-1.5 px-1 my-1 border-y border-line">
-                      <DemoRoleSwitcher onSwitched={() => setProfileOpen(false)} />
-                    </div>
                     <button
                       type="button"
                       role="menuitem"

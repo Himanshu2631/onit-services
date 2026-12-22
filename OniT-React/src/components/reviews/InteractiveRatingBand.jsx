@@ -9,13 +9,16 @@ export default function InteractiveRatingBand() {
   const { session, completed, reviews, open } = useApp()
   const navigate = useNavigate()
   const [hoverRating, setHoverRating] = useState(0)
+  const [selectedRating, setSelectedRating] = useState(0)
   const [notice, setNotice] = useState('')
 
   const isCustomer = session?.role === 'customer' && Boolean(session?.userId)
   const eligibleJobs = completed.filter(isEligibleForReview)
   const unreviewedJobs = eligibleJobs.filter((j) => !reviews[j.id])
+  const activeRating = hoverRating || selectedRating
 
   function handleSelectStar(rating) {
+    setSelectedRating(rating)
     if (!isCustomer) {
       navigate('/login/customer?next=/reviews', { state: { from: '/reviews' } })
       return
@@ -34,7 +37,8 @@ export default function InteractiveRatingBand() {
 
   return (
     <section className="rvp-rate-band" aria-labelledby="rvp-rate-heading">
-      <div className="rvp-wrap rvp-rate-inner">
+      <div className="rvp-wrap">
+        <div className="rvp-rate-inner">
         <div>
           <h2 id="rvp-rate-heading">How was your OniT experience?</h2>
           <p>Choose a star rating for a completed visit.</p>
@@ -61,13 +65,14 @@ export default function InteractiveRatingBand() {
             onMouseLeave={() => setHoverRating(0)}
           >
             {[1, 2, 3, 4, 5].map((value) => {
-              const filled = value <= hoverRating
+              const filled = value <= activeRating
               return (
                 <button
                   key={value}
                   type="button"
                   className={'rvp-star-btn' + (filled ? ' is-filled' : '')}
                   aria-label={`Rate ${value} out of 5 — ${RATING_LABELS[value]}`}
+                  aria-pressed={value === selectedRating}
                   onMouseEnter={() => setHoverRating(value)}
                   onFocus={() => setHoverRating(value)}
                   onBlur={() => setHoverRating(0)}
@@ -84,8 +89,9 @@ export default function InteractiveRatingBand() {
             })}
           </div>
           <span className="rvp-star-caption" aria-live="polite">
-            {hoverRating ? RATING_LABELS[hoverRating] : 'Select a rating'}
+            {activeRating ? RATING_LABELS[activeRating] : 'Select a rating'}
           </span>
+        </div>
         </div>
       </div>
     </section>

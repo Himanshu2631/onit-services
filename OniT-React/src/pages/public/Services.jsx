@@ -41,13 +41,15 @@ const FILTER_ICONS = {
 }
 
 export default function ServicesPage() {
-  const { open, state, area, setArea } = useApp()
+  const { open, state, area, setArea, clearArea } = useApp()
   const [searchParams, setSearchParams] = useSearchParams()
   const initialCategory = searchParams.get('category') || ''
 
   const [query, setQuery] = useState('')
   const [activeGroup, setActiveGroup] = useState('all')
-  const [pinQuery, setPinQuery] = useState(state.pincodeCoverage[area]?.pincode || '201014')
+  const [pinQuery, setPinQuery] = useState(
+    Number.isInteger(area) ? state.pincodeCoverage[area]?.pincode || '' : '',
+  )
   const [pinError, setPinError] = useState('')
 
   const [suggestOpen, setSuggestOpen] = useState(false)
@@ -71,11 +73,9 @@ export default function ServicesPage() {
 
   // Synchronize PIN input cleanly with global location context
   useEffect(() => {
-    const synced = state.pincodeCoverage[area]?.pincode
-    if (synced) {
-      setPinQuery(synced)
-      setPinError('')
-    }
+    const synced = Number.isInteger(area) ? state.pincodeCoverage[area]?.pincode || '' : ''
+    setPinQuery(synced)
+    setPinError('')
   }, [area, state.pincodeCoverage])
 
   // Close search suggestions on outside interaction
@@ -124,6 +124,11 @@ export default function ServicesPage() {
   function handlePinChange(raw) {
     const next = raw.replace(/\D/g, '').slice(0, 6)
     setPinQuery(next)
+    if (next === '') {
+      setPinError('')
+      if (Number.isInteger(area)) clearArea()
+      return
+    }
     if (next.length > 0 && next.length < 6) {
       setPinError('Enter a 6-digit PIN code.')
     } else {
@@ -153,7 +158,11 @@ export default function ServicesPage() {
   // Launch existing booking wizard directly at Schedule with exact task & context populated
   function launchBookingForTask(service, taskIdx, overrideQuery) {
     const targetPin =
-      cleanPin.length === 6 ? cleanPin : state.pincodeCoverage[area]?.pincode || '201014'
+      cleanPin.length === 6
+        ? cleanPin
+        : Number.isInteger(area)
+          ? state.pincodeCoverage[area]?.pincode || ''
+          : ''
     const targetLocation = pinMatch?.areaIndex ?? area
 
     let useProviderId = ''
@@ -262,10 +271,20 @@ export default function ServicesPage() {
               inputMode="numeric"
               maxLength={6}
               value={pinQuery}
-              placeholder="PIN code"
+              placeholder="Enter PIN code"
               aria-invalid={Boolean(pinError)}
               onChange={(e) => handlePinChange(e.target.value)}
             />
+            {pinQuery && (
+              <button
+                type="button"
+                className="sv-clear-btn"
+                aria-label="Clear PIN code"
+                onClick={() => handlePinChange('')}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
           </label>
 
           <span className="sv-search-sep" aria-hidden="true" />

@@ -1,8 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  CUSTOMER_RATING_LABELS,
   RATING_LABELS,
+  SUBMITTED_REVIEWS_PAGE_SIZE,
+  buildReviewMonthOptions,
   filterAndSortCustomerReviews,
+  filterAndSortSubmittedReviews,
   getCommentPrompt,
   getModerationMeta,
   getSuggestionsForRating,
@@ -165,4 +169,55 @@ test('selectReviewsForSession isolates review history strictly to signed-in cust
 
   const emptyReviews = selectReviewsForSession(state, { role: 'customer', userId: 'cust-unknown' })
   assert.equal(emptyReviews.length, 0)
+})
+
+test('buildReviewMonthOptions and filterAndSortSubmittedReviews combine month, rating and sort filters', () => {
+  const reviews = [
+    { id: 'r1', stars: 5, createdAt: new Date(2026, 11, 19).getTime() },
+    { id: 'r2', stars: 3, createdAt: new Date(2026, 10, 12).getTime() },
+    { id: 'r3', stars: 4, createdAt: new Date(2026, 10, 28).getTime() },
+    { id: 'r4', stars: 5, createdAt: new Date(2025, 11, 5).getTime() },
+  ]
+
+  assert.equal(SUBMITTED_REVIEWS_PAGE_SIZE, 6)
+  assert.deepEqual(CUSTOMER_RATING_LABELS, {
+    1: 'Poor',
+    2: 'Fair',
+    3: 'Average',
+    4: 'Good',
+    5: 'Excellent',
+  })
+
+  const opts = buildReviewMonthOptions(reviews)
+  assert.deepEqual(
+    opts.map((o) => ({ key: o.key, count: o.count })),
+    [
+      { key: '2026-12', count: 1 },
+      { key: '2026-11', count: 2 },
+      { key: '2025-12', count: 1 },
+    ],
+  )
+  assert.match(opts[0].label, /December 2026/i)
+  assert.match(opts[2].label, /December 2025/i)
+
+  assert.deepEqual(
+    filterAndSortSubmittedReviews(reviews, { month: 'all', rating: '5', sortBy: 'newest' }).map((r) => r.id),
+    ['r1', 'r4'],
+  )
+  assert.deepEqual(
+    filterAndSortSubmittedReviews(reviews, { month: '2026-11', rating: 'all', sortBy: 'oldest' }).map((r) => r.id),
+    ['r2', 'r3'],
+  )
+  assert.deepEqual(
+    filterAndSortSubmittedReviews(reviews, { month: 'all', rating: 'all', sortBy: 'highest' }).map((r) => r.id),
+    ['r1', 'r4', 'r3', 'r2'],
+  )
+  assert.deepEqual(
+    filterAndSortSubmittedReviews(reviews, { month: 'all', rating: 'all', sortBy: 'lowest' }).map((r) => r.id),
+    ['r2', 'r3', 'r1', 'r4'],
+  )
+  assert.deepEqual(
+    filterAndSortSubmittedReviews(reviews, { month: '2026-12', rating: '2', sortBy: 'newest' }),
+    [],
+  )
 })

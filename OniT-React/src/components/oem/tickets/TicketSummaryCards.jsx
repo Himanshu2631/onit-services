@@ -6,7 +6,6 @@ export default function TicketSummaryCards({ summary, quickFilter, onSelect }) {
       key: 'all',
       label: 'Total tickets',
       value: summary.total,
-      sub: 'In current category scope',
       tone: 'is-teal',
       Icon: ClipboardList,
     },
@@ -14,7 +13,6 @@ export default function TicketSummaryCards({ summary, quickFilter, onSelect }) {
       key: 'awaiting',
       label: 'Awaiting assignment',
       value: summary.awaitingAssignment,
-      sub: 'Active unassigned requests',
       tone: 'is-amber',
       Icon: UserRoundSearch,
     },
@@ -22,7 +20,6 @@ export default function TicketSummaryCards({ summary, quickFilter, onSelect }) {
       key: 'in_progress',
       label: 'In progress',
       value: summary.inProgress,
-      sub: 'Currently being serviced',
       tone: 'is-blue',
       Icon: Activity,
     },
@@ -30,7 +27,6 @@ export default function TicketSummaryCards({ summary, quickFilter, onSelect }) {
       key: 'overdue',
       label: 'Overdue',
       value: summary.overdue,
-      sub: 'Active tickets past TAT target',
       tone: 'is-red',
       Icon: TriangleAlert,
     },
@@ -38,7 +34,7 @@ export default function TicketSummaryCards({ summary, quickFilter, onSelect }) {
 
   return (
     <section className="otk-summary-grid" aria-label="Service ticket summary">
-      {cards.map(({ key, label, value, sub, tone, Icon }) => {
+      {cards.map(({ key, label, value, tone, Icon }) => {
         const selected = key !== 'all' && quickFilter === key
         return (
           <button
@@ -49,13 +45,10 @@ export default function TicketSummaryCards({ summary, quickFilter, onSelect }) {
             onClick={() => onSelect(key === quickFilter ? 'all' : key)}
           >
             <span className="otk-kpi-icon" aria-hidden="true">
-              <Icon size={18} strokeWidth={2} />
+              <Icon size={20} strokeWidth={2} />
             </span>
-            <div className="otk-kpi-body">
-              <span className="otk-kpi-label">{label}</span>
-              <strong className="otk-kpi-val tabular-nums">{value}</strong>
-              <small className="otk-kpi-sub">{sub}</small>
-            </div>
+            <strong className="otk-kpi-val tabular-nums">{value}</strong>
+            <span className="otk-kpi-label">{label}</span>
           </button>
         )
       })}

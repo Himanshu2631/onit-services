@@ -66,8 +66,16 @@ export default function FeaturedJobCard({
           </div>
 
           <div className="pjb-feat-earn">
-            <span>Estimated earnings</span>
-            <strong className="tabular-nums">{formatInr(job.estimatedEarnings)}</strong>
+            <span>
+              {job.earningsInfo?.isUnavailable
+                ? 'Provider earnings'
+                : job.earningsInfo?.label || 'Estimated earnings'}
+            </span>
+            <strong className="tabular-nums">
+              {job.earningsInfo?.isUnavailable
+                ? 'Pending calculation'
+                : formatInr(job.earningsInfo?.amount ?? job.estimatedEarnings)}
+            </strong>
           </div>
 
           <div className="pjb-feat-actions">

@@ -98,3 +98,66 @@ test('Dynamic daily summary handles offline, active, incoming and empty states w
   assert.match(buildOverviewDailySummary({ isOnline: true, completedTodayCount: 1 }), /caught up/i)
   assert.match(buildOverviewDailySummary({ isOnline: true }), /ready for new requests/i)
 })
+
+test('Overview recentJobs returns up to 5 completed or cancelled jobs newest first without active jobs', () => {
+  const state = buildInitialPlatformState()
+  const p = state.serviceProviders[0]
+  const now = new Date(2026, 11, 22, 10, 0).getTime()
+  const syntheticJobs = Array.from({ length: 7 }, (_, i) => ({
+    id: `hist-${i}`,
+    ref: `PR-${800 + i}`,
+    serviceId: 'ac',
+    taskLabel: `AC check ${i}`,
+    pincode: '201014',
+    areaIndex: 0,
+    siteLabel: 'Indirapuram',
+    scheduledDate: '2026-12-20',
+    scheduledSlot: '10:00 AM - 12:00 PM',
+    assignedProviderId: p.id,
+    status: i === 6 ? 'cancelled' : 'completed',
+    payoutAmount: 450,
+    createdAt: now - (10 - i) * 3600_000,
+    updatedAt: now - (10 - i) * 3600_000,
+    completedAt: i === 6 ? null : now - (10 - i) * 3600_000,
+  }))
+  const activeJob = {
+    ...syntheticJobs[0],
+    id: 'active-1',
+    ref: 'PR-999',
+    status: 'accepted',
+    scheduledDate: '2026-12-22',
+    scheduledSlot: '12:00 PM - 2:00 PM',
+    completedAt: null,
+  }
+
+  const bundle = computeProviderOverviewBundle({
+    provider: p,
+    jobs: [...syntheticJobs, activeJob],
+    earnings: [],
+    reviews: [],
+    providerKyc: {},
+    providerSupport: [],
+    pincodeCoverage: state.pincodeCoverage,
+    now,
+  })
+
+  assert.equal(bundle.recentJobs.length, 5)
+  assert.equal(bundle.recentJobs.some((j) => j.id === 'active-1'), false)
+  assert.equal(bundle.recentJobs[0].id, 'hist-6')
+
+  // Empty dashboard state remains safe
+  const emptyBundle = computeProviderOverviewBundle({
+    provider: { ...p, availability: 'available' },
+    jobs: [],
+    earnings: [],
+    reviews: [],
+    providerKyc: {},
+    providerSupport: [],
+    pincodeCoverage: state.pincodeCoverage,
+    now,
+  })
+  assert.equal(emptyBundle.recentJobs.length, 0)
+  assert.equal(emptyBundle.todaysSchedule.length, 0)
+  assert.equal(emptyBundle.incomingTotal, 0)
+  assert.equal(emptyBundle.featuredJob, null)
+})

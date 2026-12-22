@@ -46,12 +46,13 @@ function RouteFallback() {
 }
 
 function Overlay() {
-  const { modal, close, area, setArea, reset, update, open, state } = useApp()
+  const { modal, close, area, setArea, clearArea, reset, update, open, state } = useApp()
   switch (modal?.kind) {
     case 'category': {
       const svc = getServiceById(modal.serviceId)
       if (!svc) return null
-      const modalPin = modal.pin || state.pincodeCoverage[area]?.pincode || '201014'
+      const modalPin =
+        modal.pin || (Number.isInteger(area) ? state.pincodeCoverage[area]?.pincode || '' : '')
       return (
         <ServiceCategoryModal
           service={svc}
@@ -96,6 +97,18 @@ function Overlay() {
               selected={area === k}
             />
           ))}
+          {Number.isInteger(area) && (
+            <button
+              type="button"
+              className="outline-btn w-full"
+              onClick={() => {
+                clearArea()
+                close()
+              }}
+            >
+              Clear selected location
+            </button>
+          )}
         </Dialog>
       )
     case 'cancel':

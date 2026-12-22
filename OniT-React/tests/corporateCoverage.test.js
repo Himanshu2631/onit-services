@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { serviceCatalog } from '../src/data/catalog.js'
 import {
   buildCoverageDirectoryRows,
+  enrichCoverageLocations,
+  filterCoverageLocations,
   getCoverageSuggestions,
   getCoverageTabCounts,
   groupCoverageByCity,
@@ -10,6 +12,10 @@ import {
   resolveCoverageLookup,
   resolveInitialCoveragePin,
 } from '../src/utils/corporateCoverage.js'
+import {
+  COVERAGE_COORDINATES,
+  projectLatLngToPercent,
+} from '../src/data/coverageCoordinates.js'
 import { buildInitialPlatformState } from '../src/utils/workflow.js'
 
 const COVERAGE = [
@@ -93,4 +99,59 @@ test('seeded platform coverage dataset reconciles without fake coordinates', () 
   assert.equal(ind.status, 'active')
   assert.ok(ind.eligibleCount > 0)
   assert.equal(ind.mappedCount, 9)
+})
+
+test('enrichCoverageLocations attaches verified Delhi NCR coordinates and deduplicates eligible professionals', () => {
+  const state = buildInitialPlatformState()
+  const enriched = enrichCoverageLocations({
+    pincodeCoverage: state.pincodeCoverage,
+    providers: state.serviceProviders,
+    serviceCatalog,
+    coordinatesByPin: COVERAGE_COORDINATES,
+  })
+
+  assert.equal(enriched.length, 5)
+  for (const loc of enriched) {
+    assert.equal(loc.hasCoordinates, true)
+    assert.ok(loc.lat > 28.5 && loc.lat < 28.8)
+    assert.ok(loc.lng > 77.2 && loc.lng < 77.6)
+  }
+
+  // Pending locations never report fake eligible counts or service breakdowns
+  const pending = enriched.filter((l) => !l.active)
+  assert.equal(pending.length, 2)
+  for (const loc of pending) {
+    assert.equal(loc.eligibleCount, null)
+    assert.deepEqual(loc.serviceBreakdown, [])
+  }
+
+  // Active locations never double-count multi-skill technicians
+  const noida = enriched.find((l) => l.pincode === '201309')
+  const sumPerService = noida.serviceBreakdown.reduce((s, r) => s + r.eligibleCount, 0)
+  assert.ok(noida.eligibleCount <= sumPerService)
+
+  // Synchronized filtering
+  assert.equal(filterCoverageLocations({ locations: enriched, statusFilter: 'active' }).length, 3)
+  assert.equal(filterCoverageLocations({ locations: enriched, statusFilter: 'pending' }).length, 2)
+  assert.equal(filterCoverageLocations({ locations: enriched, serviceId: 'ac-services' }).every((l) => l.active), true)
+  assert.deepEqual(
+    filterCoverageLocations({ locations: enriched, query: '201001' }).map((l) => l.areaName),
+    ['Raj Nagar'],
+  )
+  assert.equal(
+    filterCoverageLocations({ locations: enriched, query: '999999' }).length,
+    0,
+  )
+
+  // Percentage projection places all 5 localities distinctly within bounds
+  const points = enriched.map((l) => ({
+    pincode: l.pincode,
+    ...projectLatLngToPercent(l.lat, l.lng),
+  }))
+  for (const pt of points) {
+    assert.ok(pt.xPct >= 4 && pt.xPct <= 96)
+    assert.ok(pt.yPct >= 6 && pt.yPct <= 94)
+  }
+  const uniqueKeys = new Set(points.map((p) => `${p.xPct},${p.yPct}`))
+  assert.equal(uniqueKeys.size, 5)
 })

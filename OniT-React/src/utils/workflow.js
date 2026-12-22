@@ -9,6 +9,7 @@ import {
   serviceCatalog,
   warrantyDays,
 } from '../data/catalog.js'
+import { buildDemoSessionForRole, isSessionIdValidForRole } from './auth.js'
 import {
   corporateClients,
   customers,
@@ -35,6 +36,7 @@ import {
 } from '../data/mockData.js'
 import { checkProviderEligibility, rankEligibleProviders } from './dispatch.js'
 import { validateCompletionOtp } from './providerAnalytics.js'
+import { computeProviderPayout } from './providerEarnings.js'
 
 const DAY_MS = 86400000
 
@@ -57,7 +59,8 @@ export function buildInitialPlatformState() {
   return {
     version: 2,
     demoSeedVersion: DEMO_SEED_VERSION,
-    area: 0,
+    area: null,
+    locationSelected: false,
     session: null, // { role, userId, name } — strictly demo frontend role switch
     legacyRecords: [],
     legacyReviews: {},
@@ -189,15 +192,18 @@ function pushNotification(state, counters, targetRole, targetUserId, jobId, titl
 }
 
 function computePayout(amount, provider) {
-  const ratio = provider?.payoutRatio ?? 0.72
-  return Math.max(0, Math.round((amount || 0) * ratio))
+  return computeProviderPayout(amount, provider) ?? 0
 }
 
 function makeJobEntry(state, source, payload, now = Date.now()) {
   const svc = getServiceById(payload.serviceId)
   const taskIdx = Number.isInteger(payload.taskIndex) ? payload.taskIndex : 0
   const taskObj = svc?.tasks[taskIdx] || svc?.tasks[0]
-  const areaIndex = Number.isInteger(payload.areaIndex) ? payload.areaIndex : state.area
+  const areaIndex = Number.isInteger(payload.areaIndex)
+    ? payload.areaIndex
+    : Number.isInteger(state.area)
+      ? state.area
+      : 0
   const pincode = payload.pincode || pins[areaIndex] || '201014'
   const amount = Number.isFinite(payload.amount) ? payload.amount : (taskObj?.price ?? 299)
   const advance =
@@ -343,16 +349,28 @@ function makeJobEntry(state, source, payload, now = Date.now()) {
 export function platformReducer(state, action) {
   const now = action.now ?? Date.now()
   switch (action.type) {
-    case 'SET_AREA':
-      return { ...state, area: action.area, lastError: null }
+    case 'SET_AREA': {
+      const hasValidArea = [0, 1, 2].includes(action.area)
+      return {
+        ...state,
+        area: hasValidArea ? action.area : null,
+        locationSelected: hasValidArea,
+        lastError: null,
+      }
+    }
 
     case 'CLEAR_ERROR':
       return { ...state, lastError: null }
 
     case 'DEMO_LOGIN': {
-      const session =
-        action.session ||
-        getDefaultDemoUser(action.role)
+      const targetRole = action.role || action.session?.role
+      const liveDefault = buildDemoSessionForRole(targetRole, state) || getDefaultDemoUser(targetRole)
+      if (!liveDefault) return state
+      const candidate =
+        action.session && action.session.role === targetRole
+          ? action.session
+          : liveDefault
+      const session = isSessionIdValidForRole(candidate, state) ? candidate : liveDefault
       if (!session) return state
       return { ...state, session, lastError: null }
     }
@@ -583,7 +601,13 @@ export function platformReducer(state, action) {
         }
       }
       const provider = state.serviceProviders.find((p) => p.id === effectiveProviderId)
-      const payoutAmount = job.payoutAmount || computePayout(job.amount, provider)
+      const hasValidRecordedPayout =
+        Number.isFinite(job.payoutAmount) &&
+        job.payoutAmount >= 0 &&
+        (job.payoutAmount > 0 || Number(job.amount) === 0)
+      const payoutAmount = hasValidRecordedPayout
+        ? Math.round(job.payoutAmount)
+        : computePayout(job.amount, provider)
 
       const updatedJobs = state.jobs.map((j) =>
         j.id === jobId
@@ -845,7 +869,7 @@ export function platformReducer(state, action) {
     }
 
     case 'ADD_ADDRESS': {
-      const { ownerId, label, addressLine, pincode, areaIndex, isDefault } = action.payload
+      const { ownerId, label, addressLine, parts, pincode, areaIndex, isDefault } = action.payload
       if (!addressLine?.trim() || !/^\d{6}$/.test(String(pincode || ''))) {
         return { ...state, lastError: 'Enter a valid address and 6-digit PIN code.' }
       }
@@ -855,8 +879,9 @@ export function platformReducer(state, action) {
         ownerId,
         label: ['Home', 'Work', 'Other'].includes(label) ? label : 'Other',
         addressLine: addressLine.trim().slice(0, 240),
+        ...(parts && typeof parts === 'object' ? { parts } : {}),
         pincode: String(pincode),
-        areaIndex: Number.isInteger(areaIndex) ? areaIndex : 0,
+        areaIndex: Number.isInteger(areaIndex) ? areaIndex : null,
         isDefault: Boolean(isDefault),
       }
       const existing = state.savedAddresses || []
@@ -874,24 +899,34 @@ export function platformReducer(state, action) {
     }
 
     case 'UPDATE_ADDRESS': {
-      const { id, label, addressLine, pincode, areaIndex } = action.payload
+      const { id, ownerId, label, addressLine, parts, pincode, areaIndex, isDefault } = action.payload
       if (!addressLine?.trim() || !/^\d{6}$/.test(String(pincode || ''))) {
         return { ...state, lastError: 'Enter a valid address and 6-digit PIN code.' }
       }
+      const current = state.savedAddresses || []
+      const target = current.find((a) => a.id === id && (!ownerId || a.ownerId === ownerId))
+      if (!target) return state
+      const promoteDefault = isDefault === true
       return {
         ...state,
         lastError: null,
-        savedAddresses: (state.savedAddresses || []).map((a) =>
-          a.id === id
-            ? {
-                ...a,
-                label: ['Home', 'Work', 'Other'].includes(label) ? label : a.label,
-                addressLine: addressLine.trim().slice(0, 240),
-                pincode: String(pincode),
-                areaIndex: Number.isInteger(areaIndex) ? areaIndex : a.areaIndex,
-              }
-            : a,
-        ),
+        savedAddresses: current.map((a) => {
+          if (a.id === target.id) {
+            return {
+              ...a,
+              label: ['Home', 'Work', 'Other'].includes(label) ? label : a.label,
+              addressLine: addressLine.trim().slice(0, 240),
+              ...(parts && typeof parts === 'object' ? { parts } : {}),
+              pincode: String(pincode),
+              areaIndex: Number.isInteger(areaIndex) ? areaIndex : a.areaIndex,
+              ...(promoteDefault ? { isDefault: true } : {}),
+            }
+          }
+          if (promoteDefault && a.ownerId === target.ownerId) {
+            return { ...a, isDefault: false }
+          }
+          return a
+        }),
       }
     }
 
@@ -1518,11 +1553,14 @@ export function platformReducer(state, action) {
     }
 
     case 'UPDATE_PROVIDER_PROFILE': {
-      const { providerId, name, phone, email, bio } = action.payload
+      const { providerId, name, phone, email, bio, avatarId } = action.payload
       const cleanName = typeof name === 'string' ? name.trim().slice(0, 80) : ''
       if (cleanName.length < 2) {
         return { ...state, lastError: 'Enter a valid display name.' }
       }
+      const allowedAvatars = ['initials', 'teal', 'emerald', 'slate', 'amber', 'forest']
+      const nextAvatarId =
+        typeof avatarId === 'string' && allowedAvatars.includes(avatarId) ? avatarId : null
       const serviceProviders = state.serviceProviders.map((p) =>
         p.id === providerId
           ? {
@@ -1531,6 +1569,7 @@ export function platformReducer(state, action) {
               phone: typeof phone === 'string' ? phone.trim().slice(0, 20) : p.phone,
               email: typeof email === 'string' ? email.trim().slice(0, 120) : p.email,
               bio: typeof bio === 'string' ? bio.trim().slice(0, 240) : (p.bio || ''),
+              ...(nextAvatarId ? { avatarId: nextAvatarId } : {}),
             }
           : p,
       )

@@ -75,8 +75,9 @@ export default function ProviderJobsPage({
         jobs,
         earnings,
         providerId: provider?.id,
+        provider,
       }),
-    [jobs, earnings, provider?.id],
+    [jobs, earnings, provider],
   )
 
   const headerSummary = useMemo(

@@ -5,6 +5,8 @@ import {
   enrichOemTickets,
   filterAndSortOemTickets,
   formatTicketTatBadge,
+  formatTicketTatShort,
+  getOemTabCounts,
 } from '../src/utils/oemTickets.js'
 import { classifyOemWarranty } from '../src/utils/oemAnalytics.js'
 import { buildInitialPlatformState, selectJobsForSession } from '../src/utils/workflow.js'
@@ -89,4 +91,52 @@ test('Combined filters and attention sorting stay consistent across List and Boa
   if (filtered.some((r) => r.isUrgentAttention)) {
     assert.equal(filtered[0].isUrgentAttention, true)
   }
+})
+
+test('formatTicketTatShort formats concise TAT labels for compact rows', () => {
+  assert.deepEqual(
+    formatTicketTatShort({ state: 'overdue', overdueHours: 42.6 }),
+    { text: '42h 36m overdue', tone: 'overdue' },
+  )
+  assert.deepEqual(
+    formatTicketTatShort({ state: 'on_track', remainingHours: 12 }),
+    { text: '12h remaining', tone: 'on_track' },
+  )
+  assert.deepEqual(
+    formatTicketTatShort({ state: 'at_risk', remainingHours: 2.5 }),
+    { text: '2h 30m remaining', tone: 'at_risk' },
+  )
+  assert.deepEqual(
+    formatTicketTatShort({ state: 'resolved_within_target', elapsedHours: 10 }),
+    { text: 'Within target', tone: 'completed' },
+  )
+  assert.deepEqual(
+    formatTicketTatShort({ state: 'resolved_late', overdueHours: 1.5 }),
+    { text: '1h 30m late', tone: 'amber' },
+  )
+  assert.deepEqual(
+    formatTicketTatShort({ state: 'excluded' }),
+    { text: '', tone: 'muted' },
+  )
+})
+
+test('getOemTabCounts and historyTab filter align accurately for All/Active/Unassigned/Completed/Cancelled', () => {
+  const state = buildInitialPlatformState()
+  const oemJobs = selectJobsForSession(state, { role: 'oem', userId: 'oem-301' })
+  const rows = enrichOemTickets({
+    jobs: oemJobs,
+    products: state.products.filter((p) => p.oemId === 'oem-301'),
+    providers: state.serviceProviders,
+  })
+  const counts = getOemTabCounts(rows)
+
+  assert.equal(counts.all, rows.length)
+  assert.equal(counts.active, filterAndSortOemTickets(rows, { historyTab: 'active' }).length)
+  assert.equal(counts.unassigned, filterAndSortOemTickets(rows, { historyTab: 'unassigned' }).length)
+  assert.equal(counts.completed, filterAndSortOemTickets(rows, { historyTab: 'completed' }).length)
+  assert.equal(counts.cancelled, filterAndSortOemTickets(rows, { historyTab: 'cancelled' }).length)
+  assert.ok(filterAndSortOemTickets(rows, { historyTab: 'active' }).every((r) => r.isActive))
+  assert.ok(filterAndSortOemTickets(rows, { historyTab: 'unassigned' }).every((r) => r.isUnassigned))
+  assert.ok(filterAndSortOemTickets(rows, { historyTab: 'completed' }).every((r) => r.status === 'completed'))
+  assert.ok(filterAndSortOemTickets(rows, { historyTab: 'cancelled' }).every((r) => r.status === 'cancelled'))
 })

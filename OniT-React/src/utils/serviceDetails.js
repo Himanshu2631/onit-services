@@ -98,8 +98,8 @@ export function revalidatePreferredProvider({
 export function buildBookingHandoffPayload({
   service,
   taskIndex = 0,
-  pin = '201014',
-  areaIndex = 0,
+  pin = '',
+  areaIndex = null,
   preferredProviderId = '',
   autoAssign = true,
   query = '',
@@ -112,7 +112,7 @@ export function buildBookingHandoffPayload({
     taskId: task?.id || '',
     taskIndex: safeIdx,
     initialStep: 1, // Opens directly at Schedule — no duplicate service/task selection
-    pin: /^\d{6}$/.test(String(pin || '')) ? String(pin) : '201014',
+    pin: /^\d{6}$/.test(String(pin || '')) ? String(pin) : '',
     location: areaIndex,
     preferredProviderId: !autoAssign && preferredProviderId ? preferredProviderId : '',
     q: String(query || '').trim(),
@@ -139,7 +139,7 @@ export function mergeBookingDraftOnTaskChange(
       ? String(prevDraft.pinCode)
       : /^\d{6}$/.test(String(pin || ''))
         ? String(pin)
-        : '201014'
+        : ''
 
   return buildBookingHandoffPayload({
     service,
@@ -158,4 +158,64 @@ export function mergeBookingDraftOnTaskChange(
       formValues: sameCategory && prevDraft.formValues ? prevDraft.formValues : {},
     },
   })
+}
+
+/**
+ * Builds the booking modal payload when a customer explicitly clicks "Book" on an
+ * inline Smart Search professional card. Preserves the selected professional,
+ * service category, matching task, search text and PIN code.
+ * Jumps directly to Schedule (step 1) only when both a valid active catalogue
+ * service and matching task are confirmed and compatible with the provider;
+ * otherwise opens at Service (step 0) so the customer confirms missing choices.
+ */
+export function buildProviderCardBookingPayload({
+  provider,
+  matchedService = null,
+  matchedTaskIndex = 0,
+  pin = '201014',
+  areaIndex = 0,
+  query = '',
+  catalog = [],
+}) {
+  const validPin = /^\d{6}$/.test(String(pin || '')) ? String(pin) : '201014'
+  const cleanQuery = String(query || '').trim()
+  const providerSkills = Array.isArray(provider?.skills) ? provider.skills : []
+  const hasMatchedSkill =
+    Boolean(matchedService?.id) && providerSkills.includes(matchedService.id)
+  const isActiveMatchedService =
+    hasMatchedSkill &&
+    Array.isArray(matchedService?.tasks) &&
+    matchedService.tasks.length > 0 &&
+    (catalog.length === 0 || catalog.some((s) => s.id === matchedService.id))
+
+  if (isActiveMatchedService) {
+    const safeTaskIdx = resolveTaskIndex(matchedService, { taskIndex: matchedTaskIndex })
+    return {
+      ...buildBookingHandoffPayload({
+        service: matchedService,
+        taskIndex: safeTaskIdx,
+        pin: validPin,
+        areaIndex,
+        preferredProviderId: provider?.id || '',
+        autoAssign: !provider?.id,
+        query: cleanQuery,
+      }),
+      ...(provider?.name ? { preferredProviderName: provider.name } : {}),
+    }
+  }
+
+  const fallbackServiceId =
+    providerSkills.find((id) => catalog.length === 0 || catalog.some((s) => s.id === id)) ||
+    catalog[0]?.id ||
+    'ac-services'
+
+  return {
+    serviceId: fallbackServiceId,
+    initialStep: 0,
+    pin: validPin,
+    location: areaIndex,
+    preferredProviderId: provider?.id || '',
+    preferredProviderName: provider?.name || '',
+    q: cleanQuery,
+  }
 }

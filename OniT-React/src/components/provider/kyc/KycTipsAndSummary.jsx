@@ -6,87 +6,77 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  FileCheck,
   Headset,
+  HelpCircle,
   Lightbulb,
+  Minus,
+  Plus,
+  RefreshCw,
   ShieldCheck,
   XCircle,
 } from 'lucide-react'
 import SampleDocumentIllustration from './SampleDocumentIllustration'
 
-export function KycSummaryCard({ summary, copy, correctionItem, onOpenDoc }) {
-  return (
-    <section className="pkyc-card pkyc-summary-card" aria-labelledby="pkyc-sum-heading">
-      <h2 id="pkyc-sum-heading" className="pkyc-side-title">{copy.summaryTitle}</h2>
-      <dl className="pkyc-sum-list">
-        <div>
-          <dt><FileCheck size={16} className="is-blue" aria-hidden="true" />{copy.summarySubmitted}</dt>
-          <dd className="tabular-nums">{summary.submittedCount}/{summary.total}</dd>
-        </div>
-        <div>
-          <dt><ShieldCheck size={16} className="is-green" aria-hidden="true" />{copy.summaryVerified}</dt>
-          <dd className="tabular-nums">{summary.verifiedCount}/{summary.total}</dd>
-        </div>
-        <div>
-          <dt><Clock size={16} className="is-amber" aria-hidden="true" />{copy.summaryAwaiting}</dt>
-          <dd className="tabular-nums">{summary.awaitingCount}</dd>
-        </div>
-        <div>
-          <dt><AlertCircle size={16} className={summary.needsCorrectionCount > 0 ? 'is-red' : 'is-muted'} aria-hidden="true" />{copy.summaryCorrection}</dt>
-          <dd className={'tabular-nums' + (summary.needsCorrectionCount > 0 ? ' is-red' : '')}>
-            {summary.needsCorrectionCount}
-          </dd>
-        </div>
-      </dl>
-
-      {correctionItem && (
-        <button
-          type="button"
-          className="pkyc-fix-btn"
-          onClick={() => onOpenDoc(correctionItem.key)}
-        >
-          <span>{correctionItem.name}</span>
-          <ArrowRight size={14} aria-hidden="true" />
-        </button>
-      )}
-    </section>
-  )
+const FAQ_ICONS = {
+  shield: ShieldCheck,
+  clock: Clock,
+  refresh: RefreshCw,
+  alert: AlertCircle,
 }
 
-export function KycTipsCard({ copy }) {
+export function KycGuidelinesSection({ copy, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
+  const examples = copy.guidelineExamples || []
+
   return (
-    <section className="pkyc-card pkyc-tips-card" aria-labelledby="pkyc-tips-heading">
-      <div className="pkyc-tips-head">
-        <span className="pkyc-tip-icon" aria-hidden="true">
-          <Lightbulb size={18} />
+    <section className="pkyc-guidelines-card" aria-labelledby="pkyc-guide-heading">
+      <button
+        type="button"
+        className="pkyc-guide-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="pkyc-guide-title-wrap">
+          <span className="pkyc-tip-icon" aria-hidden="true">
+            <Lightbulb size={18} />
+          </span>
+          <span className="pkyc-guide-copy">
+            <strong id="pkyc-guide-heading">{copy.tipsTitle}</strong>
+            <small>{copy.tipsSubtitle}</small>
+          </span>
         </span>
-        <h2 id="pkyc-tips-heading" className="pkyc-side-title">{copy.tipsTitle}</h2>
-      </div>
+        <ChevronDown
+          size={18}
+          className={'pkyc-chev' + (open ? ' is-rot' : '')}
+          aria-hidden="true"
+        />
+      </button>
 
-      <div className="pkyc-compare-grid">
-        <figure className="pkyc-compare-item is-good">
-          <SampleDocumentIllustration docKey="identity" compact variant="clear" />
-          <figcaption>
-            <CheckCircle2 size={15} aria-hidden="true" />
-            <span>{copy.clearLabel}</span>
-          </figcaption>
-        </figure>
-        <figure className="pkyc-compare-item is-bad">
-          <SampleDocumentIllustration docKey="identity" compact variant="unclear" />
-          <figcaption>
-            <XCircle size={15} aria-hidden="true" />
-            <span>{copy.unclearLabel}</span>
-          </figcaption>
-        </figure>
-      </div>
-
-      <ul className="pkyc-tips-list">
-        {copy.tips.map((tip, idx) => (
-          <li key={idx}>{tip}</li>
-        ))}
-      </ul>
-
-      <small className="pkyc-tips-note">{copy.tipsDemoNote}</small>
+      {open && (
+        <div className="pkyc-guide-body">
+          <div className="pkyc-guide-grid">
+            {examples.map((ex) => (
+              <figure
+                key={ex.key}
+                className={'pkyc-guide-ex ' + (ex.good ? 'is-good' : 'is-bad')}
+              >
+                <div className="pkyc-guide-frame">
+                  <SampleDocumentIllustration docKey="identity" compact variant={ex.variant} />
+                </div>
+                <figcaption>
+                  {ex.good ? (
+                    <CheckCircle2 size={15} aria-hidden="true" />
+                  ) : (
+                    <XCircle size={15} aria-hidden="true" />
+                  )}
+                  <span>{ex.label}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <small className="pkyc-tips-note">{copy.tipsDemoNote}</small>
+        </div>
+      )}
     </section>
   )
 }
@@ -95,41 +85,73 @@ export function KycHelpAndFaq({ copy }) {
   const [openKey, setOpenKey] = useState('')
 
   return (
-    <div className="pkyc-help-stack">
-      <section className="pkyc-help-card" aria-labelledby="pkyc-help-heading">
-        <span className="pkyc-help-icon" aria-hidden="true">
-          <Headset size={20} />
-        </span>
-        <h2 id="pkyc-help-heading">{copy.helpTitle}</h2>
-        <p>{copy.helpDesc}</p>
-        <Link to="/provider/support" className="pkyc-btn-outline pkyc-help-btn">
-          <span>{copy.helpBtn}</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </section>
+    <section className="pkyc-faq-banner" aria-labelledby="pkyc-faq-heading">
+      <div className="pkyc-faq-grid">
+        {/* Left: Help icon, heading, description & integrated Contact support button */}
+        <div className="pkyc-faq-intro">
+          <span className="pkyc-faq-badge" aria-hidden="true">
+            <HelpCircle size={20} strokeWidth={1.9} />
+          </span>
+          {copy.faqEyebrow && <span className="pkyc-faq-eyebrow">{copy.faqEyebrow}</span>}
+          <h2 id="pkyc-faq-heading">{copy.helpTitle}</h2>
+          <p>{copy.helpDesc}</p>
+          <Link to="/provider/support" className="pkyc-support-btn">
+            <Headset size={15} aria-hidden="true" />
+            <span>{copy.helpBtn}</span>
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
 
-      <section className="pkyc-card pkyc-faq-card" aria-labelledby="pkyc-faq-heading">
-        <h2 id="pkyc-faq-heading" className="pkyc-side-title">{copy.faqTitle}</h2>
-        <ul className="pkyc-faq-list">
+        {/* Right: 4 compact accordion questions (all collapsed by default, one open at a time) */}
+        <div className="pkyc-faq-list">
           {copy.faqs.map((faq) => {
             const isOpen = openKey === faq.key
+            const Icon = FAQ_ICONS[faq.icon] || HelpCircle
+            const panelId = `pkyc-faq-panel-${faq.key}`
+            const triggerId = `pkyc-faq-trigger-${faq.key}`
+
             return (
-              <li key={faq.key} className={isOpen ? 'is-open' : ''}>
+              <div key={faq.key} className={'pkyc-faq-item' + (isOpen ? ' is-open' : '')}>
                 <button
+                  id={triggerId}
                   type="button"
-                  className="pkyc-faq-q"
+                  className="pkyc-faq-trigger"
                   aria-expanded={isOpen}
-                  onClick={() => setOpenKey(isOpen ? '' : faq.key)}
+                  aria-controls={panelId}
+                  onClick={() => setOpenKey((prev) => (prev === faq.key ? '' : faq.key))}
                 >
-                  <span>{faq.q}</span>
-                  <ChevronDown size={16} className={isOpen ? 'is-rot' : ''} aria-hidden="true" />
+                  <span className="pkyc-faq-q-group">
+                    <span className="pkyc-faq-cat-icon" aria-hidden="true">
+                      <Icon size={16} strokeWidth={1.9} />
+                    </span>
+                    <span className="pkyc-faq-q-text">{faq.q}</span>
+                  </span>
+                  <span className="pkyc-faq-toggle" aria-hidden="true">
+                    {isOpen ? (
+                      <Minus size={14} strokeWidth={2.25} />
+                    ) : (
+                      <Plus size={14} strokeWidth={2.25} />
+                    )}
+                  </span>
                 </button>
-                {isOpen && <p className="pkyc-faq-a">{faq.a}</p>}
-              </li>
+
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  className="pkyc-faq-panel"
+                  aria-hidden={!isOpen}
+                  inert={!isOpen ? '' : undefined}
+                >
+                  <div className="pkyc-faq-panel-inner">
+                    <p>{faq.a}</p>
+                  </div>
+                </div>
+              </div>
             )
           })}
-        </ul>
-      </section>
-    </div>
+        </div>
+      </div>
+    </section>
   )
 }

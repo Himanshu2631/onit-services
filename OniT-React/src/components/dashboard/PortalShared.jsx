@@ -1,15 +1,27 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { Bell, AlertCircle, Check } from 'lucide-react'
-import { canAccessRole, ROLE_DEFINITIONS } from '../../data/roles'
 import { areas, getServiceById, pins, serviceCatalog, slots } from '../../data/catalog'
+import { resolveRoleRedirect } from '../../utils/auth'
 import { usePlatform } from '../../context/AppContext'
 import { DataTable, EmptyState, StatusBadge } from '../common/DashboardUI'
 
 export function RoleGuard({ role, children }) {
-  const { session } = usePlatform()
-  if (!canAccessRole(session, role)) {
-    return <Navigate to={ROLE_DEFINITIONS[role].loginPath} replace />
+  const { session, signingOut } = usePlatform()
+  const location = useLocation()
+  const result = resolveRoleRedirect({
+    session,
+    requiredRole: role,
+    isSigningOut: signingOut,
+  })
+  if (!result.allow) {
+    return (
+      <Navigate
+        to={result.redirectTo}
+        replace
+        state={!session && !signingOut ? { from: location.pathname + location.search } : null}
+      />
+    )
   }
   return children
 }
@@ -47,7 +59,9 @@ export function CreateTicketForm({
   const initialAreaIdx = pins.indexOf(initialPin)
   const [serviceId, setServiceId] = useState(validInitialService)
   const [taskIndex, setTaskIndex] = useState(0)
-  const [areaIndex, setAreaIndex] = useState(initialAreaIdx >= 0 ? initialAreaIdx : state.area)
+  const [areaIndex, setAreaIndex] = useState(
+    initialAreaIdx >= 0 ? initialAreaIdx : Number.isInteger(state.area) ? state.area : 0,
+  )
   const [scheduledSlot, setScheduledSlot] = useState(slots[0])
   const [siteLabel, setSiteLabel] = useState(sites[0] || '')
   const [productId, setProductId] = useState(products[0]?.id || '')

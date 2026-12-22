@@ -16,6 +16,21 @@ import { COMPANY_FACTS } from '../data/company.js'
 import { checkProviderEligibility, searchPublicTechnicians } from './dispatch.js'
 import { mergeAssistantContext } from './assistantContext.js'
 import { detectIntentAndEntities } from './assistantIntents.js'
+import { classifyOemWarranty, computeTicketTat } from './oemAnalytics.js'
+import { computeInvoiceSummary, enrichCorporateInvoices } from './corporateInvoices.js'
+import { computeKycSummary } from './providerKyc.js'
+import { formatInr } from './providerEarnings.js'
+import { toLocalDateKey } from './providerJobs.js'
+import {
+  selectAddressesForCustomer,
+  selectComplaintsForSession,
+  selectCustomersForClient,
+  selectEarningsForSession,
+  selectInvoicesForSession,
+  selectJobsForSession,
+  selectReviewsForSession,
+  selectSitesForClient,
+} from './workflow.js'
 
 const DAY_MS = 86400000
 
@@ -23,10 +38,64 @@ const DEFAULT_QUICK_REPLIES = [
   'Find a service',
   'Check availability',
   'Track my booking',
-  'Reschedule booking',
-  'Report repeat issue',
   'Contact support',
 ]
+
+const CUSTOMER_QUICK_REPLIES = [
+  'Book a service',
+  'Track my booking',
+  'Manage saved addresses',
+  'Raise a complaint',
+]
+
+const CLIENT_QUICK_REPLIES = [
+  'Create a service request',
+  'Track active requests',
+  'Upload bulk bookings',
+  'View invoices and payments',
+]
+
+const OEM_QUICK_REPLIES = [
+  'Create a service ticket',
+  'Check warranty status',
+  'View overdue tickets',
+  'Manage technician allocation',
+]
+
+const PROVIDER_QUICK_REPLIES = [
+  'View new job requests',
+  "Check today's schedule",
+  'View earnings',
+  'Check KYC status',
+]
+
+const ACTIVE_STATUS_SET = new Set(['requested', 'under_review', 'assigned', 'accepted', 'in_progress'])
+
+export function getQuickRepliesForRole(role) {
+  if (role === 'customer') return CUSTOMER_QUICK_REPLIES
+  if (role === 'client') return CLIENT_QUICK_REPLIES
+  if (role === 'oem') return OEM_QUICK_REPLIES
+  if (role === 'provider') return PROVIDER_QUICK_REPLIES
+  return DEFAULT_QUICK_REPLIES
+}
+
+export function getRoleDisplayName(session, state) {
+  if (!session) return ''
+  if (session.role === 'client') {
+    const client = state?.corporateClients?.find((c) => c.id === session.userId)
+    return client?.companyName || session.name || ''
+  }
+  if (session.role === 'oem') {
+    const oem = state?.oemCompanies?.find((o) => o.id === session.userId)
+    return oem?.companyName || session.name || ''
+  }
+  if (session.role === 'provider') {
+    const provider = state?.serviceProviders?.find((p) => p.id === session.userId)
+    return (provider?.name || session.name || '').trim()
+  }
+  const customer = state?.customers?.find((c) => c.id === session.userId)
+  return (customer?.name || session.name || '').trim()
+}
 
 function customerBookingsForSession(state, session) {
   if (!session || session.role !== 'customer') return []
@@ -91,16 +160,68 @@ function mapCatalogSummary() {
   }))
 }
 
-export function buildWelcomeMessage(session) {
-  const isCust = session?.role === 'customer'
-  const firstName = isCust ? (session.name || '').split(/\s+/)[0] : ''
+export function buildWelcomeMessage(session, state = null) {
+  const role = session?.role || ''
+  const fullName = getRoleDisplayName(session, state)
+  const firstName = fullName.split(/\s+/)[0] || ''
+
+  if (role === 'customer') {
+    return {
+      id: 'welcome',
+      role: 'assistant',
+      intent: 'greeting',
+      text: firstName
+        ? `Hi ${firstName}! How can I help you today?`
+        : 'Hi! How can I help you today?',
+      quickReplies: CUSTOMER_QUICK_REPLIES,
+      cards: [],
+    }
+  }
+
+  if (role === 'client') {
+    return {
+      id: 'welcome',
+      role: 'assistant',
+      intent: 'greeting',
+      text: fullName
+        ? `Welcome back, ${fullName}! Need help managing your service requests?`
+        : 'Welcome back! Need help managing your service requests?',
+      quickReplies: CLIENT_QUICK_REPLIES,
+      cards: [],
+    }
+  }
+
+  if (role === 'oem') {
+    return {
+      id: 'welcome',
+      role: 'assistant',
+      intent: 'greeting',
+      text: fullName
+        ? `Hi ${fullName}! How can I help with your products and service tickets?`
+        : 'How can I help with your products and service tickets?',
+      quickReplies: OEM_QUICK_REPLIES,
+      cards: [],
+    }
+  }
+
+  if (role === 'provider') {
+    return {
+      id: 'welcome',
+      role: 'assistant',
+      intent: 'greeting',
+      text: firstName
+        ? `Hi ${firstName}! Need help with your jobs or earnings?`
+        : 'Need help with your jobs or earnings?',
+      quickReplies: PROVIDER_QUICK_REPLIES,
+      cards: [],
+    }
+  }
+
   return {
     id: 'welcome',
     role: 'assistant',
     intent: 'greeting',
-    text: firstName
-      ? `Hi ${firstName}! How can I help you today?`
-      : 'Welcome to OniT Assist! How can I help you today?',
+    text: 'Welcome to OniT Assist! How can I help you today?',
     quickReplies: DEFAULT_QUICK_REPLIES,
     cards: [],
   }
@@ -119,14 +240,898 @@ export function buildRescheduleOptions(now = new Date()) {
     .filter((d) => d.slots.length > 0)
 }
 
+function processClientMessage({ intent, entities, context, state, session, portalScope, now }) {
+  const clientId = session.userId
+  const client = (state.corporateClients || []).find((c) => c.id === clientId) || null
+  const sites = selectSitesForClient(state, clientId)
+  const siteIdFilter =
+    portalScope?.role === 'client' &&
+    portalScope?.userId === clientId &&
+    portalScope?.siteId &&
+    portalScope.siteId !== 'all'
+      ? portalScope.siteId
+      : 'all'
+  const selectedSite = siteIdFilter !== 'all' ? sites.find((s) => s.id === siteIdFilter) || null : null
+  const scopeTag = selectedSite ? ` (${selectedSite.label})` : ''
+
+  const allJobs = selectJobsForSession(state, session)
+  const scopedJobs = siteIdFilter === 'all' ? allJobs : allJobs.filter((j) => j.siteId === siteIdFilter)
+  const activeJobs = scopedJobs.filter((j) => ACTIVE_STATUS_SET.has(j.status))
+  const unassignedJobs = activeJobs.filter((j) => !j.assignedProviderId)
+  const clientInvoices = selectInvoicesForSession(state, session)
+  const clientComplaints = selectComplaintsForSession(state, session)
+  const enrichedInvoices = enrichCorporateInvoices({
+    invoices: clientInvoices,
+    jobs: allJobs,
+    selectedSiteId: siteIdFilter,
+    now,
+  })
+  const invoiceSummary = computeInvoiceSummary(enrichedInvoices)
+  const activePinCount = (state.pincodeCoverage || []).filter((p) => p.active).length
+
+  if (intent === 'greeting') {
+    const companyName = client?.companyName || session.name || ''
+    return {
+      intent,
+      text: companyName
+        ? `Welcome back, ${companyName}! Need help managing your service requests${scopeTag}?`
+        : 'Welcome back! Need help managing your service requests?',
+      cards: [],
+      quickReplies: CLIENT_QUICK_REPLIES,
+      context: mergeAssistantContext(context, { lastIntent: intent, pendingAction: '', unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_create_request') {
+    return {
+      intent,
+      text: `Ready to raise a new service request${scopeTag}. Open the request form or jump to Service Requests.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Create a service request',
+          stats: [
+            { label: 'Active requests', value: activeJobs.length },
+            { label: 'Registered sites', value: sites.filter((s) => !s.archived).length },
+          ],
+          actions: [
+            { label: 'Create request', portalAction: { role: 'client', action: 'new_request' }, primary: true },
+            { label: 'Service Requests', to: '/client/tickets' },
+          ],
+        },
+      ],
+      quickReplies: ['Track active requests', 'Upload bulk bookings', 'Check service coverage'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_active_requests') {
+    return {
+      intent,
+      text: `You currently have ${activeJobs.length} active service request${activeJobs.length === 1 ? '' : 's'}${scopeTag} (${unassignedJobs.length} unassigned).`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Active service requests${scopeTag}`,
+          stats: [
+            { label: 'Active', value: activeJobs.length },
+            { label: 'Unassigned', value: unassignedJobs.length },
+            { label: 'Total requests', value: scopedJobs.length },
+          ],
+          actions: [
+            { label: 'Open Service Requests', to: '/client/tickets', primary: true },
+            { label: 'Create request', portalAction: { role: 'client', action: 'new_request' } },
+          ],
+        },
+      ],
+      quickReplies: ['View invoices and payments', 'Upload bulk bookings', 'Check service coverage'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_bulk_booking') {
+    return {
+      intent,
+      text: 'Upload multiple service requests at once from the Bulk Booking workspace using the CSV template.',
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Bulk Booking',
+          stats: [
+            { label: 'Active sites', value: sites.filter((s) => !s.archived).length },
+          ],
+          actions: [
+            { label: 'Open Bulk Booking', to: '/client/bulk-booking', primary: true },
+            { label: 'Service Requests', to: '/client/tickets' },
+          ],
+        },
+      ],
+      quickReplies: ['Create a service request', 'Check service coverage', 'Track active requests'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_coverage') {
+    return {
+      intent,
+      text: entities.pincode
+        ? `Open Service Coverage to verify eligibility for PIN ${entities.pincode} across ${activePinCount} active demo area${activePinCount === 1 ? '' : 's'}.`
+        : `Currently ${activePinCount} active demo PIN area${activePinCount === 1 ? '' : 's'} are available in Service Coverage.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'PIN code service coverage',
+          stats: [
+            { label: 'Active areas', value: activePinCount },
+            { label: 'Active sites', value: sites.filter((s) => !s.archived).length },
+          ],
+          actions: [
+            { label: 'Check service coverage', to: '/client/coverage', primary: true },
+            { label: 'Sites & Customers', to: '/client/sites' },
+          ],
+        },
+      ],
+      quickReplies: ['Create a service request', 'Track active requests', 'View invoices and payments'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_invoices') {
+    const outstanding = invoiceSummary.totalOutstanding || 0
+    return {
+      intent,
+      text: `You have ${formatInr(outstanding)} outstanding${scopeTag} across ${invoiceSummary.unpaidCount + invoiceSummary.overdueCount} unpaid/overdue invoice${invoiceSummary.unpaidCount + invoiceSummary.overdueCount === 1 ? '' : 's'}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Invoices & payments${scopeTag}`,
+          stats: [
+            { label: 'Outstanding', value: formatInr(outstanding) },
+            { label: 'Overdue', value: invoiceSummary.overdueCount },
+            { label: 'Paid', value: invoiceSummary.paidCount },
+          ],
+          actions: [
+            { label: 'View Invoices', to: '/client/invoices', primary: true },
+            { label: 'Reports', to: '/client/reports' },
+          ],
+        },
+      ],
+      quickReplies: ['Track active requests', 'Create a service request', 'Check service coverage'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_complaints') {
+    const scopedJobIds = new Set(scopedJobs.map((j) => j.id))
+    const scopedComplaints = siteIdFilter === 'all'
+      ? clientComplaints
+      : clientComplaints.filter((c) => scopedJobIds.has(c.jobId))
+    const openComplaints = scopedComplaints.filter((c) => c.status !== 'resolved' && c.status !== 'closed').length
+    return {
+      intent,
+      text: `There ${openComplaints === 1 ? 'is' : 'are'} ${openComplaints} unresolved complaint${openComplaints === 1 ? '' : 's'}${scopeTag}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Complaints${scopeTag}`,
+          stats: [
+            { label: 'Unresolved', value: openComplaints },
+            { label: 'Total logged', value: scopedComplaints.length },
+          ],
+          actions: [
+            { label: 'Open Complaints', to: '/client/complaints', primary: true },
+            { label: 'Service Requests', to: '/client/tickets' },
+          ],
+        },
+      ],
+      quickReplies: ['Track active requests', 'View invoices and payments', 'Create a service request'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_sites') {
+    const activeSitesCount = sites.filter((s) => !s.archived).length
+    const customerCount = selectCustomersForClient(state, clientId).length
+    return {
+      intent,
+      text: `You manage ${activeSitesCount} active site${activeSitesCount === 1 ? '' : 's'} and ${customerCount} customer record${customerCount === 1 ? '' : 's'}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Sites & Customers',
+          stats: [
+            { label: 'Active sites', value: activeSitesCount },
+            { label: 'Customers', value: customerCount },
+          ],
+          actions: [
+            { label: 'Manage Sites & Customers', to: '/client/sites', primary: true },
+            { label: 'Check coverage', to: '/client/coverage' },
+          ],
+        },
+      ],
+      quickReplies: ['Create a service request', 'Check service coverage', 'Track active requests'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'client_reports') {
+    return {
+      intent,
+      text: `View service demand, resolution times, and category performance${scopeTag} in Reports.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Reports & Analytics',
+          stats: [
+            { label: 'Requests in scope', value: scopedJobs.length },
+            { label: 'Active', value: activeJobs.length },
+          ],
+          actions: [
+            { label: 'Open Reports', to: '/client/reports', primary: true },
+            { label: 'View Invoices', to: '/client/invoices' },
+          ],
+        },
+      ],
+      quickReplies: ['View invoices and payments', 'Track active requests', 'Create a service request'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'human_support') {
+    return {
+      intent,
+      text: 'Here are OniT’s verified support options. You can also manage corporate escalations under Complaints.',
+      cards: [
+        {
+          type: 'support',
+          phoneDisplay: COMPANY_FACTS.phoneDisplay,
+          phoneHref: COMPANY_FACTS.phoneHref,
+          email: COMPANY_FACTS.email,
+          address: COMPANY_FACTS.address,
+          isCustomer: false,
+        },
+      ],
+      quickReplies: ['Track active requests', 'View invoices and payments', 'Create a service request'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  return {
+    intent: 'unknown',
+    text: 'I can help you create service requests, track active jobs, upload bulk bookings, check coverage, or review invoices.',
+    cards: [
+      {
+        type: 'role_nav',
+        title: 'Corporate quick links',
+        stats: [],
+        actions: [
+          { label: 'Service Requests', to: '/client/tickets', primary: true },
+          { label: 'Invoices', to: '/client/invoices' },
+          { label: 'Service Coverage', to: '/client/coverage' },
+        ],
+      },
+    ],
+    quickReplies: CLIENT_QUICK_REPLIES,
+    context: mergeAssistantContext(context, { lastIntent: 'unknown', unknownStreak: (context.unknownStreak || 0) + 1 }),
+  }
+}
+
+function processOemMessage({ intent, entities, context, state, session, portalScope, now }) {
+  const oemId = session.userId
+  const oem = (state.oemCompanies || []).find((o) => o.id === oemId) || null
+  const categoryFilter =
+    portalScope?.role === 'oem' &&
+    portalScope?.userId === oemId &&
+    portalScope?.category &&
+    portalScope.category !== 'all'
+      ? portalScope.category
+      : 'all'
+  const categoryName = categoryFilter !== 'all' ? getServiceById(categoryFilter)?.name || categoryFilter : ''
+  const scopeTag = categoryName ? ` (${categoryName})` : ''
+
+  const allJobs = selectJobsForSession(state, session)
+  const scopedJobs = categoryFilter === 'all' ? allJobs : allJobs.filter((j) => j.serviceId === categoryFilter)
+  const activeJobs = scopedJobs.filter((j) => ACTIVE_STATUS_SET.has(j.status))
+  const unassignedJobs = activeJobs.filter((j) => !j.assignedProviderId)
+
+  const products = (state.products || []).filter((p) => p.oemId === oemId && !p.archived)
+  const scopedProducts = categoryFilter === 'all' ? products : products.filter((p) => p.serviceId === categoryFilter)
+  const productIds = new Set(scopedProducts.map((p) => p.id))
+  const spareParts = (state.spareParts || []).filter((sp) => productIds.has(sp.productId))
+  const partsUsage = (state.partsUsage || []).filter(
+    (u) => u.oemId === oemId && (categoryFilter === 'all' || productIds.has(u.productId)),
+  )
+
+  const warrantyCounts = { in_warranty: 0, out_of_warranty: 0, pending_verification: 0 }
+  let overdueCount = 0
+  let atRiskCount = 0
+  for (const job of scopedJobs) {
+    const bucket = classifyOemWarranty(job)
+    if (bucket in warrantyCounts) warrantyCounts[bucket] += 1
+    const tat = computeTicketTat(job, now)
+    if (tat.state === 'overdue') overdueCount += 1
+    else if (tat.state === 'at_risk') atRiskCount += 1
+  }
+
+  if (intent === 'greeting') {
+    const oemName = oem?.companyName || session.name || ''
+    return {
+      intent,
+      text: oemName
+        ? `Hi ${oemName}! How can I help with your products and service tickets${scopeTag}?`
+        : 'How can I help with your products and service tickets?',
+      cards: [],
+      quickReplies: OEM_QUICK_REPLIES,
+      context: mergeAssistantContext(context, { lastIntent: intent, pendingAction: '', unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_create_ticket') {
+    return {
+      intent,
+      text: `Ready to create a product service ticket${scopeTag}. Open the ticket wizard or review existing Service Tickets.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Create a service ticket',
+          stats: [
+            { label: 'Active products', value: scopedProducts.length },
+            { label: 'Open tickets', value: activeJobs.length },
+          ],
+          actions: [
+            { label: 'Create Ticket', portalAction: { role: 'oem', action: 'create_ticket' }, primary: true },
+            { label: 'Service Tickets', to: '/oem/tickets' },
+          ],
+        },
+      ],
+      quickReplies: ['Check warranty status', 'View overdue tickets', 'Manage technician allocation'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_warranty') {
+    return {
+      intent,
+      text: `Here is the warranty classification snapshot${scopeTag}: ${warrantyCounts.in_warranty} in warranty, ${warrantyCounts.pending_verification} pending verification, and ${warrantyCounts.out_of_warranty} out of warranty.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Warranty status${scopeTag}`,
+          stats: [
+            { label: 'In warranty', value: warrantyCounts.in_warranty },
+            { label: 'Pending verify', value: warrantyCounts.pending_verification },
+            { label: 'Expired', value: warrantyCounts.out_of_warranty },
+          ],
+          actions: [
+            { label: 'Open Warranty Management', to: '/oem/warranty', primary: true },
+            { label: 'Service Tickets', to: '/oem/tickets' },
+          ],
+        },
+      ],
+      quickReplies: ['View overdue tickets', 'Manage technician allocation', 'Check spare parts and materials'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_overdue') {
+    return {
+      intent,
+      text: `TAT monitoring${scopeTag} shows ${overdueCount} overdue ticket${overdueCount === 1 ? '' : 's'} and ${atRiskCount} approaching deadline.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `TAT monitoring${scopeTag}`,
+          stats: [
+            { label: 'Overdue', value: overdueCount },
+            { label: 'At risk', value: atRiskCount },
+            { label: 'Active tickets', value: activeJobs.length },
+          ],
+          actions: [
+            { label: 'View TAT Monitoring', to: '/oem/tat', primary: true },
+            { label: 'Technician Allocation', to: '/oem/allocation' },
+          ],
+        },
+      ],
+      quickReplies: ['Manage technician allocation', 'Check warranty status', 'Create a service ticket'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_allocation') {
+    return {
+      intent,
+      text: `There ${unassignedJobs.length === 1 ? 'is' : 'are'} ${unassignedJobs.length} active ticket${unassignedJobs.length === 1 ? '' : 's'}${scopeTag} awaiting technician assignment.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Technician allocation${scopeTag}`,
+          stats: [
+            { label: 'Unassigned', value: unassignedJobs.length },
+            { label: 'Active tickets', value: activeJobs.length },
+          ],
+          actions: [
+            { label: 'Open Technician Allocation', to: '/oem/allocation', primary: true },
+            { label: 'Service Coverage', to: '/oem/coverage' },
+          ],
+        },
+      ],
+      quickReplies: ['View overdue tickets', 'Check spare parts and materials', 'Create a service ticket'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_parts') {
+    return {
+      intent,
+      text: `Tracking ${spareParts.length} compatible spare part${spareParts.length === 1 ? '' : 's'} and ${partsUsage.length} consumption record${partsUsage.length === 1 ? '' : 's'}${scopeTag}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Parts & materials${scopeTag}`,
+          stats: [
+            { label: 'Spare parts', value: spareParts.length },
+            { label: 'Usage records', value: partsUsage.length },
+          ],
+          actions: [
+            { label: 'Open Parts & Materials', to: '/oem/parts', primary: true },
+            { label: 'Products', to: '/oem/products' },
+          ],
+        },
+      ],
+      quickReplies: ['Check warranty status', 'View overdue tickets', 'Create a service ticket'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_invoices') {
+    const oemInvoices = selectInvoicesForSession(state, session)
+    const scopedJobIds = new Set(scopedJobs.map((j) => j.id))
+    const scopedInvoices =
+      categoryFilter === 'all' ? oemInvoices : oemInvoices.filter((inv) => scopedJobIds.has(inv.jobId))
+    const unpaid = scopedInvoices.filter((inv) => inv.status !== 'paid' && inv.status !== 'void')
+    const outstanding = unpaid.reduce((sum, inv) => sum + Math.max(0, Number(inv.balanceDue ?? inv.total ?? 0) || 0), 0)
+    return {
+      intent,
+      text: `Found ${unpaid.length} unpaid/overdue OEM invoice${unpaid.length === 1 ? '' : 's'}${scopeTag} totaling ${formatInr(outstanding)}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Invoices & payments${scopeTag}`,
+          stats: [
+            { label: 'Outstanding', value: formatInr(outstanding) },
+            { label: 'Open invoices', value: unpaid.length },
+          ],
+          actions: [
+            { label: 'Open Invoices', to: '/oem/invoices', primary: true },
+            { label: 'MIS Reports', to: '/oem/reports' },
+          ],
+        },
+      ],
+      quickReplies: ['Check spare parts and materials', 'View overdue tickets', 'Check warranty status'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_coverage') {
+    const activeAreas = (state.pincodeCoverage || []).filter((p) => p.active).length
+    return {
+      intent,
+      text: entities.pincode
+        ? `Check product category support and eligible technicians for PIN ${entities.pincode} in Service Coverage.`
+        : `Review product eligibility across ${activeAreas} active demo PIN area${activeAreas === 1 ? '' : 's'}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Service Coverage',
+          stats: [{ label: 'Active areas', value: activeAreas }],
+          actions: [
+            { label: 'Open Service Coverage', to: '/oem/coverage', primary: true },
+            { label: 'Technician Allocation', to: '/oem/allocation' },
+          ],
+        },
+      ],
+      quickReplies: ['Manage technician allocation', 'Create a service ticket', 'Check warranty status'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_products') {
+    return {
+      intent,
+      text: `You have ${scopedProducts.length} active registered product model${scopedProducts.length === 1 ? '' : 's'}${scopeTag}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Product catalogue${scopeTag}`,
+          stats: [
+            { label: 'Models', value: scopedProducts.length },
+            { label: 'Compatible parts', value: spareParts.length },
+          ],
+          actions: [
+            { label: 'Open Products', to: '/oem/products', primary: true },
+            { label: 'Parts & Materials', to: '/oem/parts' },
+          ],
+        },
+      ],
+      quickReplies: ['Create a service ticket', 'Check warranty status', 'Check spare parts and materials'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_bulk_tickets') {
+    return {
+      intent,
+      text: 'Upload multiple product service tickets together in the Bulk Tickets workspace.',
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Bulk Tickets',
+          stats: [{ label: 'Active models', value: scopedProducts.length }],
+          actions: [
+            { label: 'Open Bulk Tickets', to: '/oem/bulk-tickets', primary: true },
+            { label: 'Service Tickets', to: '/oem/tickets' },
+          ],
+        },
+      ],
+      quickReplies: ['Create a service ticket', 'View overdue tickets', 'Manage technician allocation'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_reports') {
+    return {
+      intent,
+      text: `Explore service volumes, warranty breakdown, TAT performance, and parts spend${scopeTag} in MIS Reports.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'MIS Reports',
+          stats: [
+            { label: 'Tickets in scope', value: scopedJobs.length },
+            { label: 'Overdue', value: overdueCount },
+          ],
+          actions: [
+            { label: 'Open MIS Reports', to: '/oem/reports', primary: true },
+            { label: 'Invoices', to: '/oem/invoices' },
+          ],
+        },
+      ],
+      quickReplies: ['View overdue tickets', 'Check warranty status', 'Check spare parts and materials'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'oem_tickets') {
+    return {
+      intent,
+      text: `You have ${activeJobs.length} active ticket${activeJobs.length === 1 ? '' : 's'}${scopeTag} (${unassignedJobs.length} unassigned, ${overdueCount} overdue).`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: `Service Tickets${scopeTag}`,
+          stats: [
+            { label: 'Active', value: activeJobs.length },
+            { label: 'Unassigned', value: unassignedJobs.length },
+            { label: 'Overdue', value: overdueCount },
+          ],
+          actions: [
+            { label: 'Open Service Tickets', to: '/oem/tickets', primary: true },
+            { label: 'Create Ticket', portalAction: { role: 'oem', action: 'create_ticket' } },
+          ],
+        },
+      ],
+      quickReplies: ['Check warranty status', 'View overdue tickets', 'Manage technician allocation'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'human_support') {
+    return {
+      intent,
+      text: 'Here are OniT’s verified support contact details.',
+      cards: [
+        {
+          type: 'support',
+          phoneDisplay: COMPANY_FACTS.phoneDisplay,
+          phoneHref: COMPANY_FACTS.phoneHref,
+          email: COMPANY_FACTS.email,
+          address: COMPANY_FACTS.address,
+          isCustomer: false,
+        },
+      ],
+      quickReplies: OEM_QUICK_REPLIES,
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  return {
+    intent: 'unknown',
+    text: 'I can help create OEM tickets, check warranty status, flag overdue TAT tickets, allocate technicians, or review spare parts.',
+    cards: [
+      {
+        type: 'role_nav',
+        title: 'OEM quick links',
+        stats: [],
+        actions: [
+          { label: 'Service Tickets', to: '/oem/tickets', primary: true },
+          { label: 'Warranty', to: '/oem/warranty' },
+          { label: 'TAT Monitoring', to: '/oem/tat' },
+        ],
+      },
+    ],
+    quickReplies: OEM_QUICK_REPLIES,
+    context: mergeAssistantContext(context, { lastIntent: 'unknown', unknownStreak: (context.unknownStreak || 0) + 1 }),
+  }
+}
+
+function processProviderMessage({ intent, context, state, session, now }) {
+  const providerId = session.userId
+  const provider = (state.serviceProviders || []).find((p) => p.id === providerId) || null
+  const firstName = (provider?.name || session.name || '').trim().split(/\s+/)[0] || ''
+
+  const allAssignedJobs = (state.jobs || []).filter((j) => j.assignedProviderId === providerId)
+  const pendingRequests = allAssignedJobs.filter((j) => j.status === 'assigned')
+  const activeJobs = allAssignedJobs.filter((j) => ['accepted', 'in_progress'].includes(j.status))
+  const todayKey = toLocalDateKey(now)
+  const todayJobs = activeJobs.filter((j) => {
+    if (typeof j.scheduledAt === 'number' && Number.isFinite(j.scheduledAt)) {
+      return toLocalDateKey(j.scheduledAt) === todayKey
+    }
+    return false
+  })
+
+  const myEarnings = selectEarningsForSession(state, session)
+  const settledTotal = myEarnings
+    .filter((e) => e.status === 'settled')
+    .reduce((sum, e) => sum + (Number(e.payoutAmount) || 0), 0)
+  const pendingTotal = myEarnings
+    .filter((e) => e.status !== 'settled')
+    .reduce((sum, e) => sum + (Number(e.payoutAmount) || 0), 0)
+
+  const kycSummary = computeKycSummary(provider?.kyc)
+  const skillCount = Array.isArray(provider?.skills) ? provider.skills.length : 0
+  const areaCount = Array.isArray(provider?.pincodes) ? provider.pincodes.length : 0
+
+  if (intent === 'greeting') {
+    return {
+      intent,
+      text: firstName
+        ? `Hi ${firstName}! Need help with your jobs or earnings?`
+        : 'Need help with your jobs or earnings?',
+      cards: [],
+      quickReplies: PROVIDER_QUICK_REPLIES,
+      context: mergeAssistantContext(context, { lastIntent: intent, pendingAction: '', unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_requests') {
+    return {
+      intent,
+      text:
+        pendingRequests.length > 0
+          ? `You have ${pendingRequests.length} new job request${pendingRequests.length === 1 ? '' : 's'} waiting for your response.`
+          : 'You have no new job requests right now.',
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Job Requests',
+          stats: [
+            { label: 'Pending requests', value: pendingRequests.length },
+            { label: 'Active jobs', value: activeJobs.length },
+          ],
+          actions: [
+            { label: 'View Job Requests', to: '/provider/requests', primary: true },
+            { label: 'My Jobs', to: '/provider/jobs' },
+          ],
+        },
+      ],
+      quickReplies: ["Check today's schedule", 'View earnings', 'Check KYC status'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_schedule') {
+    return {
+      intent,
+      text:
+        todayJobs.length > 0
+          ? `You have ${todayJobs.length} scheduled job${todayJobs.length === 1 ? '' : 's'} today and ${activeJobs.length} active job${activeJobs.length === 1 ? '' : 's'} overall.`
+          : `No jobs are specifically dated for today. You have ${activeJobs.length} active job${activeJobs.length === 1 ? '' : 's'} in My Jobs.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: "Today's schedule",
+          stats: [
+            { label: 'Today', value: todayJobs.length },
+            { label: 'Active jobs', value: activeJobs.length },
+            { label: 'New requests', value: pendingRequests.length },
+          ],
+          actions: [
+            { label: 'Open My Jobs', to: '/provider/jobs', primary: true },
+            { label: 'Job Requests', to: '/provider/requests' },
+          ],
+        },
+      ],
+      quickReplies: ['View new job requests', 'View earnings', 'Manage skills and service areas'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_earnings') {
+    return {
+      intent,
+      text: `Your settled demo payouts total ${formatInr(settledTotal)}${pendingTotal > 0 ? ` with ${formatInr(pendingTotal)} pending payout` : ''}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Earnings & Payments',
+          stats: [
+            { label: 'Settled', value: formatInr(settledTotal) },
+            { label: 'Pending', value: formatInr(pendingTotal) },
+          ],
+          actions: [
+            { label: 'View Earnings', to: '/provider/earnings', primary: true },
+            { label: 'My Jobs', to: '/provider/jobs' },
+          ],
+        },
+      ],
+      quickReplies: ['View new job requests', "Check today's schedule", 'Check KYC status'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_kyc') {
+    return {
+      intent,
+      text: `KYC status: ${kycSummary.verifiedCount} of ${kycSummary.total} documents verified (${kycSummary.submittedCount} submitted, ${kycSummary.awaitingCount} awaiting review).`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'KYC & Documents',
+          stats: [
+            { label: 'Verified', value: `${kycSummary.verifiedCount}/${kycSummary.total}` },
+            { label: 'Submitted', value: `${kycSummary.submittedCount}/${kycSummary.total}` },
+          ],
+          actions: [
+            { label: 'Open KYC & Documents', to: '/provider/kyc', primary: true },
+            { label: 'My Profile', to: '/provider/profile' },
+          ],
+        },
+      ],
+      quickReplies: ['View earnings', 'Manage skills and service areas', 'View new job requests'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_skills_areas') {
+    return {
+      intent,
+      text: `Your profile currently covers ${skillCount} service skill${skillCount === 1 ? '' : 's'} across ${areaCount} active PIN code${areaCount === 1 ? '' : 's'}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Skills & Service Areas',
+          stats: [
+            { label: 'Skills', value: skillCount },
+            { label: 'Service areas', value: areaCount },
+          ],
+          actions: [
+            { label: 'Manage Skills', to: '/provider/skills', primary: true },
+            { label: 'Service Areas', to: '/provider/areas' },
+          ],
+        },
+      ],
+      quickReplies: ['View new job requests', 'Check KYC status', 'View earnings'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_reviews') {
+    const myReviews = selectReviewsForSession(state, session).filter((r) => !r.status || r.status === 'published')
+    return {
+      intent,
+      text: `You have ${myReviews.length} published customer review${myReviews.length === 1 ? '' : 's'}.`,
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Ratings & Reviews',
+          stats: [{ label: 'Published reviews', value: myReviews.length }],
+          actions: [
+            { label: 'View Ratings & Reviews', to: '/provider/reviews', primary: true },
+            { label: 'My Profile', to: '/provider/profile' },
+          ],
+        },
+      ],
+      quickReplies: ['View earnings', "Check today's schedule", 'View new job requests'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_profile') {
+    return {
+      intent,
+      text: 'Update your personal details, bio, avatar, and review profile completeness in My Profile.',
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'My Profile',
+          stats: [
+            { label: 'Skills', value: skillCount },
+            { label: 'Service areas', value: areaCount },
+          ],
+          actions: [
+            { label: 'Open My Profile', to: '/provider/profile', primary: true },
+            { label: 'KYC & Documents', to: '/provider/kyc' },
+          ],
+        },
+      ],
+      quickReplies: ['Check KYC status', 'Manage skills and service areas', 'View earnings'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  if (intent === 'provider_support') {
+    return {
+      intent,
+      text: 'Need help with a job, payout, or document? Open Partner Support to raise or track a request.',
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Partner Support',
+          stats: [],
+          actions: [
+            { label: 'Open Support', to: '/provider/support', primary: true },
+            { label: 'KYC & Documents', to: '/provider/kyc' },
+          ],
+        },
+      ],
+      quickReplies: ['View new job requests', 'View earnings', 'Check KYC status'],
+      context: mergeAssistantContext(context, { lastIntent: intent, unknownStreak: 0 }),
+    }
+  }
+
+  return {
+    intent: 'unknown',
+    text: 'I can help you check new job requests, review your schedule, view earnings, check KYC status, or manage skills and service areas.',
+    cards: [
+      {
+        type: 'role_nav',
+        title: 'Partner quick links',
+        stats: [],
+        actions: [
+          { label: 'Job Requests', to: '/provider/requests', primary: true },
+          { label: 'My Jobs', to: '/provider/jobs' },
+          { label: 'Earnings', to: '/provider/earnings' },
+        ],
+      },
+    ],
+    quickReplies: PROVIDER_QUICK_REPLIES,
+    context: mergeAssistantContext(context, { lastIntent: 'unknown', unknownStreak: (context.unknownStreak || 0) + 1 }),
+  }
+}
+
 export function processAssistantMessage({
   text,
   context,
   state,
   session,
+  portalScope = null,
   now = Date.now(),
 }) {
-  const { intent, entities, ambiguous } = detectIntentAndEntities(text, context)
+  const role = session?.role || ''
+  const { intent, entities, ambiguous } = detectIntentAndEntities(text, context, role)
+
+  // Dedicated role-isolated assistant flows for B2B Client, OEM, and Service Provider
+  if (role === 'client') {
+    return processClientMessage({ intent, entities, context, state, session, portalScope, now })
+  }
+  if (role === 'oem') {
+    return processOemMessage({ intent, entities, context, state, session, portalScope, now })
+  }
+  if (role === 'provider') {
+    return processProviderMessage({ intent, context, state, session, now })
+  }
+
   const resolvedServiceId = entities.serviceId || context.serviceId || ''
   const resolvedPin = entities.pincode || context.pincode || ''
   const resolvedTaskIdx = entities.serviceId ? entities.taskIndex : (context.taskIndex || 0)
@@ -137,6 +1142,31 @@ export function processAssistantMessage({
   )
   const completedCustJobs = custJobs.filter((j) => j.status === 'completed')
 
+  // Customer saved addresses
+  if (intent === 'customer_addresses' && session?.role === 'customer') {
+    const savedAddresses = selectAddressesForCustomer(state, session.userId)
+    return {
+      intent,
+      text:
+        savedAddresses.length > 0
+          ? `You have ${savedAddresses.length} saved address${savedAddresses.length === 1 ? '' : 'es'}. Manage or update your default address below.`
+          : 'You have no saved addresses yet. Add one to speed up future bookings.',
+      cards: [
+        {
+          type: 'role_nav',
+          title: 'Saved Addresses',
+          stats: [{ label: 'Saved addresses', value: savedAddresses.length }],
+          actions: [
+            { label: 'Manage Saved Addresses', to: '/customer/addresses', primary: true },
+            { label: 'My Profile', to: '/customer/profile' },
+          ],
+        },
+      ],
+      quickReplies: CUSTOMER_QUICK_REPLIES,
+      context: mergeAssistantContext(context, { lastIntent: intent, pendingAction: '', unknownStreak: 0 }),
+    }
+  }
+
   // Greeting
   if (intent === 'greeting') {
     return {
@@ -146,7 +1176,7 @@ export function processAssistantMessage({
           ? `Hi ${(session.name || '').split(/\s+/)[0]}! Tell me what needs fixing, a PIN code to check, or ask about your bookings.`
           : 'Hello! Tell me what service you need, share a 6-digit PIN code, or ask about pricing and support.',
       cards: [],
-      quickReplies: DEFAULT_QUICK_REPLIES,
+      quickReplies: getQuickRepliesForRole(role),
       context: mergeAssistantContext(context, { lastIntent: intent, pendingAction: '', unknownStreak: 0 }),
     }
   }

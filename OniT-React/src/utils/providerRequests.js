@@ -4,6 +4,7 @@
 
 import { areas, getServiceById } from '../data/catalog.js'
 import { DECLINE_REASONS } from './providerAnalytics.js'
+import { resolveProviderJobEarnings } from './providerEarnings.js'
 import {
   getJobSourceLabel,
   getScheduledEndTimestamp,
@@ -110,6 +111,8 @@ export function enrichIncomingRequests({
         matchChecks.push({ key: 'schedule', label: 'No overlapping confirmed appointments' })
       }
 
+      const earningsInfo = resolveProviderJobEarnings(job, { provider })
+
       // Explicitly strip restricted customer fields from pre-acceptance DTO
       return {
         id: job.id,
@@ -128,7 +131,8 @@ export function enrichIncomingRequests({
         dateKey,
         relativeDay,
         scheduledStartMs,
-        estimatedEarnings: Math.round(Number(job.payoutAmount) || 0),
+        earningsInfo,
+        estimatedEarnings: earningsInfo.amount,
         // Only expose task label/work description, never customer contact info
         publicWorkDesc: job.taskLabel || '',
         createdAt: job.createdAt || 0,
@@ -188,7 +192,7 @@ export function filterAndSortIncomingRequests(
   })
 
   return [...filtered].sort((a, b) => {
-    if (sortBy === 'earnings') return b.estimatedEarnings - a.estimatedEarnings
+    if (sortBy === 'earnings') return (b.estimatedEarnings ?? -1) - (a.estimatedEarnings ?? -1)
     if (sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0)
     return (a.scheduledStartMs ?? Number.MAX_SAFE_INTEGER) - (b.scheduledStartMs ?? Number.MAX_SAFE_INTEGER)
   })

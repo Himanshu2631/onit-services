@@ -102,65 +102,76 @@ export default function ProviderOverviewPage({
         </div>
       )}
 
-      {/* 2. Responsive 65/35 Dashboard Grid (explicit mobile order via grid-template-areas) */}
+      {/* 2. Responsive 65/35 Dashboard Grid with independent vertical stacks */}
       <div className="pov-layout">
-        <div className="pov-area-featured">
-          <OverviewFeaturedCard
-            job={bundle.featuredJob}
-            dashState={bundle.dashState}
-            completedTodayCount={bundle.kpis.completedToday}
-            todayEarnings={bundle.earningsSnapshot.today}
-            hideAmounts={hideAmounts}
-            onStartOrContinue={(j) => onExecute(j)}
-            onViewDetails={(j) => onOpenDetail(j)}
-            onDirections={setDirectionsJob}
-            onGoOnline={() => actions.setProviderAvailability(provider.id, 'available')}
-            onReviewTopRequest={() =>
-              bundle.incomingTop3[0] && setDetailReqId(bundle.incomingTop3[0].id)
-            }
-          />
+        <div className="pov-col-main">
+          <div className="pov-area-featured">
+            <OverviewFeaturedCard
+              job={bundle.featuredJob}
+              dashState={bundle.dashState}
+              completedTodayCount={bundle.kpis.completedToday}
+              todayEarnings={bundle.earningsSnapshot.today}
+              hideAmounts={hideAmounts}
+              onStartOrContinue={(j) => onExecute(j)}
+              onViewDetails={(j) => onOpenDetail(j)}
+              onDirections={setDirectionsJob}
+              onGoOnline={() => actions.setProviderAvailability(provider.id, 'available')}
+              onReviewTopRequest={() =>
+                bundle.incomingTop3[0] && setDetailReqId(bundle.incomingTop3[0].id)
+              }
+            />
+          </div>
+
+          {bundle.incomingTotal > 0 && (
+            <div className="pov-area-requests">
+              <OverviewIncomingRequests
+                requests={bundle.incomingTop3}
+                total={bundle.incomingTotal}
+                hideAmounts={hideAmounts}
+                onReviewRequest={(req) => setDetailReqId(req.id)}
+              />
+            </div>
+          )}
+
+          {bundle.recentJobs.length > 0 && (
+            <div className="pov-area-recent">
+              <OverviewRecentJobs
+                jobs={bundle.recentJobs}
+                hideAmounts={hideAmounts}
+                onOpenJob={(j) => onOpenDetail(j)}
+              />
+            </div>
+          )}
         </div>
 
-        <div className="pov-area-wallet">
-          <OverviewWalletCard
-            earningsSnapshot={bundle.earningsSnapshot}
-            pendingAmount={bundle.pendingAmount}
-            hideAmounts={hideAmounts}
-            onTogglePrivacy={() => setHideAmounts((v) => !v)}
-          />
-        </div>
+        <div className="pov-col-side">
+          <div className="pov-area-wallet">
+            <OverviewWalletCard
+              earningsSnapshot={bundle.earningsSnapshot}
+              pendingAmount={bundle.pendingAmount}
+              hideAmounts={hideAmounts}
+              onTogglePrivacy={() => setHideAmounts((v) => !v)}
+            />
+          </div>
 
-        <div className="pov-area-requests">
-          <OverviewIncomingRequests
-            requests={bundle.incomingTop3}
-            total={bundle.incomingTotal}
-            hideAmounts={hideAmounts}
-            onReviewRequest={(req) => setDetailReqId(req.id)}
-          />
-        </div>
+          <div className="pov-area-schedule">
+            <OverviewTodaysSchedule
+              schedule={bundle.todaysSchedule}
+              featuredJobId={bundle.featuredJob?.id || ''}
+            />
+          </div>
 
-        <div className="pov-area-schedule">
-          <OverviewTodaysSchedule
-            schedule={bundle.todaysSchedule}
-            featuredJobId={bundle.featuredJob?.id || ''}
-          />
-        </div>
+          <div className="pov-area-attention">
+            <OverviewAttentionCard
+              items={bundle.attentionItems}
+              hideAmounts={hideAmounts}
+            />
+          </div>
 
-        <div className="pov-area-recent">
-          <OverviewRecentJobs
-            jobs={bundle.recentJobs}
-            hideAmounts={hideAmounts}
-            onOpenJob={(j) => onOpenDetail(j)}
-          />
-        </div>
-
-        <div className="pov-area-attention">
-          <OverviewAttentionCard
-            items={bundle.attentionItems}
-            hideAmounts={hideAmounts}
-          />
           {bundle.showProfileCard && (
-            <OverviewProfileReadiness completeness={bundle.completeness} />
+            <div className="pov-area-profile">
+              <OverviewProfileReadiness completeness={bundle.completeness} />
+            </div>
           )}
         </div>
       </div>

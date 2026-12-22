@@ -19,7 +19,12 @@ import {
 } from 'lucide-react'
 import { serviceCatalog, warrantyDays } from '../data/catalog'
 import { BUSINESS_SOLUTIONS, COMPANY_FACTS } from '../data/company'
-import { QR_HEADING, QR_SUPPORTING_TEXT, validateBookingUrl } from '../utils/qrBooking'
+import {
+  QR_HEADING,
+  QR_SUPPORTING_TEXT,
+  getQrLinkTarget,
+  resolveBookingUrl,
+} from '../utils/qrBooking'
 import { getHomepageFollowUpSummary } from '../utils/homepageFollowUp'
 import { buildBookingHandoffPayload } from '../utils/serviceDetails'
 import { useApp } from '../context/AppContext'
@@ -43,11 +48,19 @@ export default function Home() {
   const searchInputRef = useRef(null)
   const [selectedCategory, setSelectedCategory] = useState(null)
 
-  const currentPin = state.pincodeCoverage[area]?.pincode || '201014'
+  const currentPin = Number.isInteger(area)
+    ? state.pincodeCoverage[area]?.pincode || ''
+    : ''
 
-  const bookingUrlStatus = validateBookingUrl(import.meta.env.VITE_BOOKING_URL || '', {
+  const bookingUrlStatus = resolveBookingUrl(import.meta.env.VITE_BOOKING_URL, {
     isProd: import.meta.env.PROD,
   })
+  const qrLinkTarget = bookingUrlStatus.valid
+    ? getQrLinkTarget(
+        bookingUrlStatus.url,
+        typeof window !== 'undefined' ? window.location.origin : '',
+      )
+    : null
 
   // Privacy-safe contextual follow-up: never expose booking refs or service history when signed out
   const followUp = useMemo(() => {
@@ -131,22 +144,41 @@ export default function Home() {
             <div className="hero-qr-card hm-qr-panel" aria-labelledby="hero-qr-heading">
               <div className="hm-qr-row">
                 {bookingUrlStatus.valid ? (
-                  <div
-                    className="hero-qr-box"
-                    role="img"
-                    aria-label="QR code to book an OniT service"
-                  >
-                    <QRCodeSVG
-                      className="hero-qr-svg"
-                      value={bookingUrlStatus.url}
-                      size={132}
-                      fgColor="#000000"
-                      bgColor="#ffffff"
-                      level="M"
-                      marginSize={4}
-                      title={QR_HEADING}
-                    />
-                  </div>
+                  qrLinkTarget.isInternal ? (
+                    <Link
+                      to={qrLinkTarget.to}
+                      className="hero-qr-box"
+                      aria-label="Scan the QR or click to open OniT Services"
+                    >
+                      <QRCodeSVG
+                        className="hero-qr-svg"
+                        value={bookingUrlStatus.url}
+                        size={132}
+                        fgColor="#000000"
+                        bgColor="#ffffff"
+                        level="M"
+                        marginSize={4}
+                        title={QR_HEADING}
+                      />
+                    </Link>
+                  ) : (
+                    <a
+                      href={qrLinkTarget.href}
+                      className="hero-qr-box"
+                      aria-label="Scan the QR or click to open OniT Services"
+                    >
+                      <QRCodeSVG
+                        className="hero-qr-svg"
+                        value={bookingUrlStatus.url}
+                        size={132}
+                        fgColor="#000000"
+                        bgColor="#ffffff"
+                        level="M"
+                        marginSize={4}
+                        title={QR_HEADING}
+                      />
+                    </a>
+                  )
                 ) : (
                   <div
                     className="hero-qr-box hero-qr-placeholder"

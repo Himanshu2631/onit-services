@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { CalendarDays, Check, MapPin, Star, Wrench } from 'lucide-react'
 import { getServiceById } from '../../data/catalog'
 import { usePlatform } from '../../context/AppContext'
-import { ServiceGlyph, StatusBadge } from '../common/DashboardUI'
+import { StatusBadge } from '../common/DashboardUI'
+import ServiceThumbnail from '../common/ServiceThumbnail'
 
 const TIMELINE_STEPS = [
   { key: 'requested', label: 'Requested' },
@@ -18,6 +19,23 @@ function stepIndexForStatus(status) {
   return idx >= 0 ? idx : -1
 }
 
+function normalizeSummaryText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[—–\-:/·,]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function shouldShowJobDescription(description, serviceName, taskLabel) {
+  const normDesc = normalizeSummaryText(description)
+  if (!normDesc) return false
+  const normSvc = normalizeSummaryText(serviceName)
+  const normTask = normalizeSummaryText(taskLabel)
+  const combined = [normSvc, normTask].filter(Boolean).join(' ')
+  return normDesc !== combined && normDesc !== normSvc && normDesc !== normTask
+}
+
 export default function ActiveTrackingCard({
   job,
   onReschedule,
@@ -30,6 +48,7 @@ export default function ActiveTrackingCard({
   if (!job) return null
 
   const svc = getServiceById(job.serviceId)
+  const serviceName = svc?.name || job.serviceId
   const provider = job.assignedProviderId
     ? state.serviceProviders.find((p) => p.id === job.assignedProviderId)
     : null
@@ -37,17 +56,24 @@ export default function ActiveTrackingCard({
   const isCompleted = job.status === 'completed'
   const isActive = !isCancelled && !isCompleted
   const reachedIndex = stepIndexForStatus(job.status)
+  const showDescription =
+    !compact && shouldShowJobDescription(job.description, serviceName, job.taskLabel)
 
   return (
     <article className="track-card">
       <div className="track-card-head">
         <div className="flex items-center gap-3.5 min-w-0">
-          <span className="track-glyph">
-            <ServiceGlyph service={svc} size={26} />
+          <span className="track-card-thumb" aria-hidden="true">
+            <ServiceThumbnail
+              serviceId={job}
+              size={68}
+              className="bk-thumb-img"
+              fallbackClassName="bk-thumb-fallback"
+            />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <strong className="text-ink text-base">{svc?.name || job.serviceId}</strong>
+              <strong className="text-ink text-base">{serviceName}</strong>
               <span className="text-xs font-bold text-muted tabular-nums">#{job.ref}</span>
             </div>
             <p className="text-sm text-ink-secondary truncate">{job.taskLabel}</p>
@@ -56,7 +82,7 @@ export default function ActiveTrackingCard({
         <StatusBadge status={job.status} />
       </div>
 
-      {job.description && !compact && (
+      {showDescription && (
         <p className="text-sm text-muted mt-3">{job.description}</p>
       )}
 
@@ -93,13 +119,13 @@ export default function ActiveTrackingCard({
         </div>
       </div>
 
-      {/* Honest Workflow Timeline — never invents progress */}
+      {/* Connected 5-stage progress tracker reused from My Bookings */}
       {isCancelled ? (
         <div className="info info-error text-xs mt-4">
           This booking was cancelled{job.cancelReason ? `: ${job.cancelReason}` : '.'}
         </div>
       ) : (
-        <ol className="track-timeline" aria-label="Booking progress">
+        <ol className="bk-progress-bar mt-4" aria-label="Booking progress">
           {TIMELINE_STEPS.map((step, idx) => {
             const done = idx < reachedIndex || (isCompleted && idx === reachedIndex)
             const current = idx === reachedIndex && !isCompleted
@@ -107,12 +133,13 @@ export default function ActiveTrackingCard({
             return (
               <li
                 key={step.key}
-                className={'track-step' + (done ? ' is-done' : '') + (current ? ' is-current' : '')}
+                className={'bk-p-step' + (done ? ' is-done' : '') + (current ? ' is-current' : '')}
+                aria-current={current ? 'step' : undefined}
               >
-                <span className="track-dot" aria-hidden="true">
+                <span className="bk-p-dot" aria-hidden="true">
                   {done ? <Check size={11} /> : idx + 1}
                 </span>
-                <span className="track-step-label">{label}</span>
+                <span className="bk-p-label">{label}</span>
               </li>
             )
           })}

@@ -19,7 +19,9 @@ export default function ReviewsPage() {
   const navigate = useNavigate()
   const eligibleJobs = useMemo(() => completed.filter(isEligibleForReview), [completed])
   const isReviewDialogOpen = modal?.kind === 'rate'
-  const currentPin = state.pincodeCoverage[area]?.pincode || '201014'
+  const currentPin = Number.isInteger(area)
+    ? state.pincodeCoverage[area]?.pincode || ''
+    : ''
 
   function handleExploreService(story) {
     if (story?.serviceId && getServiceById(story.serviceId)) {

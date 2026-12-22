@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { usePlatform } from '../../context/AppContext'
 import { ROLE_IDS } from '../../data/roles'
 import { DEMO_ADMIN_CREDS } from '../../utils/adminConfig'
+import OniTLogo from '../../components/common/OniTLogo'
 
 export default function AdminLogin() {
   const { actions } = usePlatform()
@@ -52,10 +53,7 @@ export default function AdminLogin() {
 
       <main className="adm-login-card">
         <div className="adm-login-brand">
-          <img src="/logo.svg" alt="" width="32" height="34" />
-          <span className="logo">
-            Oni<span>T</span>
-          </span>
+          <OniTLogo variant="light" size="navbar" alt="OniT Everything" />
         </div>
 
         <h1 className="adm-login-title">Administration workspace</h1>

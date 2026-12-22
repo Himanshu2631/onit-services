@@ -130,6 +130,19 @@ test('dynamic FAQs provide contextual entries for all four roles', () => {
   assert.equal(CONTACT_FAQS.business.length, 3)
   assert.equal(CONTACT_FAQS.oem.length, 3)
   assert.equal(CONTACT_FAQS.partner.length, 3)
+  assert.deepEqual(
+    CONTACT_FAQS.customer.map((item) => item.q),
+    [
+      'How do I track my booking?',
+      'Can I reschedule my appointment?',
+      'What if the issue returns?',
+      'How do I raise a complaint?',
+    ],
+  )
+  assert.deepEqual(
+    CONTACT_FAQS.customer.filter((item) => item.action).map((item) => item.action.to),
+    ['/customer/track', '/customer/bookings', '/customer/bookings', '/customer/complaints'],
+  )
 })
 
 test('checkPincodeCoverage uses centralized platform state for active, pending, unsupported and invalid PINs', () => {

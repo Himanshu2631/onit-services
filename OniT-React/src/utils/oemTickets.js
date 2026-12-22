@@ -79,6 +79,44 @@ export function formatTicketTatBadge(tat) {
   return { text: '—', tone: 'muted' }
 }
 
+export function formatTicketTatShort(tat) {
+  if (!tat || tat.state === 'excluded') return { text: '', tone: 'muted' }
+  if (tat.state === 'unknown') return { text: 'No TAT data', tone: 'muted' }
+  if (tat.state === 'overdue') {
+    return {
+      text: tat.overdueHours > 0 ? `${formatDurationHm(tat.overdueHours)} overdue` : 'Overdue',
+      tone: 'overdue',
+    }
+  }
+  if (tat.state === 'at_risk' || tat.state === 'on_track') {
+    return {
+      text: tat.remainingHours > 0 ? `${formatDurationHm(tat.remainingHours)} remaining` : tat.state === 'at_risk' ? 'Due soon' : 'On track',
+      tone: tat.state,
+    }
+  }
+  if (tat.state === 'resolved_within_target') {
+    return { text: 'Within target', tone: 'completed' }
+  }
+  if (tat.state === 'resolved_late') {
+    return {
+      text: tat.overdueHours > 0 ? `${formatDurationHm(tat.overdueHours)} late` : 'Resolved late',
+      tone: 'amber',
+    }
+  }
+  return { text: '', tone: 'muted' }
+}
+
+export function getOemTabCounts(rows = []) {
+  const list = Array.isArray(rows) ? rows : []
+  return {
+    all: list.length,
+    active: list.filter((r) => r.isActive).length,
+    unassigned: list.filter((r) => r.isUnassigned).length,
+    completed: list.filter((r) => r.status === 'completed').length,
+    cancelled: list.filter((r) => r.status === 'cancelled').length,
+  }
+}
+
 export function formatFriendlyWarrantyLabel(status) {
   if (status === 'in_warranty') return 'In warranty'
   if (status === 'out_of_warranty') return 'Expired / Non-warranty'
@@ -125,6 +163,7 @@ export function enrichOemTickets({
       const warrantyRecord = warrantyByJobId.get(job.id) || null
       const tat = computeTicketTat(job, now, targets, atRiskRatio)
       const tatBadge = formatTicketTatBadge(tat)
+      const tatShort = formatTicketTatShort(tat)
       const priority = ['Urgent', 'High', 'Medium', 'Low'].includes(job.priority)
         ? job.priority
         : 'Medium'
@@ -174,6 +213,7 @@ export function enrichOemTickets({
         warrantyRecord,
         tat,
         tatBadge,
+        tatShort,
         usedParts,
         invoiceInfo,
         searchHaystack: [
@@ -210,6 +250,7 @@ export function computeTicketSummary(rows = []) {
 export function filterAndSortOemTickets(
   rows = [],
   {
+    historyTab = 'all',
     quickFilter = 'all',
     search = '',
     statusFilter = 'all',
@@ -228,6 +269,11 @@ export function filterAndSortOemTickets(
   const bounds = parseDateRangeBounds({ dateRange, now })
 
   const filtered = (Array.isArray(rows) ? rows : []).filter((r) => {
+    if (historyTab === 'active' && !r.isActive) return false
+    if (historyTab === 'unassigned' && !r.isUnassigned) return false
+    if (historyTab === 'completed' && r.status !== 'completed') return false
+    if (historyTab === 'cancelled' && r.status !== 'cancelled') return false
+
     if (quickFilter === 'awaiting' && !r.isUnassigned) return false
     if (quickFilter === 'in_progress' && r.status !== 'in_progress') return false
     if (quickFilter === 'overdue' && r.tat.state !== 'overdue') return false

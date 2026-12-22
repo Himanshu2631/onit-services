@@ -1,10 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  NOTIFICATION_PAGE_SIZE,
+  buildNotificationMonthOptions,
   filterNotifications,
+  filterNotificationsByMonth,
   formatRelativeTimestamp,
   getNotificationMeta,
   groupNotifications,
+  groupNotificationsByMonth,
+  groupNotificationsWithinMonth,
 } from '../src/utils/notifications.js'
 import {
   buildInitialPlatformState,
@@ -104,4 +109,50 @@ test('Read/unread toggle, mark all read, undo restore and ownership isolation st
     payload: { restoreMap, targetRole: 'customer', targetUserId: 'cust-101' },
   })
   assert.equal(selectRoleMetrics(state, cust1).unreadNotifications, beforeUnread)
+})
+
+test('Notification month options, undated grouping and within-month date buckets work accurately', () => {
+  const now = new Date(2026, 11, 22, 15, 0, 0).getTime() // 22 Dec 2026 local
+  const items = [
+    { id: 't1', title: 'Today update', read: false, createdAt: new Date(2026, 11, 22, 11, 0).getTime() },
+    { id: 'y1', title: 'Yesterday update', read: true, createdAt: new Date(2026, 11, 21, 10, 0).getTime() },
+    { id: 'w1', title: 'This week update', read: false, createdAt: new Date(2026, 11, 18, 9, 0).getTime() },
+    { id: 'o1', title: 'Earlier Dec update', read: true, createdAt: new Date(2026, 11, 5, 9, 0).getTime() },
+    { id: 'n1', title: 'Nov update', read: false, createdAt: new Date(2026, 10, 14, 9, 0).getTime() },
+    { id: 'py', title: 'Prev year update', read: true, createdAt: new Date(2025, 11, 20, 9, 0).getTime() },
+    { id: 'u1', title: 'Undated update', read: false, createdAt: null },
+  ]
+
+  assert.equal(NOTIFICATION_PAGE_SIZE, 5)
+
+  const options = buildNotificationMonthOptions(items)
+  assert.deepEqual(
+    options.map((o) => ({ key: o.key, label: o.label, count: o.count })),
+    [
+      { key: '2026-12', label: options[0].label, count: 4 },
+      { key: '2026-11', label: options[1].label, count: 1 },
+      { key: '2025-12', label: options[2].label, count: 1 },
+      { key: 'undated', label: 'Undated', count: 1 },
+    ],
+  )
+  assert.match(options[0].label, /December 2026/i)
+  assert.match(options[2].label, /December 2025/i)
+
+  const decOnly = filterNotificationsByMonth(items, '2026-12')
+  assert.deepEqual(decOnly.map((i) => i.id), ['t1', 'y1', 'w1', 'o1'])
+  const withinDec = groupNotificationsWithinMonth(decOnly, now)
+  assert.deepEqual(withinDec.map((g) => g.label), [
+    'Today',
+    'Yesterday',
+    'Earlier this week',
+    withinDec[3].label,
+  ])
+  assert.match(withinDec[3].label, /5 Dec 2026/i)
+
+  const undatedOnly = filterNotificationsByMonth(items, 'undated')
+  assert.deepEqual(undatedOnly.map((i) => i.id), ['u1'])
+
+  const grouped = groupNotificationsByMonth(items)
+  assert.deepEqual(grouped.map((g) => g.key), ['2026-12', '2026-11', '2025-12', 'undated'])
+  assert.equal(grouped[3].label, 'Undated')
 })

@@ -1,0 +1,162 @@
+/* Role-aware dashboard placement & responsive mobile bottom-sheet styles for OniT Assist.
+ * Unlayered so mobile rules cleanly override @layer components defaults in style.css
+ * without altering the desktop mascot appearance, size, transparency, or shadow.
+ */
+
+.assist-sheet-backdrop,
+.assist-sheet-handle {
+  display: none;
+}
+
+.assist-role-card {
+  display: grid;
+  gap: 8px;
+}
+
+.assist-role-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+}
+
+.assist-role-stat {
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+}
+
+.assist-role-stat span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #526460;
+  line-height: 1.2;
+}
+
+.assist-role-stat strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #102b2b;
+  line-height: 1.25;
+}
+
+.assist-role-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.assist-role-actions > a,
+.assist-role-actions > button {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Dashboard-specific mobile launcher placement:
+ * - Public pages (<= 1023px): Assist lives in the bottom nav bar, FAB stays hidden.
+ * - Customer & Provider (<= 959px): sit cleanly above .cust-bottom-nav.
+ * - Corporate Client & OEM (<= 959px): no mobile bottom nav, sit cleanly near bottom-right.
+ */
+@media (max-width: 959px) {
+  .assist-root.is-client,
+  .assist-root.is-oem {
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .assist-root.is-customer,
+  .assist-root.is-provider {
+    right: 14px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  /* Responsive bottom sheet instead of harsh full-screen overlay */
+  .assist-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(11, 48, 46, 0.46);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 68;
+    animation: assistSheetFade 0.2s ease;
+  }
+
+  .assist-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(82dvh, 660px);
+    max-height: 82dvh;
+    border-radius: 24px 24px 0 0;
+    border: 0;
+    border-top: 1px solid #d4e6e2;
+    box-shadow: 0 -14px 40px rgba(11, 48, 46, 0.24);
+    z-index: 70;
+    animation: assistSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .assist-sheet-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.38);
+    margin: 0 auto 6px;
+  }
+
+  .assist-head {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 16px 12px;
+  }
+
+  .assist-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+}
+
+.assist-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+@keyframes assistSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes assistSheetFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assist-panel,
+  .assist-sheet-backdrop {
+    animation: none;
+  }
+}

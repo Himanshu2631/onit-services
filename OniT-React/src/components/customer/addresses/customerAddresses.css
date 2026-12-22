@@ -1,0 +1,834 @@
+/* Scoped strictly to Customer Dashboard → Saved Addresses (.addr-*) */
+
+.addr-page {
+  --addr-teal: #00766c;
+  --addr-dark: #0b302e;
+  --addr-mint: #effaf7;
+  --addr-bg: #f5f9f8;
+  --addr-ink: #102b2b;
+  --addr-muted: #526460;
+  --addr-border: #dce8e5;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.addr-page * {
+  box-sizing: border-box;
+}
+
+/* Header */
+.addr-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.addr-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.addr-title-row h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 30px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--addr-ink);
+}
+
+.addr-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #e1f4ef;
+  color: var(--addr-teal);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.addr-subtitle {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  color: var(--addr-muted);
+}
+
+.addr-add-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Toast Feedback */
+.addr-toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #e9f7f2;
+  border: 1px solid #b5ded3;
+  color: #0f5b52;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Responsive Address Grid */
+.addr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Address Card */
+.addr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--addr-border);
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.03);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.addr-card:hover {
+  border-color: #b7d6d0;
+}
+
+.addr-card.is-default {
+  background: var(--addr-mint);
+  border: 1.5px solid #59aea3;
+}
+
+.addr-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.addr-card-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.addr-type-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #e2f5f0;
+  color: var(--addr-teal);
+  border: 1px solid #cbe7e0;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.addr-card.is-default .addr-type-icon {
+  background: #d5f0e8;
+  border-color: #a9dbd0;
+}
+
+.addr-card-label {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--addr-ink);
+}
+
+.addr-default-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #9fd4c9;
+  color: var(--addr-teal);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.addr-card-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.addr-line-primary {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--addr-ink);
+  overflow-wrap: anywhere;
+}
+
+.addr-line-location {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--addr-muted);
+}
+
+/* Service Availability Indicator */
+.addr-coverage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.addr-coverage.is-available {
+  background: #e6f6ef;
+  color: #136b4b;
+}
+
+.addr-coverage.is-pending {
+  background: #fef5e3;
+  color: #9a5d07;
+}
+
+.addr-coverage.is-outside {
+  background: #f0f4f3;
+  color: var(--addr-muted);
+}
+
+/* Card Footer Actions */
+.addr-card-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #e1eeea;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.addr-card.is-default .addr-card-foot {
+  border-top-color: #cfe5df;
+}
+
+.addr-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.addr-btn-sm {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.addr-btn-primary-soft {
+  appearance: none;
+  border: 1px solid #b5dad2;
+  background: #effaf7;
+  color: var(--addr-teal);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.addr-btn-primary-soft:hover {
+  background: #dff4ee;
+  border-color: var(--addr-teal);
+}
+
+.addr-btn-ghost {
+  appearance: none;
+  border: 1px solid var(--addr-border);
+  background: #ffffff;
+  color: var(--addr-ink);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.addr-btn-ghost:hover {
+  background: #f5f9f8;
+  border-color: #b7d6d0;
+}
+
+/* Three-Dot Overflow Menu */
+.addr-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.addr-menu-trigger {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--addr-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.addr-menu-trigger:hover,
+.addr-menu-trigger[aria-expanded='true'] {
+  background: rgba(0, 118, 108, 0.08);
+  color: var(--addr-teal);
+}
+
+.addr-menu-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  min-width: 154px;
+  background: #ffffff;
+  border: 1px solid var(--addr-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(11, 48, 46, 0.14);
+  padding: 5px;
+  z-index: 30;
+}
+
+.addr-menu-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--addr-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.addr-menu-item:hover {
+  background: #f3f8f7;
+}
+
+.addr-menu-item.is-danger {
+  color: #b42318;
+}
+
+.addr-menu-item.is-danger:hover {
+  background: #fef3f2;
+}
+
+/* Secondary Info Note */
+.addr-info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--addr-border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--addr-muted);
+}
+
+.addr-info-note svg {
+  color: var(--addr-teal);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Empty State */
+.addr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 52px 24px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px dashed #bdd7d1;
+}
+
+.addr-empty-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--addr-mint);
+  border: 1px solid #cce7e0;
+  color: var(--addr-teal);
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
+.addr-empty h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--addr-ink);
+}
+
+.addr-empty p {
+  margin: 8px 0 20px;
+  font-size: 14.5px;
+  color: var(--addr-muted);
+  max-width: 38ch;
+}
+
+/* Right-Side Drawer (Full-Screen on Mobile) */
+.addr-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.addr-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(11, 48, 46, 0.42);
+  cursor: pointer;
+}
+
+.addr-drawer-panel {
+  position: relative;
+  width: min(500px, 100vw);
+  height: 100dvh;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 36px rgba(11, 48, 46, 0.16);
+  z-index: 1;
+}
+
+.addr-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--addr-border);
+  flex-shrink: 0;
+}
+
+.addr-drawer-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--addr-ink);
+}
+
+.addr-drawer-head p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--addr-muted);
+}
+
+.addr-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: grid;
+  align-content: start;
+  gap: 22px;
+}
+
+.addr-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.addr-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--addr-muted);
+}
+
+/* Address Type Picker */
+.addr-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.addr-type-option {
+  appearance: none;
+  min-height: 52px;
+  padding: 10px 8px;
+  border-radius: 13px;
+  border: 1.5px solid var(--addr-border);
+  background: #ffffff;
+  color: var(--addr-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.addr-type-option:hover {
+  border-color: #9ecac2;
+}
+
+.addr-type-option.is-selected {
+  background: var(--addr-mint);
+  border-color: var(--addr-teal);
+  color: var(--addr-teal);
+}
+
+/* Form Fields (Zero Overlap Guaranteed) */
+.addr-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.addr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.addr-field-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--addr-ink);
+  line-height: 1.3;
+}
+
+.addr-optional {
+  font-weight: 400;
+  color: var(--addr-muted);
+}
+
+.addr-input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #cbdcd8;
+  background: #ffffff;
+  color: var(--addr-ink);
+  font: inherit;
+  font-size: 14.5px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.addr-input::placeholder {
+  color: #7c908c;
+}
+
+.addr-input:focus {
+  outline: 0;
+  border-color: var(--addr-teal);
+  box-shadow: 0 0 0 3px rgba(0, 118, 108, 0.12);
+}
+
+.addr-input.is-invalid {
+  border-color: #c83226;
+}
+
+.addr-input.is-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(200, 50, 38, 0.12);
+}
+
+.addr-field-error {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #b42318;
+  line-height: 1.35;
+}
+
+.addr-pin-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.addr-pin-status.is-available {
+  background: #e6f6ef;
+  color: #136b4b;
+}
+
+.addr-pin-status.is-pending {
+  background: #fef5e3;
+  color: #9a5d07;
+}
+
+.addr-pin-status.is-outside {
+  background: #f2f5f4;
+  color: var(--addr-muted);
+}
+
+/* Default Preference Checkbox */
+.addr-default-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  background: #f8fbfa;
+  border: 1px solid var(--addr-border);
+  cursor: pointer;
+}
+
+.addr-default-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--addr-teal);
+  flex-shrink: 0;
+}
+
+.addr-default-check strong {
+  display: block;
+  font-size: 14px;
+  color: var(--addr-ink);
+}
+
+.addr-default-check small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--addr-muted);
+  line-height: 1.4;
+}
+
+/* Sticky Drawer Footer */
+.addr-drawer-foot {
+  padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--addr-border);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.addr-drawer-foot .outline-btn,
+.addr-drawer-foot .btn {
+  min-height: 46px;
+  flex: 1;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+/* Unsaved Changes Strip inside Drawer */
+.addr-discard-bar {
+  padding: 12px 24px;
+  background: #fff9ec;
+  border-top: 1px solid #f0d8a8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7a4b06;
+  flex-shrink: 0;
+}
+
+/* Delete Confirmation Modal */
+.addr-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.addr-modal-card {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  background: #ffffff;
+  border: 1px solid var(--addr-border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(11, 48, 46, 0.22);
+  display: grid;
+  gap: 14px;
+}
+
+.addr-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.addr-modal-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--addr-ink);
+}
+
+.addr-delete-preview {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #f5f9f8;
+  border: 1px solid var(--addr-border);
+  font-size: 13.5px;
+  color: var(--addr-ink);
+}
+
+.addr-delete-preview strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.addr-delete-preview span {
+  display: block;
+  color: var(--addr-muted);
+  line-height: 1.45;
+}
+
+.addr-modal-copy {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--addr-muted);
+}
+
+.addr-modal-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.addr-modal-actions button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  justify-content: center;
+}
+
+.addr-delete-confirm-btn {
+  appearance: none;
+  border: 1px solid #d92d20;
+  background: #d92d20;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.addr-delete-confirm-btn:hover {
+  background: #b42318;
+  border-color: #b42318;
+}
+
+/* Focus outlines */
+.addr-btn-sm:focus-visible,
+.addr-menu-trigger:focus-visible,
+.addr-menu-item:focus-visible,
+.addr-type-option:focus-visible,
+.addr-delete-confirm-btn:focus-visible {
+  outline: 2px solid var(--addr-teal);
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+  .addr-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 639px) {
+  .addr-add-btn {
+    width: 100%;
+  }
+
+  .addr-card {
+    padding: 18px;
+  }
+
+  .addr-btn-sm {
+    min-height: 44px;
+  }
+
+  .addr-menu-trigger {
+    width: 44px;
+    height: 44px;
+  }
+
+  .addr-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .addr-input {
+    font-size: 16px;
+  }
+
+  .addr-drawer-head,
+  .addr-drawer-body,
+  .addr-drawer-foot,
+  .addr-discard-bar {
+    padding-inline: 18px;
+  }
+}

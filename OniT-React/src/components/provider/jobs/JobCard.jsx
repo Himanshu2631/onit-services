@@ -60,9 +60,17 @@ export default function JobCard({
       <div className="pjb-card-earn">
         <span>
           <Wallet size={14} aria-hidden="true" />
-          Estimated earnings
+          {job.earningsInfo?.isUnavailable
+            ? 'Provider earnings'
+            : job.earningsInfo?.label || 'Estimated earnings'}
         </span>
-        <strong className="tabular-nums">{formatInr(job.estimatedEarnings)}</strong>
+        <strong className="tabular-nums">
+          {job.status === 'cancelled'
+            ? '—'
+            : job.earningsInfo?.isUnavailable
+              ? 'Pending calculation'
+              : formatInr(job.earningsInfo?.amount ?? job.estimatedEarnings)}
+        </strong>
       </div>
 
       <div className="pjb-card-foot">

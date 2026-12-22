@@ -160,25 +160,35 @@ export function getManualPageInfo(totalItems, page = 0, perPage = 2) {
   }
 }
 
+export const REVIEW_TRUST_POINTS = Object.freeze([
+  'Feedback linked to service visits',
+  'Reviews checked before publication',
+  'Transparent rating information',
+])
+
 export const REVIEW_FAQS = Object.freeze([
   {
     id: 'who-can-review',
+    icon: 'UserCheck',
     q: 'Who can leave a review?',
-    a: 'Signed-in customers can submit a review for completed visits that have not been cancelled.',
+    a: 'Signed-in customers can leave a review for completed service visits that were not cancelled. This helps keep feedback tied to real visits.',
   },
   {
     id: 'review-twice',
-    q: 'Can I review a visit twice?',
-    a: 'Each completed booking supports one review. In the Customer Dashboard, you can view the status of any review you have submitted.',
+    icon: 'MessageSquare',
+    q: 'Can I review the same service twice?',
+    a: 'No — each completed booking supports one review. You can check the status of any review you have submitted inside your Customer Dashboard.',
   },
   {
     id: 'after-submit',
+    icon: 'ClipboardCheck',
     q: 'What happens after I submit a review?',
-    a: 'New demo reviews are saved locally on this device in pending review status and never alter the published company rating.',
+    a: 'Your review is saved locally on this device in pending review status so it can be checked before publication. You can still view your submission in your Customer Dashboard, and prototype feedback never alters the published OniT rating.',
   },
   {
     id: 'rating-source',
+    icon: 'Star',
     q: 'Where does the 4.8 rating come from?',
-    a: 'The 4.8/5 overall service rating and customer summaries are published by OniT Services and remain separate from local prototype submissions.',
+    a: 'The 4.8/5 overall service rating and customer summaries are published by OniT Services. They remain separate from individual technician sample ratings and local prototype feedback.',
   },
 ])

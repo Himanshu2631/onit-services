@@ -118,7 +118,7 @@ export function computeProviderOverviewBundle({
   const todayKey = toLocalDateKey(new Date(now))
   const isOnline = provider?.availability === 'available'
 
-  const ownJobs = enrichProviderJobs({ jobs, earnings, providerId, now })
+  const ownJobs = enrichProviderJobs({ jobs, earnings, providerId, provider, now })
   const incoming = enrichIncomingRequests({ jobs, provider, pincodeCoverage, todayKey })
   const allEarnings = enrichProviderEarnings({ earnings, jobs, providerId })
   const earningsSnapshot = computeCalendarSnapshot(allEarnings, now)
@@ -156,11 +156,11 @@ export function computeProviderOverviewBundle({
 
   const featuredJob = selectOverviewFeaturedJob(ownJobs, now)
 
-  // Recent completed/cancelled jobs (max 4, never duplicating active/featured jobs)
+  // Recent completed/cancelled jobs (up to 5, never duplicating active/featured jobs)
   const recentJobs = ownJobs
     .filter((j) => ['completed', 'cancelled'].includes(j.status))
     .sort((a, b) => (b.completedAt || b.updatedAt || b.createdAt || 0) - (a.completedAt || a.updatedAt || a.createdAt || 0))
-    .slice(0, 4)
+    .slice(0, 5)
 
   // Check for overlapping confirmed appointments
   let hasScheduleConflict = false

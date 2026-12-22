@@ -1,0 +1,184 @@
+/* Shared dark teal profile header banner used across Customer, Corporate Client & OEM dashboards. */
+
+.dpb-banner {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  background: #0b302e;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 26px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 146px;
+  box-shadow: 0 8px 24px rgba(11, 48, 46, 0.12);
+}
+
+.dpb-banner * {
+  box-sizing: border-box;
+}
+
+.dpb-banner-arcs {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 300px;
+  height: 190px;
+  color: rgba(101, 224, 204, 0.13);
+  pointer-events: none;
+}
+
+.dpb-banner-left,
+.dpb-banner-edit-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.dpb-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dpb-banner-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  background: #d5f8f0;
+  color: #0b302e;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dpb-banner-text {
+  min-width: 0;
+}
+
+.dpb-banner-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.dpb-banner-name {
+  margin: 0;
+  font-size: clamp(22px, 2.5vw, 29px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.dpb-banner-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(215, 238, 234, 0.24);
+  color: rgba(215, 238, 234, 0.86);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.dpb-banner-meta {
+  margin: 7px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(215, 238, 234, 0.84);
+}
+
+.dpb-banner-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #65e0cc;
+  font-weight: 600;
+}
+
+.dpb-banner-edit-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.dpb-banner-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+.dpb-banner-edit-btn:focus-visible {
+  outline: 2px solid #65e0cc;
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .dpb-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    min-height: auto;
+    gap: 16px;
+  }
+
+  .dpb-banner-left {
+    gap: 14px;
+    width: 100%;
+  }
+
+  .dpb-banner-avatar {
+    width: 62px;
+    height: 62px;
+    font-size: 22px;
+    border-radius: 14px;
+  }
+
+  .dpb-banner-meta {
+    font-size: 13.5px;
+    gap: 4px 8px;
+  }
+
+  .dpb-banner-edit-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dpb-banner-edit-btn {
+    transition: none;
+  }
+}

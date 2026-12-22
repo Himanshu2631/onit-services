@@ -179,9 +179,12 @@ test('Earnings calculation and payout settlement derive live metrics accurately'
   let state = buildInitialPlatformState()
   const provSession = { role: 'provider', userId: 'prov-405', name: 'Ajay Verma' }
   const before = selectRoleMetrics(state, provSession)
-  assert.equal(before.totalEarnings, 174)
+  const expectedTotal = state.earnings
+    .filter((e) => e.providerId === 'prov-405')
+    .reduce((sum, e) => sum + e.payoutAmount, 0)
+  assert.equal(before.totalEarnings, expectedTotal)
   assert.equal(before.pendingEarnings, 174)
-  assert.equal(before.settledEarnings, 0)
+  assert.equal(before.settledEarnings, expectedTotal - 174)
 
   state = platformReducer(state, {
     type: 'UPDATE_EARNINGS',
@@ -189,9 +192,9 @@ test('Earnings calculation and payout settlement derive live metrics accurately'
     now: 5000,
   })
   const after = selectRoleMetrics(state, provSession)
-  assert.equal(after.totalEarnings, 174)
+  assert.equal(after.totalEarnings, expectedTotal)
   assert.equal(after.pendingEarnings, 0)
-  assert.equal(after.settledEarnings, 174)
+  assert.equal(after.settledEarnings, expectedTotal)
 })
 
 test('Existing v1 localStorage data migrates safely into v2 state without losing records or reviews', () => {
@@ -285,4 +288,51 @@ test('v2 state persists session, bookings and earnings across reload round-trip'
   assert.equal(loaded.state.session?.role, 'client')
   assert.equal(loaded.state.jobs.length, state.jobs.length)
   assert.equal(loaded.state.earnings.length, state.earnings.length)
+})
+
+test('location defaults to unselected, persists explicit choices, clears cleanly, and migrates seeded v2 defaults', () => {
+  // First-time visit: no automatic PIN / Indirapuram selection
+  let state = buildInitialPlatformState()
+  assert.equal(state.area, null)
+  assert.equal(state.locationSelected, false)
+
+  // Explicit selection of Indirapuram (0) IS persisted across reloads
+  state = platformReducer(state, { type: 'SET_AREA', area: 0 })
+  assert.equal(state.area, 0)
+  assert.equal(state.locationSelected, true)
+  const reloadedSelected = loadPlatformState({
+    getItem: (k) => (k === PLATFORM_STORAGE_KEY ? JSON.stringify(state) : null),
+  })
+  assert.equal(reloadedSelected.state.area, 0)
+  assert.equal(reloadedSelected.state.locationSelected, true)
+
+  // Clearing location resets and stays cleared after reload
+  state = platformReducer(state, { type: 'SET_AREA', area: null })
+  assert.equal(state.area, null)
+  assert.equal(state.locationSelected, false)
+  const reloadedCleared = loadPlatformState({
+    getItem: (k) => (k === PLATFORM_STORAGE_KEY ? JSON.stringify(state) : null),
+  })
+  assert.equal(reloadedCleared.state.area, null)
+  assert.equal(reloadedCleared.state.locationSelected, false)
+
+  // Legacy v2 blob with auto-seeded area: 0 and no locationSelected flag resets to unselected
+  const legacySeeded = loadPlatformState({
+    getItem: (k) => (k === PLATFORM_STORAGE_KEY ? JSON.stringify({ area: 0, jobs: [] }) : null),
+  })
+  assert.equal(legacySeeded.state.area, null)
+  assert.equal(legacySeeded.state.locationSelected, false)
+
+  // Legacy v2 blob where user explicitly switched away from default 0 (e.g. Noida 62) stays selected
+  const legacyExplicit = loadPlatformState({
+    getItem: (k) => (k === PLATFORM_STORAGE_KEY ? JSON.stringify({ area: 1, jobs: [] }) : null),
+  })
+  assert.equal(legacyExplicit.state.area, 1)
+  assert.equal(legacyExplicit.state.locationSelected, true)
+
+  // Supported coverage database still includes Indirapuram 201014 for manual selection
+  assert.equal(
+    state.pincodeCoverage.some((p) => p.pincode === '201014' && p.active),
+    true,
+  )
 })

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { CalendarDays, MapPin, Package, ShieldCheck, Wallet, X } from 'lucide-react'
 import { areas, getServiceById } from '../../data/catalog'
 import { DECLINE_REASONS } from '../../utils/providerAnalytics'
+import { formatInr, resolveProviderJobEarnings } from '../../utils/providerEarnings'
 import { usePlatform } from '../../context/AppContext'
 import { ServiceGlyph, StatusBadge } from '../common/DashboardUI'
 
@@ -14,6 +15,8 @@ function getOriginLabel(source) {
 export default function ProviderJobDetailDrawer({
   job,
   providerId,
+  provider = null,
+  earnings = [],
   onClose,
   onStartExecution,
 }) {
@@ -45,6 +48,16 @@ export default function ProviderJobDetailDrawer({
   const isAssignedToMe = job.assignedProviderId === providerId
   const acceptedOrLater = ['accepted', 'in_progress', 'completed'].includes(job.status)
   const product = job.productId ? state.products.find((p) => p.id === job.productId) : null
+  const resolvedProvider =
+    provider || state.serviceProviders.find((p) => p.id === (job.assignedProviderId || providerId)) || null
+  const matchedEarning =
+    (Array.isArray(earnings) && earnings.length > 0 ? earnings : state.earnings).find(
+      (e) => e?.jobId === job.id && e.providerId === (job.assignedProviderId || providerId),
+    ) || null
+  const earningsInfo = resolveProviderJobEarnings(job, {
+    earning: matchedEarning,
+    provider: resolvedProvider,
+  })
 
   const ownerLabel = (() => {
     if (!acceptedOrLater) return `${getOriginLabel(job.source)} request (details shown after acceptance)`
@@ -103,10 +116,20 @@ export default function ProviderJobDetailDrawer({
               </span>
             </div>
             <div className="flex justify-between gap-2 text-sm">
-              <span className="text-muted">Est. sample payout</span>
+              <span className="text-muted">
+                {earningsInfo.isUnavailable
+                  ? 'Provider earnings'
+                  : earningsInfo.state === 'not_applicable'
+                    ? 'Provider earnings'
+                    : earningsInfo.label}
+              </span>
               <strong className="tabular-nums text-brand inline-flex items-center gap-1">
                 <Wallet size={14} aria-hidden="true" />
-                ₹{job.payoutAmount || 0}
+                {earningsInfo.state === 'not_applicable'
+                  ? '—'
+                  : earningsInfo.isUnavailable
+                    ? 'Pending calculation'
+                    : formatInr(earningsInfo.amount)}
               </strong>
             </div>
           </div>

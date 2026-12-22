@@ -1,0 +1,687 @@
+/* Shared locally-rendered Delhi NCR illustrative coverage map & popup styles.
+   Used by both Corporate Client and OEM / Manufacturer Service Coverage pages. */
+.ccv-map-shell {
+  --ccv-teal: var(--color-brand, #00766c);
+  --ccv-dark: #0b302e;
+  --ccv-ink: #102b2b;
+  --ccv-muted: #526460;
+  --ccv-mint: #effaf7;
+  --ccv-border: #dce8e5;
+  --ccv-amber: #d97706;
+  background: #ffffff;
+  border: 1px solid var(--ccv-border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(11, 48, 46, 0.06);
+}
+
+.ccv-map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 11px 18px;
+  background: #f8fbfa;
+  border-bottom: 1px solid var(--ccv-border);
+  font-size: 12.5px;
+}
+
+.ccv-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.ccv-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--ccv-ink);
+}
+
+.ccv-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.ccv-legend-dot.is-active {
+  background: var(--ccv-teal);
+  box-shadow: 0 0 0 3px rgba(0, 118, 108, 0.18);
+}
+
+.ccv-legend-dot.is-available {
+  background: #2563a6;
+  box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.18);
+}
+
+.ccv-legend-dot.is-pending {
+  background: var(--ccv-amber);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+}
+
+.ccv-legend-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ccv-legend-counts {
+  font-weight: 600;
+  color: var(--ccv-muted);
+}
+
+.ccv-map-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  background: #f5f6f2;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ccv-svg-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ccv-map-disclaimer {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 20;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(213, 227, 224, 0.9);
+  color: var(--ccv-muted);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(11, 48, 46, 0.06);
+}
+
+.ccv-markers-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.ccv-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.ccv-marker.is-selected {
+  z-index: 60;
+}
+
+.ccv-marker:focus-visible {
+  outline: 2px solid var(--ccv-dark);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.ccv-pin-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.ccv-marker.is-active .ccv-pin-ring {
+  background: rgba(0, 118, 108, 0.18);
+}
+
+.ccv-marker.is-available .ccv-pin-ring {
+  background: rgba(37, 99, 166, 0.18);
+}
+
+.ccv-marker.is-pending .ccv-pin-ring {
+  background: rgba(217, 119, 6, 0.18);
+}
+
+.ccv-marker:hover .ccv-pin-ring {
+  transform: scale(1.08);
+}
+
+.ccv-marker.is-selected .ccv-pin-ring {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2px var(--ccv-dark);
+}
+
+.ccv-pin-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(11, 48, 46, 0.24);
+}
+
+.ccv-marker.is-active .ccv-pin-dot {
+  background: var(--ccv-teal);
+}
+
+.ccv-marker.is-available .ccv-pin-dot {
+  background: #2563a6;
+}
+
+.ccv-marker.is-pending .ccv-pin-dot {
+  background: var(--ccv-amber);
+}
+
+.ccv-pin-label {
+  position: absolute;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #d5e3e0;
+  color: var(--ccv-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.12);
+  pointer-events: none;
+}
+
+.ccv-marker.label-top .ccv-pin-label {
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ccv-marker.label-bottom .ccv-pin-label {
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ccv-marker.label-right .ccv-pin-label {
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ccv-marker.label-left .ccv-pin-label {
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ccv-marker.is-selected .ccv-pin-label {
+  background: var(--ccv-dark);
+  border-color: var(--ccv-dark);
+  color: #ffffff;
+}
+
+.ccv-map-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 246, 242, 0.78);
+  padding: 16px;
+}
+
+.ccv-map-empty p {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--ccv-border);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ccv-muted);
+}
+
+/* Shared Floating Location Popup */
+.ccv-popup-card {
+  position: absolute;
+  left: var(--ccv-pop-left, 50%);
+  top: var(--ccv-pop-top, 50%);
+  transform: translate(-50%, calc(-100% - 26px));
+  width: 312px;
+  max-width: calc(100% - 24px);
+  background: #ffffff;
+  border: 1px solid var(--ccv-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 14px 32px rgba(11, 48, 46, 0.18);
+  z-index: 80;
+  display: grid;
+  gap: 11px;
+}
+
+.ccv-popup-card.is-below {
+  transform: translate(-50%, 26px);
+}
+
+.ccv-popup-card.align-right {
+  transform: translate(calc(-100% + 22px), calc(-100% - 26px));
+}
+
+.ccv-popup-card.align-right.is-below {
+  transform: translate(calc(-100% + 22px), 26px);
+}
+
+.ccv-popup-card.align-left {
+  transform: translate(-22px, calc(-100% - 26px));
+}
+
+.ccv-popup-card.align-left.is-below {
+  transform: translate(-22px, 26px);
+}
+
+.ccv-popup-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ccv-popup-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.ccv-popup-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ccv-ink);
+}
+
+.ccv-popup-pin {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ccv-muted);
+  margin-top: 2px;
+}
+
+.ccv-popup-close {
+  appearance: none;
+  border: 0;
+  background: #f2f7f6;
+  color: var(--ccv-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ccv-popup-close:hover {
+  background: #e4eeec;
+  color: var(--ccv-ink);
+}
+
+.ccv-popup-stats {
+  display: grid;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--ccv-mint);
+  border: 1px solid #d7e9e4;
+  font-size: 12.5px;
+  color: var(--ccv-ink);
+}
+
+.ccv-popup-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ccv-popup-stats svg {
+  color: var(--ccv-teal);
+  flex-shrink: 0;
+}
+
+.ccv-popup-services {
+  display: grid;
+  gap: 6px;
+}
+
+.ccv-popup-svc-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ccv-muted);
+}
+
+.ccv-popup-svc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ccv-popup-svc-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f2f7f6;
+  color: var(--ccv-ink);
+}
+
+.ccv-popup-pending {
+  display: grid;
+  gap: 10px;
+}
+
+.ccv-popup-pending p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ccv-muted);
+}
+
+.ccv-popup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ccv-popup-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 9px;
+  justify-content: center;
+}
+
+.ccv-popup-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--ccv-muted);
+}
+
+.ccv-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ccv-badge.is-active {
+  background: #e6f6f2;
+  color: #0b5d54;
+}
+
+.ccv-badge.is-available {
+  background: #e8f1fc;
+  color: #1e4f8a;
+}
+
+.ccv-badge.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Shared Collapsible Directory */
+.ccv-dir-section {
+  display: grid;
+  gap: 10px;
+}
+
+.ccv-dir-collapse-head {
+  appearance: none;
+  width: 100%;
+  border: 1px solid #dce8e5;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.ccv-dir-collapse-head:hover {
+  border-color: #b7d7d0;
+  background: #f9fcfb;
+}
+
+.ccv-section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #102b2b;
+}
+
+.ccv-section-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #526460;
+}
+
+.ccv-dir-toggle-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #526460;
+  white-space: nowrap;
+}
+
+.ccv-dir-chev {
+  transition: transform 180ms ease;
+}
+
+.ccv-dir-chev.is-open {
+  transform: rotate(180deg);
+}
+
+.ccv-table-card {
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ccv-table-scroll {
+  overflow-x: auto;
+}
+
+.ccv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ccv-table th {
+  background: #f3f9f7;
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #526460;
+  border-bottom: 1px solid #e1ece9;
+  white-space: nowrap;
+}
+
+.ccv-table th.is-right,
+.ccv-table td.is-right {
+  text-align: right;
+}
+
+.ccv-table td {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: #102b2b;
+  border-bottom: 1px solid #edf3f2;
+  vertical-align: middle;
+}
+
+.ccv-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ccv-table-row.is-selected {
+  background: #effaf7;
+}
+
+.ccv-area-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-brand, #00766c);
+}
+
+.ccv-area-cell strong {
+  color: #102b2b;
+}
+
+.ccv-req-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-brand, #00766c);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ccv-req-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ccv-dir-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #526460;
+}
+
+.ccv-mob-list {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .ccv-map-canvas-wrap {
+    height: 300px;
+  }
+
+  .ccv-popup-card,
+  .ccv-popup-card.is-below,
+  .ccv-popup-card.align-left,
+  .ccv-popup-card.align-right,
+  .ccv-popup-card.align-left.is-below,
+  .ccv-popup-card.align-right.is-below {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    z-index: 1050;
+  }
+
+  .ccv-pin-label {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .ccv-table-scroll {
+    display: none;
+  }
+
+  .ccv-mob-list {
+    display: grid;
+  }
+
+  .ccv-mob-item {
+    padding: 14px 16px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .ccv-mob-item + .ccv-mob-item {
+    border-top: 1px solid #edf3f2;
+  }
+
+  .ccv-mob-item.is-selected {
+    background: #effaf7;
+  }
+
+  .ccv-mob-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ccv-mob-name {
+    display: block;
+    font-size: 14.5px;
+    color: #102b2b;
+  }
+
+  .ccv-mob-meta {
+    display: block;
+    font-size: 12px;
+    color: #526460;
+    margin-top: 2px;
+  }
+
+  .ccv-mob-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12.5px;
+    color: #526460;
+  }
+
+  .ccv-mob-stats b {
+    color: #102b2b;
+  }
+
+  .ccv-mob-action {
+    justify-self: start;
+  }
+}

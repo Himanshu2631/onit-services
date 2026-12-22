@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Download, Printer, X } from 'lucide-react'
 import { formatInrExact, formatShortDate } from '../../../utils/oemInvoices'
 import ServiceThumbnail from '../../common/ServiceThumbnail'
+import OniTLogo from '../../common/OniTLogo'
 import { OemInvoiceStatusBadge } from './OemInvoiceTable'
 
 export default function OemInvoiceDetailsDrawer({
@@ -107,7 +108,7 @@ export default function OemInvoiceDetailsDrawer({
             {/* Section 1: Invoice Identity */}
             <div className="oi-doc-top">
               <div className="oi-doc-brand">
-                <img src="/logo.svg" alt="OniT Services" width="32" height="34" />
+                <OniTLogo variant="light" size="dashboard" alt="OniT Services" />
                 <div>
                   <strong>OniT Services</strong>
                   <small>OEM &amp; Manufacturer Billing</small>

@@ -19,7 +19,8 @@ import {
 } from '../../data/catalog'
 import { usePlatform } from '../../context/AppContext'
 import { getBookingActions } from '../../utils/customerBookings'
-import { ServiceGlyph, StatusBadge } from '../common/DashboardUI'
+import { StatusBadge } from '../common/DashboardUI'
+import ServiceThumbnail from '../common/ServiceThumbnail'
 
 const PROGRESS_STEPS = [
   { key: 'requested', label: 'Requested', tsKey: 'createdAt' },
@@ -139,7 +140,12 @@ export default function BookingDetailsDrawer({
         <header className="bk-drawer-head">
           <div className="flex items-center gap-3 min-w-0">
             <span className="track-glyph">
-              <ServiceGlyph service={svc} size={22} />
+              <ServiceThumbnail
+                serviceId={job}
+                size={52}
+                className="bk-thumb-img"
+                fallbackClassName="bk-thumb-fallback"
+              />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">

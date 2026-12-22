@@ -46,10 +46,14 @@ export default function JobRequestCard({
         </div>
 
         <div className="prq-card-earn">
-          <strong className="tabular-nums">{formatInr(request.estimatedEarnings)}</strong>
+          <strong className="tabular-nums">
+            {request.earningsInfo?.isUnavailable
+              ? 'Pending calculation'
+              : formatInr(request.earningsInfo?.amount ?? request.estimatedEarnings)}
+          </strong>
           <span className="prq-earn-lbl">
             <Wallet size={12} aria-hidden="true" />
-            Est. earnings (demo)
+            {request.earningsInfo?.isUnavailable ? 'Provider earnings' : 'Est. earnings (demo)'}
           </span>
           <span className={`prq-prio is-${request.priority.toLowerCase()}`}>
             {request.priority} priority

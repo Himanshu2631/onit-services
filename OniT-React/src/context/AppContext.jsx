@@ -20,6 +20,7 @@ import {
   selectWarrantiesForSession,
 } from '../utils/workflow'
 import { loadPlatformState, PLATFORM_STORAGE_KEY } from '../utils/migration'
+import { buildDemoSessionForRole, isSessionIdValidForRole } from '../utils/auth'
 
 const AppContext = createContext(null)
 
@@ -57,11 +58,40 @@ export function PlatformProvider({ children }) {
   const [recovered, setRecovered] = useState(boot.recovered)
   const [migratedFromV1, setMigratedFromV1] = useState(boot.migratedFromV1)
   const [rememberSession, setRememberSession] = useState(true)
+  const [signingOut, setSigningOut] = useState(false)
   const legacyRecordsRef = useRef(boot.state.legacyRecords)
+  const stateRef = useRef(boot.state)
 
   useEffect(() => {
     legacyRecordsRef.current = state.legacyRecords
   }, [state.legacyRecords])
+
+  useEffect(() => {
+    stateRef.current = state
+  }, [state])
+
+  // Clear signing-out flag once navigation reaches the role selection page, admin login, or public home
+  useEffect(() => {
+    if (!signingOut) return
+    if (
+      location.pathname === '/login' ||
+      location.pathname === '/admin/login' ||
+      location.pathname === '/'
+    ) {
+      setSigningOut(false)
+    }
+  }, [location.pathname, signingOut])
+
+  const persistSessionSnapshot = useCallback((nextSession, shouldRemember) => {
+    try {
+      const base = stateRef.current
+      const toPersist = { ...base, session: shouldRemember ? nextSession : null, lastError: null }
+      window.localStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(toPersist))
+      setVolatile(false)
+    } catch {
+      setVolatile(true)
+    }
+  }, [])
 
   // Persist v2 platform state safely (respecting Remember demo session preference)
   useEffect(() => {
@@ -102,6 +132,10 @@ export function PlatformProvider({ children }) {
   const setArea = useCallback((area) => {
     dispatch({ type: 'SET_AREA', area })
     setModal(null)
+  }, [])
+
+  const clearArea = useCallback(() => {
+    dispatch({ type: 'SET_AREA', area: null })
   }, [])
 
   // Legacy-compatible wrappers so Stage 1 & 2 components keep working unchanged
@@ -155,12 +189,26 @@ export function PlatformProvider({ children }) {
   const actions = useMemo(
     () => ({
       demoLogin: (role, session, options = {}) => {
-        setRememberSession(options.remember !== false)
-        dispatch({ type: 'DEMO_LOGIN', role, session })
+        const shouldRemember = options.remember !== false
+        const current = stateRef.current
+        const targetRole = role || session?.role
+        const fallback = buildDemoSessionForRole(targetRole, current)
+        const candidate = session && session.role === targetRole ? session : fallback
+        const validSession = isSessionIdValidForRole(candidate, current) ? candidate : fallback
+        setSigningOut(false)
+        setRememberSession(shouldRemember)
+        if (validSession) {
+          persistSessionSnapshot(validSession, shouldRemember)
+        }
+        dispatch({ type: 'DEMO_LOGIN', role: targetRole, session: validSession })
       },
-      demoLogout: () => {
+      demoLogout: (options = {}) => {
+        const redirectTo = options.redirectTo || '/login'
+        setSigningOut(true)
         setRememberSession(true)
+        persistSessionSnapshot(null, true)
         dispatch({ type: 'DEMO_LOGOUT' })
+        navigate(redirectTo, { replace: true, state: null })
       },
       clearError: () => dispatch({ type: 'CLEAR_ERROR' }),
       createBooking: (payload) => dispatch({ type: 'CREATE_BOOKING', payload }),
@@ -263,7 +311,7 @@ export function PlatformProvider({ children }) {
         dispatch({ type: 'ADMIN_MODERATE_REVIEW', payload: { reviewId, decision, rejectionReason } }),
       resetDemo: reset,
     }),
-    [reset],
+    [navigate, persistSessionSnapshot, reset],
   )
 
   const value = useMemo(
@@ -272,11 +320,13 @@ export function PlatformProvider({ children }) {
       records: state.legacyRecords,
       reviews: state.legacyReviews,
       area: state.area,
+      locationSelected: Boolean(state.locationSelected && Number.isInteger(state.area)),
       completed,
       makeCase,
       update,
       rate,
       setArea,
+      clearArea,
       volatile,
       recovered,
       migratedFromV1,
@@ -295,6 +345,7 @@ export function PlatformProvider({ children }) {
       state,
       dispatch,
       session: state.session,
+      signingOut,
       lastError: state.lastError,
       actions,
       selectors: {
@@ -317,11 +368,13 @@ export function PlatformProvider({ children }) {
     }),
     [
       state,
+      signingOut,
       completed,
       makeCase,
       update,
       rate,
       setArea,
+      clearArea,
       volatile,
       recovered,
       migratedFromV1,

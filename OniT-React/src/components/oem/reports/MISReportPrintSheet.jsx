@@ -1,4 +1,5 @@
 import { formatMisInr, formatMisTatHours } from '../../../utils/oemReports'
+import OniTLogo from '../../common/OniTLogo'
 
 export default function MISReportPrintSheet({
   companyName,
@@ -22,7 +23,7 @@ export default function MISReportPrintSheet({
     <article id="onit-printable-mis-report" className="mis-print-sheet" aria-hidden="true">
       <header className="mis-print-head">
         <div className="mis-print-brand">
-          <img src="/logo.svg" alt="OniT Services" width="32" height="34" />
+          <OniTLogo variant="light" size="dashboard" alt="OniT Services" />
           <div>
             <strong>OniT Services</strong>
             <small>OEM &amp; Manufacturer Analytics</small>

@@ -2,7 +2,7 @@
 // IMPORTANT: Strictly simulated authentication for prototype exploration.
 // Never store, transmit, or treat demo passwords / OTP codes as real security credentials.
 
-import { isActiveRole } from '../data/roles.js'
+import { canAccessRole, isActiveRole, ROLE_DEFINITIONS, ROLE_IDS } from '../data/roles.js'
 
 export const DEMO_OTP = '123456'
 
@@ -30,6 +30,16 @@ export const DEMO_CREDENTIALS = Object.freeze({
     displayName: 'Arjun Mehta',
   },
 })
+
+const VALID_ROLES = new Set([
+  ROLE_IDS.CUSTOMER,
+  ROLE_IDS.CLIENT,
+  ROLE_IDS.OEM,
+  ROLE_IDS.PROVIDER,
+  ROLE_IDS.SUPER_ADMIN,
+])
+
+const CUSTOMER_PUBLIC_RETURN_PREFIXES = ['/reviews', '/services', '/contact']
 
 export function cleanMobile(raw) {
   return String(raw || '').replace(/\D/g, '').slice(0, 10)
@@ -66,6 +76,141 @@ export function validateDemoPassword(raw) {
 
 export function resolveRoleOrFallback(role) {
   return isActiveRole(role) ? role : null
+}
+
+export function getDashboardPathForRole(role) {
+  const def = role ? ROLE_DEFINITIONS[role] : null
+  return def?.enabled ? def.basePath : null
+}
+
+export function getLoginPathForRole(role) {
+  const def = role ? ROLE_DEFINITIONS[role] : null
+  return def?.loginPath || '/login'
+}
+
+export function isSessionIdValidForRole(session, state) {
+  if (!session || typeof session !== 'object') return false
+  if (!VALID_ROLES.has(session.role)) return false
+  if (typeof session.userId !== 'string' || !session.userId.trim()) return false
+  if (typeof session.name !== 'string' || !session.name.trim()) return false
+  if (!state || typeof state !== 'object') return true
+
+  switch (session.role) {
+    case ROLE_IDS.CUSTOMER:
+      return Array.isArray(state.customers)
+        ? state.customers.some((c) => c.id === session.userId)
+        : true
+    case ROLE_IDS.CLIENT:
+      return Array.isArray(state.corporateClients)
+        ? state.corporateClients.some((c) => c.id === session.userId)
+        : true
+    case ROLE_IDS.OEM:
+      return Array.isArray(state.oemCompanies)
+        ? state.oemCompanies.some((o) => o.id === session.userId)
+        : true
+    case ROLE_IDS.PROVIDER:
+      return Array.isArray(state.serviceProviders)
+        ? state.serviceProviders.some((p) => p.id === session.userId)
+        : true
+    case ROLE_IDS.SUPER_ADMIN:
+      return session.userId.trim().length > 0
+    default:
+      return false
+  }
+}
+
+export function buildDemoSessionForRole(role, state) {
+  if (!VALID_ROLES.has(role)) return null
+  if (state && typeof state === 'object') {
+    if (role === ROLE_IDS.CUSTOMER && Array.isArray(state.customers) && state.customers[0]) {
+      return { role, userId: state.customers[0].id, name: state.customers[0].name }
+    }
+    if (role === ROLE_IDS.CLIENT && Array.isArray(state.corporateClients) && state.corporateClients[0]) {
+      return { role, userId: state.corporateClients[0].id, name: state.corporateClients[0].companyName }
+    }
+    if (role === ROLE_IDS.OEM && Array.isArray(state.oemCompanies) && state.oemCompanies[0]) {
+      return { role, userId: state.oemCompanies[0].id, name: state.oemCompanies[0].companyName }
+    }
+    if (role === ROLE_IDS.PROVIDER && Array.isArray(state.serviceProviders) && state.serviceProviders[0]) {
+      return { role, userId: state.serviceProviders[0].id, name: state.serviceProviders[0].name }
+    }
+  }
+  const creds = DEMO_CREDENTIALS[role]
+  if (creds) {
+    return { role, userId: creds.accountId, name: creds.displayName }
+  }
+  if (role === ROLE_IDS.SUPER_ADMIN) {
+    return { role: ROLE_IDS.SUPER_ADMIN, userId: 'admin-001', name: 'Ananya Rao (Demo Admin)' }
+  }
+  return null
+}
+
+// Evaluates route access cleanly:
+// - While signing out, always go to the main /login role selection page.
+// - Signed-out users hitting a protected route directly go to that role's login page.
+// - Authenticated users attempting a different role's dashboard return to their own.
+export function resolveRoleRedirect({ session, requiredRole, isSigningOut = false } = {}) {
+  if (canAccessRole(session, requiredRole)) {
+    return { allow: true, redirectTo: null }
+  }
+  if (isSigningOut && !session) {
+    return { allow: false, redirectTo: '/login' }
+  }
+  if (!session) {
+    return { allow: false, redirectTo: getLoginPathForRole(requiredRole) }
+  }
+  if (isActiveRole(session.role)) {
+    const activeBase = getDashboardPathForRole(session.role)
+    return {
+      allow: false,
+      redirectTo: activeBase || getLoginPathForRole(requiredRole),
+    }
+  }
+  return { allow: false, redirectTo: getLoginPathForRole(requiredRole) }
+}
+
+export function resolveSafeReturnPath(rawPath, role) {
+  if (typeof rawPath !== 'string') return ''
+  const trimmed = rawPath.trim()
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) return ''
+  if (/^\/login(\/|\?|$)/.test(trimmed)) return ''
+
+  const pathname = trimmed.split(/[?#]/)[0]
+  const basePath = getDashboardPathForRole(role)
+  if (!basePath) return ''
+
+  if (pathname === basePath || pathname.startsWith(basePath + '/')) {
+    return trimmed
+  }
+  if (
+    role === ROLE_IDS.CUSTOMER &&
+    CUSTOMER_PUBLIC_RETURN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'))
+  ) {
+    return trimmed
+  }
+  return ''
+}
+
+export function resolveLoginDestination(
+  role,
+  { searchString = '', bookingContext = null, stateFrom = '' } = {},
+) {
+  const basePath = getDashboardPathForRole(role)
+  if (!basePath) return '/login'
+
+  if (role === ROLE_IDS.CUSTOMER && bookingContext?.hasContext) {
+    return buildCustomerDestination(bookingContext)
+  }
+
+  const params = new URLSearchParams(searchString || '')
+  const nextCandidate = params.get('next') || ''
+  const safeNext = resolveSafeReturnPath(nextCandidate, role)
+  if (safeNext) return safeNext
+
+  const safeFrom = resolveSafeReturnPath(stateFrom, role)
+  if (safeFrom) return safeFrom
+
+  return basePath
 }
 
 // Validates incoming booking query params (?service=...&pin=...&provider=...)

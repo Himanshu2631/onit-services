@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CheckCircle2, List, Map as MapIcon, MapPinPlus } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { CheckCircle2, MapPinPlus, RotateCcw } from 'lucide-react'
 import { usePlatform } from '../../../context/AppContext'
 import {
   computeAreasSummary,
@@ -8,31 +9,35 @@ import {
   mergeSelectedPins,
 } from '../../../utils/providerAreas'
 import AreasSummaryStrip from './AreasSummaryStrip'
-import AreasListSection from './AreasListSection'
 import AreasCoverageMap from './AreasCoverageMap'
+import AreasListSection from './AreasListSection'
 import AddAreaDrawer from './AddAreaDrawer'
 import RemoveAreaDialog from './RemoveAreaDialog'
 import './providerAreas.css'
 
 export default function ProviderAreasPage({ provider }) {
   const { state, actions } = usePlatform()
+  const [searchParams] = useSearchParams()
+  const pinParam = (searchParams.get('pin') || '').trim()
   const searchInputRef = useRef(null)
+  const mapSectionRef = useRef(null)
   const toastTimerRef = useRef(null)
 
   const [search, setSearch] = useState('')
   const [tab, setTab] = useState('all')
-  const [selectedPin, setSelectedPin] = useState('')
-  const [mobileView, setMobileView] = useState('list')
+  const [selectedPin, setSelectedPin] = useState(pinParam)
   const [addOpen, setAddOpen] = useState(false)
   const [removeTarget, setRemoveTarget] = useState(null)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState(null)
 
   useEffect(() => {
-    setSelectedPin('')
+    setSelectedPin(pinParam)
     setAddOpen(false)
     setRemoveTarget(null)
     setSearch('')
-  }, [provider?.id])
+    setTab('all')
+    setToast(null)
+  }, [provider?.id, pinParam])
 
   useEffect(
     () => () => {
@@ -57,10 +62,10 @@ export default function ProviderAreasPage({ provider }) {
     [enrichedAll, tab, search],
   )
 
-  function showToast(msg) {
-    setToast(msg)
+  function showToast(message, undoArea = null) {
+    setToast({ message, undoArea })
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
-    toastTimerRef.current = window.setTimeout(() => setToast(''), 3500)
+    toastTimerRef.current = window.setTimeout(() => setToast(null), undoArea ? 6000 : 3500)
   }
 
   function handleAddArea(area) {
@@ -92,7 +97,27 @@ export default function ProviderAreasPage({ provider }) {
     }
     actions.updateProviderAreas(provider.id, nextPins)
     setRemoveTarget(null)
-    showToast(`${area.areaName} removed from your service areas.`)
+    showToast(`${area.areaName} removed from your service areas.`, area)
+  }
+
+  function handleUndoRemove() {
+    const area = toast?.undoArea
+    if (!area?.pincode) return
+    const nextPins = mergeSelectedPins(provider?.pincodes, [area.pincode], state.pincodeCoverage)
+    actions.updateProviderAreas(provider.id, nextPins)
+    setSelectedPin(area.pincode)
+    showToast(`${area.areaName} restored to your service areas.`)
+  }
+
+  function handleViewOnMap(pin) {
+    setSelectedPin(pin)
+    mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  function handleResetMap() {
+    setSelectedPin('')
+    setSearch('')
+    setTab('all')
   }
 
   return (
@@ -101,7 +126,7 @@ export default function ProviderAreasPage({ provider }) {
       <header className="par-header">
         <div>
           <h1>Service Areas</h1>
-          <p>Choose the areas where you are available to receive job requests.</p>
+          <p>Manage where you receive service requests.</p>
         </div>
         <button
           type="button"
@@ -116,65 +141,46 @@ export default function ProviderAreasPage({ provider }) {
       {toast && (
         <div className="par-toast" role="status" aria-live="polite">
           <CheckCircle2 size={16} aria-hidden="true" />
-          <span>{toast}</span>
+          <span>{toast.message}</span>
+          {toast.undoArea && (
+            <button type="button" className="par-toast-undo" onClick={handleUndoRemove}>
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>Undo</span>
+            </button>
+          )}
         </div>
       )}
 
-      {/* 2. Compact Soft Mint Coverage Summary */}
+      {/* 2. Compact Light Mint Coverage Summary */}
       <AreasSummaryStrip summary={summary} />
 
-      {/* 3. Mobile List / Map View Switcher */}
-      <div className="par-mob-switch" role="tablist" aria-label="Switch between list and map view">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileView === 'list'}
-          className={mobileView === 'list' ? 'is-active' : ''}
-          onClick={() => setMobileView('list')}
-        >
-          <List size={16} aria-hidden="true" />
-          <span>List view</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileView === 'map'}
-          className={mobileView === 'map' ? 'is-active' : ''}
-          onClick={() => setMobileView('map')}
-        >
-          <MapIcon size={16} aria-hidden="true" />
-          <span>Map view</span>
-        </button>
-      </div>
-
-      {/* 4. Balanced 55/45 Desktop Two-Column Layout */}
-      <div className={'par-layout is-mob-' + mobileView}>
-        <AreasListSection
-          search={search}
-          tab={tab}
-          summary={summary}
-          filteredAreas={filteredAreas}
-          selectedPin={selectedPin}
-          searchInputRef={searchInputRef}
-          onSearchChange={setSearch}
-          onTabChange={setTab}
-          onFocusPin={(pin) => {
-            setSelectedPin(pin)
-            if (window.innerWidth <= 768) setMobileView('map')
-          }}
-          onAddArea={handleAddArea}
-          onPromptRemove={setRemoveTarget}
-        />
-
+      {/* 3. Full-Width Interactive Delhi NCR Coverage Map */}
+      <div ref={mapSectionRef}>
         <AreasCoverageMap
-          areas={enrichedAll}
+          areas={filteredAreas}
+          allAreas={enrichedAll}
           selectedPin={selectedPin}
           onSelectPin={setSelectedPin}
-          onResetSelection={() => setSelectedPin('')}
+          onResetMap={handleResetMap}
           onAddArea={handleAddArea}
           onPromptRemove={setRemoveTarget}
         />
       </div>
+
+      {/* 4. Interactive Service Area Cards Directory */}
+      <AreasListSection
+        search={search}
+        tab={tab}
+        summary={summary}
+        filteredAreas={filteredAreas}
+        selectedPin={selectedPin}
+        searchInputRef={searchInputRef}
+        onSearchChange={setSearch}
+        onTabChange={setTab}
+        onViewOnMap={handleViewOnMap}
+        onAddArea={handleAddArea}
+        onPromptRemove={setRemoveTarget}
+      />
 
       {/* 5. Add Service Area Drawer */}
       <AddAreaDrawer

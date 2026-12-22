@@ -3,6 +3,7 @@
 // Never invents geographic coordinates, model-specific certifications, or technician contact details.
 
 import { getServiceById } from '../data/catalog.js'
+import { COVERAGE_COORDINATES } from '../data/coverageCoordinates.js'
 import {
   getCoverageCities,
   getCoverageSuggestions,
@@ -309,4 +310,66 @@ export function buildOemCoverageMatrix({
     })
 
   return { columns, rows }
+}
+
+export function enrichOemCoverageLocations({
+  pincodeCoverage = [],
+  oemCategories = [],
+  products = [],
+  providers = [],
+  selectedCategory = 'all',
+  modelId = 'all',
+  serviceType = 'all',
+  coordinatesByPin = COVERAGE_COORDINATES,
+} = {}) {
+  const safeCats = Array.isArray(oemCategories) ? oemCategories : []
+  const activeProducts = (Array.isArray(products) ? products : []).filter((p) => p && !p.archived)
+
+  return (Array.isArray(pincodeCoverage) ? pincodeCoverage : [])
+    .filter(Boolean)
+    .map((entry) => {
+      const coords = coordinatesByPin?.[entry.pincode] || null
+      const lookup = resolveOemCoverageLookup({
+        query: entry.pincode,
+        oemCategories: safeCats,
+        selectedCategory,
+        modelId,
+        serviceType,
+        products: activeProducts,
+        pincodeCoverage,
+        providers,
+      })
+
+      const mappedSet = new Set(Array.isArray(entry.serviceIds) ? entry.serviceIds : [])
+      const supportedCategories = entry.active
+        ? safeCats.filter((cid) => mappedSet.has(cid))
+        : []
+
+      const uniqueAllOemPros = entry.active
+        ? getEligibleOemTechnicians({
+            providers,
+            pincode: entry.pincode,
+            categoryIds: safeCats,
+          })
+        : []
+
+      return {
+        ...entry,
+        active: Boolean(entry.active),
+        lat: coords?.lat ?? null,
+        lng: coords?.lng ?? null,
+        state: coords?.state || (entry.city === 'New Delhi' ? 'New Delhi' : 'Uttar Pradesh'),
+        hasCoordinates: Boolean(
+          typeof coords?.lat === 'number' &&
+            Number.isFinite(coords.lat) &&
+            typeof coords?.lng === 'number' &&
+            Number.isFinite(coords.lng),
+        ),
+        eligibleCount: entry.active ? lookup.uniqueEligibleCount ?? uniqueAllOemPros.length : null,
+        uniqueAllOemCount: entry.active ? uniqueAllOemPros.length : null,
+        supportedCategoryCount: entry.active ? supportedCategories.length : 0,
+        supportedCategories,
+        lookup,
+      }
+    })
 }

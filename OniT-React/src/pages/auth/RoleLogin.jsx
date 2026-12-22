@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,11 +16,13 @@ import {
 } from 'lucide-react'
 import { ROLE_DEFINITIONS, ROLE_IDS } from '../../data/roles'
 import { serviceCatalog } from '../../data/catalog'
+import OniTLogo from '../../components/common/OniTLogo'
 import {
-  buildCustomerDestination,
+  buildDemoSessionForRole,
   cleanMobile,
   DEMO_CREDENTIALS,
   parseBookingContext,
+  resolveLoginDestination,
   validateBusinessEmail,
   validateDemoPassword,
   validateIndianMobile,
@@ -94,6 +96,7 @@ const ROLE_CONFIG = {
 export default function RoleLogin({ role }) {
   const { state, actions } = usePlatform()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const def = ROLE_DEFINITIONS[role]
   const cfg = ROLE_CONFIG[role]
@@ -133,19 +136,32 @@ export default function RoleLogin({ role }) {
   const [regName, setRegName] = useState('')
   const [regError, setRegError] = useState('')
 
+  // Reset transient form state when switching directly between role login routes
+  useEffect(() => {
+    setMode('login')
+    setBusy(false)
+    setMobile(DEMO_CREDENTIALS[role]?.mobile || '')
+    setMobileError('')
+    setOtpSent(false)
+    setEmail(DEMO_CREDENTIALS[role]?.email || '')
+    setPassword('')
+    setShowPassword(false)
+    setEmailError('')
+    setPasswordError('')
+    setRegName('')
+    setRegError('')
+  }, [role])
+
   function completeSession(userOverride, options = {}) {
-    const creds = DEMO_CREDENTIALS[role]
-    const session = userOverride || {
-      role,
-      userId: creds.accountId,
-      name: creds.displayName,
-    }
+    const session = userOverride || buildDemoSessionForRole(role, state)
+    if (!session) return
     actions.demoLogin(role, session, options)
-    if (role === ROLE_IDS.CUSTOMER) {
-      navigate(buildCustomerDestination(bookingContext))
-    } else {
-      navigate(def.basePath)
-    }
+    const destination = resolveLoginDestination(role, {
+      searchString: searchParams.toString(),
+      bookingContext,
+      stateFrom: location.state?.from || '',
+    })
+    navigate(destination, { replace: true })
   }
 
   function handleSendOtp(e) {
@@ -216,7 +232,7 @@ export default function RoleLogin({ role }) {
       <div className="role-login-story">
         <Link to="/login" className="action text-sm inline-flex items-center gap-1.5 mb-6">
           <ArrowLeft size={15} aria-hidden="true" />
-          All demo roles
+          Choose another account type
         </Link>
 
         <div className="flex items-center gap-2.5 mb-3">
@@ -246,17 +262,14 @@ export default function RoleLogin({ role }) {
         <div className="role-login-mobile-back">
           <Link to="/login" className="action text-sm inline-flex items-center gap-1.5">
             <ArrowLeft size={15} aria-hidden="true" />
-            All roles
+            Choose another account type
           </Link>
           <span className="dash-role-pill">{def.shortLabel}</span>
         </div>
 
         <div className="role-login-card">
-          <div className="flex items-center gap-2 mb-3">
-            <img src="/logo.svg" alt="" width="28" height="30" />
-            <span className="logo text-2xl">
-              Oni<span>T</span>
-            </span>
+          <div className="mb-3">
+            <OniTLogo variant="light" size="navbar" alt="OniT Everything" />
           </div>
 
           <h1 className="role-login-heading">{cfg.heading}</h1>

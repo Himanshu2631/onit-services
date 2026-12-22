@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import { ArrowRight, Printer, X } from 'lucide-react'
 import { formatInrExact, formatShortDate } from '../../../utils/corporateInvoices'
 import { InvoiceStatusBadge } from './InvoiceTable'
+import OniTLogo from '../../common/OniTLogo'
 
 export default function InvoiceDetailsDrawer({
   invoice,
@@ -92,7 +93,7 @@ export default function InvoiceDetailsDrawer({
             {/* Section 1: Company Identity */}
             <div className="civ-doc-top">
               <div className="civ-doc-brand">
-                <img src="/logo.svg" alt="OniT Services" width="32" height="34" />
+                <OniTLogo variant="light" size="dashboard" alt="OniT Services" />
                 <div>
                   <strong>OniT Services</strong>
                   <small>Sample invoice document</small>

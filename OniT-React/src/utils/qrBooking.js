@@ -1,5 +1,6 @@
 export const QR_HEADING = 'Scan the QR to Book the Service'
 export const QR_SUPPORTING_TEXT = 'Scan the QR code, select the service and book your ticket.'
+export const DEFAULT_BOOKING_URL = 'https://onit-react.vercel.app/services'
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1'])
 
@@ -100,5 +101,42 @@ export function validateBookingUrl(rawUrl, { isProd = false } = {}) {
     url: trimmed,
     isLocal,
     isHttps,
+  }
+}
+
+/**
+ * Resolves the active QR booking URL using an explicit VITE_BOOKING_URL override
+ * when provided, or falling back to the deployed production Services URL.
+ * Empty/whitespace overrides fall back to DEFAULT_BOOKING_URL; non-empty invalid
+ * overrides are still rejected by validateBookingUrl().
+ */
+export function resolveBookingUrl(envUrl, options = {}) {
+  const trimmed = typeof envUrl === 'string' ? envUrl.trim() : ''
+  const candidate = trimmed || DEFAULT_BOOKING_URL
+  return validateBookingUrl(candidate, options)
+}
+
+/**
+ * Resolves click navigation for the QR code box.
+ * Uses an in-app route for the default deployed URL or same-origin overrides so
+ * clicking the QR opens the Services page cleanly in both local dev and production.
+ */
+export function getQrLinkTarget(url, currentOrigin = '') {
+  try {
+    const parsed = new URL(url)
+    const defaultOrigin = new URL(DEFAULT_BOOKING_URL).origin
+    if (
+      parsed.origin === defaultOrigin ||
+      (currentOrigin && parsed.origin === currentOrigin)
+    ) {
+      return {
+        isInternal: true,
+        to: parsed.pathname + parsed.search + parsed.hash,
+        href: parsed.href,
+      }
+    }
+    return { isInternal: false, to: '', href: parsed.href }
+  } catch {
+    return { isInternal: true, to: '/services', href: DEFAULT_BOOKING_URL }
   }
 }

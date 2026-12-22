@@ -1,84 +1,139 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Info } from 'lucide-react'
+import { Info, List, Map as MapIcon, MapPin, Search, X } from 'lucide-react'
 import { serviceCatalog } from '../../../data/catalog'
 import { usePlatform } from '../../../context/AppContext'
 import {
-  resolveCoverageLookup,
-  resolveInitialCoveragePin,
+  enrichCoverageLocations,
+  filterCoverageLocations,
 } from '../../../utils/corporateCoverage'
-import CoverageSearchBanner from './CoverageSearchBanner'
 import CoverageMap from './CoverageMap'
-import LocationAvailabilityPanel from './LocationAvailabilityPanel'
 import CoverageDirectory from './CoverageDirectory'
+import ServiceAvailabilityDrawer from './ServiceAvailabilityDrawer'
 import './corporateCoverage.css'
 
 export default function CorporateCoveragePage({
   sites = [],
-  customers = [],
   selectedSiteId = 'all',
   onRequestService,
 }) {
   const { state } = usePlatform()
-  const explorerRef = useRef(null)
+  const searchWrapRef = useRef(null)
+  const mapSectionRef = useRef(null)
 
   const activeSites = useMemo(() => sites.filter((s) => !s.archived), [sites])
-  const activeCustomers = useMemo(() => customers.filter((c) => !c.archived), [customers])
 
-  const initialPin = useMemo(
+  const allLocations = useMemo(
     () =>
-      resolveInitialCoveragePin({
-        selectedSiteId,
-        sites: activeSites,
-        pincodeCoverage: state.pincodeCoverage,
-      }),
-    // Only seed initial state on mount / global site change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedSiteId],
-  )
-
-  const [query, setQuery] = useState(initialPin)
-  const [submittedQuery, setSubmittedQuery] = useState(initialPin)
-  const [serviceId, setServiceId] = useState('all')
-  const [activeCustomerContext, setActiveCustomerContext] = useState(null)
-
-  useEffect(() => {
-    setQuery(initialPin)
-    setSubmittedQuery(initialPin)
-    setActiveCustomerContext(null)
-  }, [initialPin])
-
-  const lookup = useMemo(
-    () =>
-      resolveCoverageLookup({
-        query: submittedQuery,
-        serviceId,
+      enrichCoverageLocations({
         pincodeCoverage: state.pincodeCoverage,
         providers: state.serviceProviders,
         serviceCatalog,
       }),
-    [submittedQuery, serviceId, state.pincodeCoverage, state.serviceProviders],
+    [state.pincodeCoverage, state.serviceProviders],
   )
 
-  const selectedPin = lookup.entry?.pincode || ''
-  const matchingSites = useMemo(
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [serviceId, setServiceId] = useState('all')
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false)
+  const [selectedPin, setSelectedPin] = useState('')
+  const [drawerPin, setDrawerPin] = useState('')
+  const [dirExpanded, setDirExpanded] = useState(false)
+  const [mobileView, setMobileView] = useState('map')
+
+  // Sync only when user explicitly chooses a specific corporate site (never auto-select under All Sites)
+  useEffect(() => {
+    if (selectedSiteId && selectedSiteId !== 'all') {
+      const site = activeSites.find((s) => s.id === selectedSiteId)
+      if (site?.pincode && allLocations.some((l) => l.pincode === site.pincode)) {
+        setSelectedPin(site.pincode)
+      }
+    } else {
+      setSelectedPin('')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSiteId])
+
+  useEffect(() => {
+    const onDown = (e) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setSuggestionsOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [])
+
+  const filteredLocations = useMemo(
+    () =>
+      filterCoverageLocations({
+        locations: allLocations,
+        statusFilter,
+        serviceId,
+        query,
+      }),
+    [allLocations, statusFilter, serviceId, query],
+  )
+
+  const searchSuggestions = useMemo(() => {
+    const q = query.trim()
+    if (!q) return allLocations
+    return filterCoverageLocations({
+      locations: allLocations,
+      statusFilter: 'all',
+      serviceId: 'all',
+      query: q,
+    })
+  }, [allLocations, query])
+
+  const selectedLocation = useMemo(
+    () => filteredLocations.find((l) => l.pincode === selectedPin) || null,
+    [filteredLocations, selectedPin],
+  )
+
+  const drawerLocation = useMemo(
+    () => allLocations.find((l) => l.pincode === drawerPin) || null,
+    [allLocations, drawerPin],
+  )
+
+  const matchingSitesForSelected = useMemo(
     () => (selectedPin ? activeSites.filter((s) => s.pincode === selectedPin) : []),
     [activeSites, selectedPin],
   )
 
-  function handleSelectEntry(entry, scrollToExplorer = false) {
-    setQuery(entry.pincode)
-    setSubmittedQuery(entry.pincode)
-    setActiveCustomerContext(null)
-    if (scrollToExplorer && explorerRef.current) {
-      explorerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const matchingSitesForDrawer = useMemo(
+    () => (drawerPin ? activeSites.filter((s) => s.pincode === drawerPin) : []),
+    [activeSites, drawerPin],
+  )
+
+  function focusLocation(loc, { scroll = false } = {}) {
+    if (!loc) return
+    setSelectedPin(loc.pincode)
+    setSuggestionsOpen(false)
+    setMobileView('map')
+    if (scroll && mapSectionRef.current) {
+      mapSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }
   }
 
-  function handleSelectSaved({ type, record }) {
-    if (!record?.pincode) return
-    setQuery(record.pincode)
-    setSubmittedQuery(record.pincode)
-    setActiveCustomerContext(type === 'customer' ? record : null)
+  function handleSelectSuggestion(loc) {
+    setQuery(`${loc.areaName}, ${loc.pincode}`)
+    if (statusFilter === 'active' && !loc.active) setStatusFilter('all')
+    if (statusFilter === 'pending' && loc.active) setStatusFilter('all')
+    if (serviceId !== 'all' && (!loc.active || !loc.serviceIds?.includes(serviceId))) {
+      setServiceId('all')
+    }
+    focusLocation(loc)
+  }
+
+  function handleClearSearch() {
+    setQuery('')
+    setSuggestionsOpen(false)
+  }
+
+  function handleExploreAvailable() {
+    setStatusFilter('active')
+    setSelectedPin('')
   }
 
   return (
@@ -88,80 +143,187 @@ export default function CorporateCoveragePage({
         <div>
           <h1 className="ccv-page-title">Service Coverage</h1>
           <p className="ccv-page-subtitle">
-            Check service availability and explore coverage across your business locations.
+            Explore service availability across your business locations.
           </p>
         </div>
       </header>
 
-      {/* 2. Dark Teal Interactive Coverage Checker */}
-      <CoverageSearchBanner
-        query={query}
-        serviceId={serviceId}
-        serviceCatalog={serviceCatalog}
-        pincodeCoverage={state.pincodeCoverage}
-        activeSites={activeSites}
-        activeCustomers={activeCustomers}
-        selectedPin={selectedPin}
-        validationError={lookup.status === 'invalid_pin' ? lookup.error : ''}
-        onQueryChange={setQuery}
-        onServiceChange={setServiceId}
-        onSubmitLookup={() => {
-          setSubmittedQuery(query)
-          setActiveCustomerContext(null)
-        }}
-        onSelectSuggestion={(entry) => handleSelectEntry(entry)}
-        onSelectSavedLocation={handleSelectSaved}
-      />
+      {/* 2. Compact Search & Filter Toolbar */}
+      <div className="ccv-toolbar">
+        <div className="ccv-search-wrap" ref={searchWrapRef}>
+          <Search size={16} className="ccv-search-icon" aria-hidden="true" />
+          <input
+            type="text"
+            className="ccv-search-input"
+            placeholder="Search by PIN code, locality or city"
+            aria-label="Search by PIN code, locality or city"
+            value={query}
+            onFocus={() => setSuggestionsOpen(true)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setSuggestionsOpen(true)
+            }}
+          />
+          {query && (
+            <button
+              type="button"
+              className="ccv-search-clear"
+              aria-label="Clear search"
+              onClick={handleClearSearch}
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
 
-      {/* 4 & 5. Two-Column Coverage Explorer (55% Map/Locator / 45% Availability) */}
-      <div className="ccv-explorer-grid" ref={explorerRef}>
+          {suggestionsOpen && (
+            <div className="ccv-suggestions" role="listbox" aria-label="Location suggestions">
+              {searchSuggestions.length === 0 ? (
+                <div className="ccv-suggestion-empty">No matching coverage area found.</div>
+              ) : (
+                searchSuggestions.map((loc) => (
+                  <button
+                    key={loc.pincode}
+                    type="button"
+                    role="option"
+                    aria-selected={loc.pincode === selectedPin}
+                    className="ccv-suggestion-item"
+                    onClick={() => handleSelectSuggestion(loc)}
+                  >
+                    <span className="ccv-sugg-left">
+                      <MapPin
+                        size={14}
+                        className={loc.active ? 'text-brand' : 'ccv-amber-icon'}
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0">
+                        <strong className="block truncate">{loc.areaName}</strong>
+                        <small className="block text-muted tabular-nums">
+                          {loc.city} · {loc.pincode}
+                        </small>
+                      </span>
+                    </span>
+                    <span className={'ccv-badge' + (loc.active ? ' is-active' : ' is-pending')}>
+                      {loc.active ? 'Active' : 'Coming soon'}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="ccv-toolbar-right">
+          <div className="ccv-seg-tabs" role="tablist" aria-label="Filter by coverage status">
+            {[
+              { id: 'all', label: 'All areas' },
+              { id: 'active', label: 'Active' },
+              { id: 'pending', label: 'Coming soon' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === t.id}
+                className={'ccv-seg-tab' + (statusFilter === t.id ? ' is-active' : '')}
+                onClick={() => {
+                  setStatusFilter(t.id)
+                  setSelectedPin('')
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <select
+            className="ccv-select"
+            aria-label="Filter by service category"
+            value={serviceId}
+            onChange={(e) => {
+              setServiceId(e.target.value)
+              setSelectedPin('')
+            }}
+          >
+            <option value="all">All services</option>
+            {serviceCatalog.map((svc) => (
+              <option key={svc.id} value={svc.id}>
+                {svc.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Mobile Map / List Switcher */}
+      <div className="ccv-mobile-switcher" role="tablist" aria-label="Coverage display mode">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileView === 'map'}
+          className={'ccv-mob-switch-btn' + (mobileView === 'map' ? ' is-active' : '')}
+          onClick={() => setMobileView('map')}
+        >
+          <MapIcon size={15} aria-hidden="true" />
+          <span>Map view</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileView === 'list'}
+          className={'ccv-mob-switch-btn' + (mobileView === 'list' ? ' is-active' : '')}
+          onClick={() => setMobileView('list')}
+        >
+          <List size={15} aria-hidden="true" />
+          <span>List view</span>
+        </button>
+      </div>
+
+      {/* 3. Locally Rendered Interactive Delhi NCR Map */}
+      <div
+        ref={mapSectionRef}
+        className={'ccv-map-region' + (mobileView === 'list' ? ' is-mobile-hidden' : '')}
+      >
         <CoverageMap
-          pincodeCoverage={state.pincodeCoverage}
-          providers={state.serviceProviders}
-          selectedPin={selectedPin}
-          onSelectLocation={(entry) => handleSelectEntry(entry)}
-        />
-
-        <LocationAvailabilityPanel
-          lookup={lookup}
-          selectedServiceId={serviceId}
-          matchingSites={matchingSites}
-          onRequestService={({ siteId, pincode, serviceId: svcId }) => {
-            onRequestService?.({
-              siteId,
-              pincode,
-              serviceId: svcId,
-              customer:
-                activeCustomerContext && activeCustomerContext.pincode === pincode
-                  ? activeCustomerContext
-                  : null,
-            })
-          }}
-          onClearSearch={() => {
-            setQuery('')
-            setSubmittedQuery('')
-            setActiveCustomerContext(null)
-          }}
-          onShowAllServices={() => setServiceId('all')}
+          locations={filteredLocations}
+          allLocations={allLocations}
+          selectedLocation={selectedLocation}
+          matchingSites={matchingSitesForSelected}
+          onSelectLocation={(loc) => focusLocation(loc)}
+          onClearSelection={() => setSelectedPin('')}
+          onViewAllServices={(loc) => setDrawerPin(loc.pincode)}
+          onCreateRequest={(payload) => onRequestService?.(payload)}
+          onExploreAvailable={handleExploreAvailable}
         />
       </div>
 
-      {/* 7. Compact Coverage Directory */}
-      <CoverageDirectory
-        pincodeCoverage={state.pincodeCoverage}
-        providers={state.serviceProviders}
-        selectedPin={selectedPin}
-        onViewCoverage={(entry) => handleSelectEntry(entry, true)}
-      />
+      {/* 4. Compact Collapsible Coverage Directory */}
+      <div className={mobileView === 'map' ? 'ccv-dir-desktop-wrap' : ''}>
+        <CoverageDirectory
+          locations={filteredLocations}
+          selectedPin={selectedPin}
+          expanded={mobileView === 'list' || dirExpanded}
+          hideHeaderToggle={mobileView === 'list'}
+          onToggleExpand={() => setDirExpanded((v) => !v)}
+          onViewOnMap={(loc) => focusLocation(loc, { scroll: true })}
+        />
+      </div>
 
-      {/* Discreet Sample-Data & Privacy Disclosure */}
+      {/* 5. Discreet Reference Notice */}
       <footer className="ccv-disclosure" role="note">
         <Info size={14} aria-hidden="true" />
         <span>
-          Prototype notice: coverage areas and eligible professional counts reflect local sample
-          data and exclude personal contact details.
+          Illustrative Delhi NCR coverage map showing locality-centre markers and local sample
+          availability counts without personal contact details.
         </span>
       </footer>
+
+      {/* 6. Right-Side View Services Drawer */}
+      <ServiceAvailabilityDrawer
+        location={drawerLocation}
+        matchingSites={matchingSitesForDrawer}
+        onClose={() => setDrawerPin('')}
+        onRequestService={(payload) => onRequestService?.(payload)}
+      />
     </div>
   )
 }

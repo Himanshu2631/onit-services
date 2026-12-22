@@ -4,9 +4,9 @@ import { Download } from 'lucide-react'
 import { getServiceById } from '../../data/catalog'
 import { toCsv, triggerCsvDownload } from '../../utils/csv'
 import {
-  buildActiveFilterChips,
   computeRequestSummary,
   filterAndSortRequests,
+  getTabCounts,
 } from '../../utils/corporateRequests'
 import { usePlatform } from '../../context/AppContext'
 import RequestSummaryCards from '../../components/client/requests/RequestSummaryCards'
@@ -32,10 +32,6 @@ export default function ClientRequests({
   const [historyTab, setHistoryTab] = useState('all')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all')
-  const [serviceFilter, setServiceFilter] = useState('all')
-  const [priorityFilter, setPriorityFilter] = useState(searchParams.get('priority') || 'all')
-  const [dateRange, setDateRange] = useState('all')
-  const [sortBy, setSortBy] = useState('newest')
   const [viewMode, setViewMode] = useState('list')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -52,6 +48,11 @@ export default function ClientRequests({
     [jobs, selectedSiteId],
   )
 
+  const tabCounts = useMemo(
+    () => getTabCounts(jobs, selectedSiteId),
+    [jobs, selectedSiteId],
+  )
+
   const filtered = useMemo(
     () =>
       filterAndSortRequests({
@@ -60,70 +61,17 @@ export default function ClientRequests({
         selectedSiteId,
         historyTab,
         statusFilter,
-        serviceFilter,
-        priorityFilter,
-        dateRange,
         search,
-        sortBy,
+        sortBy: 'newest',
         getProviderName: selectors.providerName,
       }),
-    [
-      jobs,
-      sites,
-      selectedSiteId,
-      historyTab,
-      statusFilter,
-      serviceFilter,
-      priorityFilter,
-      dateRange,
-      search,
-      sortBy,
-      selectors.providerName,
-    ],
+    [jobs, sites, selectedSiteId, historyTab, statusFilter, search, selectors.providerName],
   )
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage = Math.min(page, totalPages)
   const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
   const activeJob = jobs.find((j) => j.id === activeJobId) || null
-
-  const activeChips = useMemo(
-    () =>
-      buildActiveFilterChips({
-        statusFilter,
-        serviceFilter,
-        priorityFilter,
-        dateRange,
-      }),
-    [statusFilter, serviceFilter, priorityFilter, dateRange],
-  )
-
-  const isFiltered =
-    historyTab !== 'all' ||
-    Boolean(search.trim()) ||
-    statusFilter !== 'all' ||
-    serviceFilter !== 'all' ||
-    priorityFilter !== 'all' ||
-    dateRange !== 'all'
-
-  function clearAllFilters() {
-    setHistoryTab('all')
-    setSearch('')
-    setStatusFilter('all')
-    setServiceFilter('all')
-    setPriorityFilter('all')
-    setDateRange('all')
-    setSortBy('newest')
-    setPage(1)
-  }
-
-  function handleRemoveChip(key) {
-    if (key === 'status') setStatusFilter('all')
-    if (key === 'service') setServiceFilter('all')
-    if (key === 'priority') setPriorityFilter('all')
-    if (key === 'dateRange') setDateRange('all')
-    setPage(1)
-  }
 
   function handleSelectJob(job, triggerEl) {
     lastTriggerRef.current = triggerEl || null
@@ -215,51 +163,32 @@ export default function ClientRequests({
         }}
       />
 
-      {/* 4 & 5. Filters, History Tabs & List/Board Switcher */}
+      {/* 4. Streamlined Single-Row Tabs + Search + View Switcher */}
       <RequestFilters
         historyTab={historyTab}
+        tabCounts={tabCounts}
         search={search}
         statusFilter={statusFilter}
-        serviceFilter={serviceFilter}
-        priorityFilter={priorityFilter}
-        dateRange={dateRange}
-        sortBy={sortBy}
         viewMode={viewMode}
-        activeChips={activeChips}
         shownCount={filtered.length}
         totalCount={siteScopedCount}
-        isFiltered={isFiltered}
         onHistoryTabChange={(tab) => {
           setHistoryTab(tab)
+          setStatusFilter('all')
           setPage(1)
         }}
         onSearchChange={(val) => {
           setSearch(val)
           setPage(1)
         }}
-        onStatusChange={(val) => {
-          setStatusFilter(val)
+        onClearStatusFilter={() => {
+          setStatusFilter('all')
           setPage(1)
         }}
-        onServiceChange={(val) => {
-          setServiceFilter(val)
-          setPage(1)
-        }}
-        onPriorityChange={(val) => {
-          setPriorityFilter(val)
-          setPage(1)
-        }}
-        onDateRangeChange={(val) => {
-          setDateRange(val)
-          setPage(1)
-        }}
-        onSortChange={setSortBy}
         onViewModeChange={setViewMode}
-        onRemoveChip={handleRemoveChip}
-        onClearAll={clearAllFilters}
       />
 
-      {/* 6 & 7. List View / Board View / Empty States */}
+      {/* 5. Flat List View / Board View / Empty States */}
       {siteScopedCount === 0 ? (
         <section className="crq-empty-state">
           <h2>No service requests have been created yet.</h2>
@@ -273,10 +202,19 @@ export default function ClientRequests({
       ) : filtered.length === 0 ? (
         <section className="crq-empty-state" role="status">
           <h2>No service requests found.</h2>
-          <p>Try adjusting your search query or clearing active filters.</p>
-          {isFiltered && (
-            <button type="button" className="crq-btn-outline" onClick={clearAllFilters}>
-              Clear filters
+          <p>Try adjusting your search or selecting another tab.</p>
+          {(search.trim() || statusFilter !== 'all' || historyTab !== 'all') && (
+            <button
+              type="button"
+              className="crq-btn-outline"
+              onClick={() => {
+                setHistoryTab('all')
+                setStatusFilter('all')
+                setSearch('')
+                setPage(1)
+              }}
+            >
+              Show all requests
             </button>
           )}
         </section>
@@ -291,9 +229,13 @@ export default function ClientRequests({
       ) : (
         <RequestTable
           rows={pageRows}
+          allFilteredRows={filtered}
+          groupBy="none"
           totalFiltered={filtered.length}
           page={safePage}
           pageSize={pageSize}
+          sites={sites}
+          complaints={complaints}
           invoices={invoices}
           getProviderName={selectors.providerName}
           onPageChange={setPage}
@@ -305,7 +247,7 @@ export default function ClientRequests({
         />
       )}
 
-      {/* 8. Service Request Details Drawer */}
+      {/* 6. Service Request Details Drawer */}
       <RequestDetailsDrawer
         job={activeJob}
         complaints={complaints}

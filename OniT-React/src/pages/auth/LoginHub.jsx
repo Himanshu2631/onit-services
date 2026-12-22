@@ -4,9 +4,9 @@ import { ArrowLeft } from 'lucide-react'
 import { ROLE_DEFINITIONS, ROLE_IDS } from '../../data/roles'
 import { serviceCatalog } from '../../data/catalog'
 import {
-  buildCustomerDestination,
-  DEMO_CREDENTIALS,
+  buildDemoSessionForRole,
   parseBookingContext,
+  resolveLoginDestination,
 } from '../../utils/auth'
 import { usePlatform } from '../../context/AppContext'
 import RolePicker from '../../components/auth/role-picker/RolePicker'
@@ -42,24 +42,14 @@ export default function LoginHub() {
 
   function handleExploreDashboard(roleId) {
     const def = ROLE_DEFINITIONS[roleId]
-    const creds = DEMO_CREDENTIALS[roleId]
-    if (!def || !creds) return
+    const nextSession = buildDemoSessionForRole(roleId, state)
+    if (!def || !nextSession) return
 
-    actions.demoLogin(
-      roleId,
-      {
-        role: roleId,
-        userId: creds.accountId,
-        name: creds.displayName,
-      },
-      { remember: true },
-    )
-
-    if (roleId === ROLE_IDS.CUSTOMER) {
-      navigate(buildCustomerDestination(customerBookingContext))
-    } else {
-      navigate(def.basePath)
-    }
+    actions.demoLogin(roleId, nextSession, { remember: true })
+    const destination = resolveLoginDestination(roleId, {
+      bookingContext: roleId === ROLE_IDS.CUSTOMER ? customerBookingContext : null,
+    })
+    navigate(destination)
   }
 
   return (

@@ -14,9 +14,148 @@ const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
 
 export function formatInr(amount, hidden = false) {
   if (hidden) return '₹••••'
+  if (amount === null || amount === undefined || amount === '') return '—'
   const num = Number(amount)
   if (!Number.isFinite(num)) return '—'
   return INR_FORMATTER.format(Math.round(num))
+}
+
+// Single canonical provider payout calculator honoring each provider's configured payoutRatio.
+// Never substitutes customer total charge for provider earnings.
+export function computeProviderPayout(amount, provider) {
+  if (amount === null || amount === undefined || amount === '') return null
+  const gross = Number(amount)
+  if (!Number.isFinite(gross) || gross < 0) return null
+  const ratio = Number(provider?.payoutRatio)
+  const effectiveRatio = Number.isFinite(ratio) && ratio > 0 && ratio <= 1 ? ratio : 0.72
+  return Math.max(0, Math.round(gross * effectiveRatio))
+}
+
+function toFiniteNonNegative(value) {
+  if (value === null || value === undefined || value === '') return null
+  const num = Number(value)
+  if (!Number.isFinite(num) || num < 0) return null
+  return Math.round(num)
+}
+
+// Single shared resolver for provider earnings across Overview, My Jobs, Job Details & Requests.
+// Clearly distinguishes settled, earned-pending, estimated, and unavailable ("Pending calculation").
+// Never falls back to customer charge (job.amount) as provider payout.
+export function resolveProviderJobEarnings(job, { earning = null, provider = null } = {}) {
+  const grossAmount = toFiniteNonNegative(job?.amount)
+  const matchedEarning =
+    earning &&
+    (!job?.id || earning.jobId === job.id) &&
+    (!job?.assignedProviderId || !earning.providerId || earning.providerId === job.assignedProviderId)
+      ? earning
+      : null
+
+  if (job?.status === 'cancelled') {
+    return {
+      amount: null,
+      state: 'not_applicable',
+      label: 'Not applicable',
+      shortLabel: '—',
+      statusLabel: 'Cancelled',
+      grossAmount,
+      isEstimated: false,
+      isUnavailable: false,
+      isZero: false,
+    }
+  }
+
+  if (matchedEarning) {
+    const payout = toFiniteNonNegative(matchedEarning.payoutAmount)
+    if (payout !== null) {
+      const settled = matchedEarning.status === 'settled'
+      return {
+        amount: payout,
+        state: settled ? 'settled' : 'pending',
+        label: settled ? 'Settled earnings' : 'Earned (pending payout)',
+        shortLabel: settled ? 'Settled' : 'Pending',
+        statusLabel: settled ? 'Received' : 'Pending',
+        grossAmount: toFiniteNonNegative(matchedEarning.grossAmount) ?? grossAmount,
+        isEstimated: false,
+        isUnavailable: false,
+        isZero: payout === 0,
+      }
+    }
+  }
+
+  // Completed job without an earning record yet: only show finite payoutAmount if genuinely recorded,
+  // never substitute customer charge or emit ₹0 for missing records.
+  if (job?.status === 'completed') {
+    const recordedPayout = toFiniteNonNegative(job?.payoutAmount)
+    if (recordedPayout !== null && (recordedPayout > 0 || grossAmount === 0)) {
+      return {
+        amount: recordedPayout,
+        state: 'estimated',
+        label: 'Estimated earnings (pending record)',
+        shortLabel: 'Est.',
+        statusLabel: 'Pending record',
+        grossAmount,
+        isEstimated: true,
+        isUnavailable: false,
+        isZero: recordedPayout === 0,
+      }
+    }
+    return {
+      amount: null,
+      state: 'unavailable',
+      label: 'Pending calculation',
+      shortLabel: 'Pending calculation',
+      statusLabel: 'Pending calculation',
+      grossAmount,
+      isEstimated: false,
+      isUnavailable: true,
+      isZero: false,
+    }
+  }
+
+  // Active / upcoming / assigned jobs: show estimated provider payout only when valid.
+  const jobPayout = toFiniteNonNegative(job?.payoutAmount)
+  if (jobPayout !== null && (jobPayout > 0 || grossAmount === 0)) {
+    return {
+      amount: jobPayout,
+      state: 'estimated',
+      label: 'Estimated earnings',
+      shortLabel: 'Est.',
+      statusLabel: 'Estimated',
+      grossAmount,
+      isEstimated: true,
+      isUnavailable: false,
+      isZero: jobPayout === 0,
+    }
+  }
+
+  if (grossAmount !== null && provider?.payoutRatio) {
+    const derived = computeProviderPayout(grossAmount, provider)
+    if (derived !== null) {
+      return {
+        amount: derived,
+        state: 'estimated',
+        label: 'Estimated earnings',
+        shortLabel: 'Est.',
+        statusLabel: 'Estimated',
+        grossAmount,
+        isEstimated: true,
+        isUnavailable: false,
+        isZero: derived === 0,
+      }
+    }
+  }
+
+  return {
+    amount: null,
+    state: 'unavailable',
+    label: 'Pending calculation',
+    shortLabel: 'Pending calculation',
+    statusLabel: 'Pending calculation',
+    grossAmount,
+    isEstimated: false,
+    isUnavailable: true,
+    isZero: false,
+  }
 }
 
 export function formatEarningsDate(ts) {
@@ -54,7 +193,7 @@ export function enrichProviderEarnings({ earnings = [], jobs = [], providerId } 
       const status = e.status === 'settled' ? 'settled' : 'pending'
       const statusLabel = status === 'settled' ? 'Received' : 'Pending'
       const dateText = formatEarningsDate(e.recordedAt)
-      const settledDateText = status === 'settled' ? formatEarningsDate(e.updatedAt) : null
+      const settledDateText = status === 'settled' ? formatEarningsDate(e.updatedAt || e.recordedAt) : null
 
       return {
         ...e,

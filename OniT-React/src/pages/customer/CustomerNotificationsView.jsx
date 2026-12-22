@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  ArrowDown,
   BellOff,
   CalendarCheck,
   CheckCheck,
   CheckCircle2,
+  ChevronDown,
   Headset,
   Mail,
   MailOpen,
@@ -15,12 +17,17 @@ import {
 } from 'lucide-react'
 import { usePlatform } from '../../context/AppContext'
 import {
+  buildNotificationMonthOptions,
   filterNotifications,
+  filterNotificationsByMonth,
   formatRelativeTimestamp,
   getNotificationMeta,
-  groupNotifications,
+  groupNotificationsByMonth,
+  groupNotificationsWithinMonth,
   NOTIFICATION_CATEGORIES,
+  NOTIFICATION_PAGE_SIZE,
 } from '../../utils/notifications'
+import MonthFilterSelect from '../../components/common/MonthFilterSelect'
 
 const KIND_ICON = {
   accepted: CalendarCheck,
@@ -36,17 +43,45 @@ export default function CustomerNotificationsView() {
   const { session, selectors, actions } = usePlatform()
   const [tab, setTab] = useState('all')
   const [category, setCategory] = useState('all')
+  const [selectedMonth, setSelectedMonth] = useState(null)
+  const [expandedMonths, setExpandedMonths] = useState({})
+  const [visibleCounts, setVisibleCounts] = useState({})
   const [undoState, setUndoState] = useState(null) // { label, restoreMap }
   const undoTimerRef = useRef(null)
 
   const allItems = selectors.notificationsForSession(session)
   const unreadCount = allItems.filter((n) => !n.read).length
 
-  const filtered = useMemo(
-    () => filterNotifications(allItems, { tab, category }),
-    [allItems, tab, category],
+  const tabScope = useMemo(
+    () => (tab === 'unread' ? allItems.filter((n) => !n.read) : allItems),
+    [allItems, tab],
   )
-  const grouped = useMemo(() => groupNotifications(filtered), [filtered])
+
+  const monthOptions = useMemo(() => buildNotificationMonthOptions(tabScope), [tabScope])
+  const defaultMonthKey = monthOptions[0]?.key || 'all'
+  const effectiveMonth =
+    selectedMonth === 'all'
+      ? 'all'
+      : selectedMonth && monthOptions.some((o) => o.key === selectedMonth)
+        ? selectedMonth
+        : defaultMonthKey
+
+  const categoryFiltered = useMemo(
+    () => filterNotifications(tabScope, { tab: 'all', category }),
+    [tabScope, category],
+  )
+
+  const filtered = useMemo(() => {
+    const byMonth = filterNotificationsByMonth(categoryFiltered, effectiveMonth)
+    return [...byMonth].sort(
+      (a, b) =>
+        (typeof b.createdAt === 'number' && Number.isFinite(b.createdAt) ? b.createdAt : -Infinity) -
+        (typeof a.createdAt === 'number' && Number.isFinite(a.createdAt) ? a.createdAt : -Infinity),
+    )
+  }, [categoryFiltered, effectiveMonth])
+
+  const monthlyGroups = useMemo(() => groupNotificationsByMonth(filtered), [filtered])
+  const isAllMonths = effectiveMonth === 'all'
 
   useEffect(() => {
     return () => {
@@ -58,6 +93,49 @@ export default function CustomerNotificationsView() {
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current)
     setUndoState({ label, restoreMap })
     undoTimerRef.current = window.setTimeout(() => setUndoState(null), 6000)
+  }
+
+  function handleTabChange(nextTab) {
+    setTab(nextTab)
+    setVisibleCounts({})
+    setExpandedMonths({})
+    setSelectedMonth(nextTab === 'unread' ? 'all' : null)
+  }
+
+  function handleCategoryChange(nextCategory) {
+    setCategory(nextCategory)
+    setVisibleCounts({})
+  }
+
+  function handleMonthChange(nextMonth) {
+    setSelectedMonth(nextMonth)
+    setVisibleCounts({})
+  }
+
+  function handleClearFilters() {
+    setTab('all')
+    setCategory('all')
+    setSelectedMonth(null)
+    setExpandedMonths({})
+    setVisibleCounts({})
+  }
+
+  function toggleMonthGroup(monthKey, currentExpanded) {
+    setExpandedMonths((prev) => ({ ...prev, [monthKey]: !currentExpanded }))
+  }
+
+  function handleShowMore(scopeKey) {
+    setVisibleCounts((prev) => ({
+      ...prev,
+      [scopeKey]: (prev[scopeKey] || NOTIFICATION_PAGE_SIZE) + NOTIFICATION_PAGE_SIZE,
+    }))
+  }
+
+  function handleShowLess(scopeKey) {
+    setVisibleCounts((prev) => ({
+      ...prev,
+      [scopeKey]: NOTIFICATION_PAGE_SIZE,
+    }))
   }
 
   function handleToggleRead(notification) {
@@ -99,6 +177,105 @@ export default function CustomerNotificationsView() {
     }
   }
 
+  function renderNotificationRow(n) {
+    const meta = getNotificationMeta(n)
+    const Icon = KIND_ICON[meta.kind] || CalendarCheck
+    const hasValidTs = typeof n.createdAt === 'number' && Number.isFinite(n.createdAt)
+    const relTime = hasValidTs ? formatRelativeTimestamp(n.createdAt) : ''
+
+    return (
+      <li key={n.id} className={'notif-row' + (!n.read ? ' is-unread' : '')}>
+        <span className={'notif-icon-box is-' + meta.tone} aria-hidden="true">
+          <Icon size={20} />
+        </span>
+
+        <div className="notif-body">
+          <div className="notif-row-top">
+            <div className="notif-row-title-wrap">
+              {!n.read && <span className="notif-unread-dot" aria-label="Unread" />}
+              <strong className="notif-row-title">{n.title}</strong>
+            </div>
+            {relTime && (
+              <time
+                className="notif-time tabular-nums"
+                dateTime={new Date(n.createdAt).toISOString()}
+              >
+                {relTime}
+              </time>
+            )}
+          </div>
+
+          <p className="notif-row-msg">{n.message}</p>
+
+          <div className="notif-row-actions">
+            <Link
+              to={meta.actionTo}
+              className="notif-action-link"
+              onClick={() => handleActionClick(n)}
+            >
+              {meta.actionLabel}
+            </Link>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="notif-toggle-btn"
+          aria-label={
+            n.read ? `Mark "${n.title}" as unread` : `Mark "${n.title}" as read`
+          }
+          title={n.read ? 'Mark as unread' : 'Mark as read'}
+          onClick={() => handleToggleRead(n)}
+        >
+          {n.read ? (
+            <Mail size={17} aria-hidden="true" />
+          ) : (
+            <MailOpen size={17} aria-hidden="true" />
+          )}
+        </button>
+      </li>
+    )
+  }
+
+  function renderPaginationFooter(scopeKey, totalCount, shownCount, currentLimit) {
+    if (totalCount <= NOTIFICATION_PAGE_SIZE) return null
+    const hasMore = totalCount > shownCount
+    const canCollapse = currentLimit > NOTIFICATION_PAGE_SIZE
+
+    return (
+      <div className="notif-pagination">
+        {hasMore && (
+          <button
+            type="button"
+            className="outline-btn bk-show-more-btn notif-page-btn"
+            onClick={() => handleShowMore(scopeKey)}
+          >
+            <span>Show more notifications</span>
+            <ArrowDown size={14} aria-hidden="true" />
+          </button>
+        )}
+        {canCollapse && (
+          <button
+            type="button"
+            className="action notif-show-less-btn"
+            onClick={() => handleShowLess(scopeKey)}
+          >
+            Show less
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const singleLimit = visibleCounts[effectiveMonth] || NOTIFICATION_PAGE_SIZE
+  const singleVisible = filtered.slice(0, singleLimit)
+  const singleDateGroups = useMemo(
+    () => (isAllMonths ? [] : groupNotificationsWithinMonth(singleVisible)),
+    [isAllMonths, singleVisible],
+  )
+
+  const hasFiltersActive = tab !== 'all' || category !== 'all'
+
   return (
     <div className="notif-page">
       {/* Header */}
@@ -126,13 +303,13 @@ export default function CustomerNotificationsView() {
 
       {/* Filter Toolbar */}
       <div className="notif-toolbar">
-        <div className="ds-filters" role="tablist" aria-label="Filter notifications by status">
+        <div className="ds-filters notif-tabs" role="tablist" aria-label="Filter notifications by status">
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'all'}
             className={'ds-filter-btn notif-tab' + (tab === 'all' ? ' is-active' : '')}
-            onClick={() => setTab('all')}
+            onClick={() => handleTabChange('all')}
           >
             All ({allItems.length})
           </button>
@@ -141,26 +318,39 @@ export default function CustomerNotificationsView() {
             role="tab"
             aria-selected={tab === 'unread'}
             className={'ds-filter-btn notif-tab' + (tab === 'unread' ? ' is-active' : '')}
-            onClick={() => setTab('unread')}
+            onClick={() => handleTabChange('unread')}
           >
             Unread ({unreadCount})
           </button>
         </div>
 
-        <label className="notif-cat-wrap">
-          <span className="sr-only">Filter by category</span>
-          <select
-            className={'ds-select notif-cat-select' + (category !== 'all' ? ' is-active-filter' : '')}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {NOTIFICATION_CATEGORIES.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="notif-controls">
+          {tabScope.length > 0 && monthOptions.length > 0 && (
+            <MonthFilterSelect
+              value={effectiveMonth}
+              onChange={handleMonthChange}
+              options={monthOptions}
+              totalCount={tabScope.length}
+              ariaLabel="Filter notifications by month"
+              className="notif-month-wrap"
+            />
+          )}
+
+          <label className="notif-cat-wrap">
+            <span className="sr-only">Filter by category</span>
+            <select
+              className={'ds-select notif-cat-select' + (category !== 'all' ? ' is-active-filter' : '')}
+              value={category}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+            >
+              {NOTIFICATION_CATEGORIES.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
 
       {/* Undo Notice */}
@@ -176,112 +366,77 @@ export default function CustomerNotificationsView() {
 
       {/* Single White Inbox Container */}
       <section className="notif-inbox" aria-label="Notification inbox">
-        {grouped.length === 0 ? (
+        {tab === 'unread' && unreadCount === 0 ? (
           <div className="notif-empty">
             <span className="notif-empty-icon" aria-hidden="true">
               <BellOff size={24} />
             </span>
-            <h2>
-              {tab === 'unread' ? "You're all caught up!" : 'No matching notifications'}
-            </h2>
+            <h2>You&apos;re all caught up!</h2>
+            <p>You have no unread notifications.</p>
+            <button type="button" className="outline-btn mt-3" onClick={handleClearFilters}>
+              View all notifications
+            </button>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="notif-empty">
+            <span className="notif-empty-icon" aria-hidden="true">
+              <BellOff size={24} />
+            </span>
+            <h2>No notifications found for this period.</h2>
             <p>
-              {tab === 'unread'
-                ? 'You have no unread notifications.'
-                : 'Try changing the selected category filter to see earlier updates.'}
+              Try choosing another month or clearing your active filters to see earlier updates.
             </p>
-            {(tab !== 'all' || category !== 'all') && (
-              <button
-                type="button"
-                className="outline-btn mt-3"
-                onClick={() => {
-                  setTab('all')
-                  setCategory('all')
-                }}
-              >
-                View all notifications
+            {(hasFiltersActive || selectedMonth !== null) && (
+              <button type="button" className="outline-btn mt-3" onClick={handleClearFilters}>
+                Clear filters
               </button>
             )}
           </div>
+        ) : isAllMonths ? (
+          monthlyGroups.map(({ key, label, items }, idx) => {
+            const isExpanded = expandedMonths[key] ?? idx === 0
+            const limit = visibleCounts[key] || NOTIFICATION_PAGE_SIZE
+            const visibleItems = items.slice(0, limit)
+            const panelId = `notif-month-panel-${key}`
+
+            return (
+              <div key={key} className="notif-group">
+                <button
+                  type="button"
+                  className="notif-group-head notif-month-toggle"
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  onClick={() => toggleMonthGroup(key, isExpanded)}
+                >
+                  <span className="bk-month-head-label">
+                    <span>{label}</span>
+                    <span className="bk-month-count tabular-nums">({items.length})</span>
+                  </span>
+                  <ChevronDown
+                    size={15}
+                    className={'bk-month-chevron' + (isExpanded ? ' is-open' : '')}
+                    aria-hidden="true"
+                  />
+                </button>
+                {isExpanded && (
+                  <div id={panelId}>
+                    <ul className="notif-list">{visibleItems.map(renderNotificationRow)}</ul>
+                    {renderPaginationFooter(key, items.length, visibleItems.length, limit)}
+                  </div>
+                )}
+              </div>
+            )
+          })
         ) : (
-          grouped.map(({ label, items }) => (
-            <div key={label} className="notif-group">
-              {grouped.length > 1 && (
+          <>
+            {singleDateGroups.map(({ key, label, items }) => (
+              <div key={key} className="notif-group">
                 <div className="notif-group-head">{label}</div>
-              )}
-              <ul className="notif-list">
-                {items.map((n) => {
-                  const meta = getNotificationMeta(n)
-                  const Icon = KIND_ICON[meta.kind] || CalendarCheck
-                  const relTime = formatRelativeTimestamp(n.createdAt)
-                  return (
-                    <li
-                      key={n.id}
-                      className={'notif-row' + (!n.read ? ' is-unread' : '')}
-                    >
-                      <span
-                        className={'notif-icon-box is-' + meta.tone}
-                        aria-hidden="true"
-                      >
-                        <Icon size={20} />
-                      </span>
-
-                      <div className="notif-body">
-                        <div className="notif-row-top">
-                          <div className="notif-row-title-wrap">
-                            {!n.read && (
-                              <span
-                                className="notif-unread-dot"
-                                aria-label="Unread"
-                              />
-                            )}
-                            <strong className="notif-row-title">{n.title}</strong>
-                          </div>
-                          {relTime && (
-                            <time
-                              className="notif-time tabular-nums"
-                              dateTime={new Date(n.createdAt).toISOString()}
-                            >
-                              {relTime}
-                            </time>
-                          )}
-                        </div>
-
-                        <p className="notif-row-msg">{n.message}</p>
-
-                        <div className="notif-row-actions">
-                          <Link
-                            to={meta.actionTo}
-                            className="notif-action-link"
-                            onClick={() => handleActionClick(n)}
-                          >
-                            {meta.actionLabel}
-                          </Link>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="notif-toggle-btn"
-                        aria-label={
-                          n.read
-                            ? `Mark "${n.title}" as unread`
-                            : `Mark "${n.title}" as read`
-                        }
-                        title={n.read ? 'Mark as unread' : 'Mark as read'}
-                        onClick={() => handleToggleRead(n)}
-                      >
-                        {n.read ? (
-                          <Mail size={17} aria-hidden="true" />
-                        ) : (
-                          <MailOpen size={17} aria-hidden="true" />
-                        )}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))
+                <ul className="notif-list">{items.map(renderNotificationRow)}</ul>
+              </div>
+            ))}
+            {renderPaginationFooter(effectiveMonth, filtered.length, singleVisible.length, singleLimit)}
+          </>
         )}
       </section>
     </div>

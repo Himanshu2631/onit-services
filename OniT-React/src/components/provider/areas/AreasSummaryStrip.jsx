@@ -22,18 +22,14 @@ export default function AreasSummaryStrip({ summary }) {
   }, [infoOpen])
 
   return (
-    <section className="par-summary" aria-label="Your service area summary">
+    <section className="par-summary" aria-label="Service area coverage summary">
       <div className="par-sum-left">
         <span className="par-sum-icon" aria-hidden="true">
-          <MapPin size={22} strokeWidth={2} />
+          <MapPin size={20} strokeWidth={2} />
         </span>
-        <div className="min-w-0">
+        <div className="par-sum-copy">
           <div className="par-sum-title-row">
-            <h2>
-              You&apos;re covering{' '}
-              <span className="tabular-nums">{summary.selectedCount}</span> service{' '}
-              {summary.selectedCount === 1 ? 'area' : 'areas'}
-            </h2>
+            <h2>Your coverage</h2>
             <div className="par-info-wrap" ref={popRef}>
               <button
                 type="button"
@@ -42,7 +38,7 @@ export default function AreasSummaryStrip({ summary }) {
                 aria-expanded={infoOpen}
                 onClick={() => setInfoOpen((v) => !v)}
               >
-                <Info size={15} aria-hidden="true" />
+                <Info size={14} aria-hidden="true" />
               </button>
               {infoOpen && (
                 <div className="par-info-pop" role="note">
@@ -51,20 +47,24 @@ export default function AreasSummaryStrip({ summary }) {
               )}
             </div>
           </div>
-          <p>Your selected areas help determine which job requests you can receive.</p>
+          <p>Active selections control which requests match your profile.</p>
         </div>
       </div>
 
-      <div className="par-sum-stats">
+      <dl className="par-sum-stats">
         <div>
-          <strong className="tabular-nums">{summary.selectedCount}</strong>
-          <span>Selected {summary.selectedCount === 1 ? 'area' : 'areas'}</span>
+          <dt>Selected areas</dt>
+          <dd className="tabular-nums">{summary.selectedCount}</dd>
         </div>
         <div>
-          <strong className="tabular-nums">{summary.citiesCount}</strong>
-          <span>{summary.citiesCount === 1 ? 'City' : 'Cities'}</span>
+          <dt>Cities covered</dt>
+          <dd className="tabular-nums">{summary.citiesCount}</dd>
         </div>
-      </div>
+        <div>
+          <dt>Available areas</dt>
+          <dd className="tabular-nums">{summary.availableCount}</dd>
+        </div>
+      </dl>
     </section>
   )
 }

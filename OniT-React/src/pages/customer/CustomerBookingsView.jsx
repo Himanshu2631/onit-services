@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   MapPin,
   RotateCcw,
@@ -13,14 +14,19 @@ import {
 import { getServiceById, warrantyDays } from '../../data/catalog'
 import { usePlatform } from '../../context/AppContext'
 import {
+  PAST_BOOKINGS_PAGE_SIZE,
+  buildPastMonthOptions,
   filterAndSortBookings,
+  filterPastBookingsByMonth,
   getBookingActions,
   getFriendlyStatusMessage,
   getRelativeDateMeta,
   groupPastBookingsByMonth,
   partitionCustomerBookings,
 } from '../../utils/customerBookings'
-import { SearchInput, ServiceGlyph, StatusBadge } from '../../components/common/DashboardUI'
+import { SearchInput, StatusBadge } from '../../components/common/DashboardUI'
+import MonthFilterSelect from '../../components/common/MonthFilterSelect'
+import ServiceThumbnail from '../../components/common/ServiceThumbnail'
 import BookingDetailsDrawer from '../../components/customer/BookingDetailsDrawer'
 
 const TRACK_STEPS = [
@@ -45,6 +51,9 @@ export default function CustomerBookingsView() {
   const [tab, setTab] = useState(searchParams.get('tab') || 'all')
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('priority')
+  const [selectedMonth, setSelectedMonth] = useState(null)
+  const [expandedMonths, setExpandedMonths] = useState({})
+  const [visibleCounts, setVisibleCounts] = useState({})
   const [drawerJobId, setDrawerJobId] = useState('')
   const [drawerPanel, setDrawerPanel] = useState('')
   const [toast, setToast] = useState('')
@@ -75,10 +84,52 @@ export default function CustomerBookingsView() {
     [allJobs, tab, search, sortBy, state.serviceProviders],
   )
 
-  const pastGrouped = useMemo(
-    () => groupPastBookingsByMonth(tab === 'all' && !search.trim() ? pastBookings : filteredList),
-    [pastBookings, filteredList, tab, search],
+  const pastScopeForTab = useMemo(() => {
+    if (tab === 'completed') return pastBookings.filter((j) => j.status === 'completed')
+    if (tab === 'cancelled') return pastBookings.filter((j) => j.status === 'cancelled')
+    return pastBookings
+  }, [pastBookings, tab])
+
+  const monthOptions = useMemo(() => buildPastMonthOptions(pastScopeForTab), [pastScopeForTab])
+  const defaultMonthKey = monthOptions[0]?.key || 'all'
+  const effectiveMonth =
+    selectedMonth === 'all'
+      ? 'all'
+      : selectedMonth && monthOptions.some((o) => o.key === selectedMonth)
+        ? selectedMonth
+        : defaultMonthKey
+
+  const sortedPastScope = useMemo(() => {
+    const searched = filterAndSortBookings(pastScopeForTab, {
+      tab: 'all',
+      search,
+      sortBy,
+      getServiceName,
+      getProviderName,
+    })
+    if (sortBy === 'priority') {
+      return [...searched].sort((a, b) => {
+        const ta = a.completedAt || a.updatedAt || a.createdAt || 0
+        const tb = b.completedAt || b.updatedAt || b.createdAt || 0
+        return tb - ta
+      })
+    }
+    return searched
+  }, [pastScopeForTab, search, sortBy, state.serviceProviders])
+
+  const filteredPast = useMemo(
+    () => filterPastBookingsByMonth(sortedPastScope, effectiveMonth),
+    [sortedPastScope, effectiveMonth],
   )
+
+  const pastGrouped = useMemo(() => groupPastBookingsByMonth(filteredPast), [filteredPast])
+
+  const activeMatches = useMemo(
+    () => filteredList.filter((j) => j.status !== 'completed' && j.status !== 'cancelled'),
+    [filteredList],
+  )
+
+  const isHistoryOnlyTab = tab === 'completed' || tab === 'cancelled'
 
   const drawerJob = allJobs.find((j) => j.id === drawerJobId) || null
   const primaryActive = happeningNow[0] || null
@@ -94,7 +145,136 @@ export default function CustomerBookingsView() {
   function clearFilters() {
     setSearch('')
     setSortBy('priority')
+    setSelectedMonth(null)
+    setExpandedMonths({})
+    setVisibleCounts({})
     switchTab('all')
+  }
+
+  function toggleMonthGroup(monthKey, currentExpanded) {
+    setExpandedMonths((prev) => ({ ...prev, [monthKey]: !currentExpanded }))
+  }
+
+  function showMoreBookings(scopeKey) {
+    setVisibleCounts((prev) => ({
+      ...prev,
+      [scopeKey]: (prev[scopeKey] || PAST_BOOKINGS_PAGE_SIZE) + PAST_BOOKINGS_PAGE_SIZE,
+    }))
+  }
+
+  function renderShowMore(scopeKey, totalCount, shownCount) {
+    if (totalCount <= shownCount) return null
+    return (
+      <div className="bk-show-more-wrap">
+        <button
+          type="button"
+          className="outline-btn bk-show-more-btn"
+          onClick={() => showMoreBookings(scopeKey)}
+        >
+          Show more bookings
+        </button>
+      </div>
+    )
+  }
+
+  function renderPastBookingsSection(emptyCopy = {}) {
+    const totalCount = pastScopeForTab.length
+    const isAllMonths = effectiveMonth === 'all'
+    const singleLimit = visibleCounts[effectiveMonth] || PAST_BOOKINGS_PAGE_SIZE
+    const singleVisible = filteredPast.slice(0, singleLimit)
+
+    return (
+      <section className="grid gap-3" aria-labelledby="past-bookings-heading">
+        <div className="bk-past-head">
+          <h2 id="past-bookings-heading" className="bk-section-title">
+            Past bookings <span className="bk-past-count tabular-nums">({totalCount})</span>
+          </h2>
+
+          {totalCount > 0 && monthOptions.length > 0 && (
+            <MonthFilterSelect
+              value={effectiveMonth}
+              onChange={setSelectedMonth}
+              options={monthOptions}
+              totalCount={totalCount}
+              ariaLabel="Filter past bookings by month"
+            />
+          )}
+        </div>
+
+        {totalCount === 0 ? (
+          <div className="bk-history-card">
+            <div className="bk-past-empty">
+              <p className="text-sm font-bold text-ink">
+                {emptyCopy.title || 'No past bookings yet.'}
+              </p>
+              <p className="text-xs text-muted">
+                {emptyCopy.body || 'Completed and cancelled visits will appear here once recorded.'}
+              </p>
+            </div>
+          </div>
+        ) : filteredPast.length === 0 ? (
+          <div className="bk-history-card">
+            <div className="bk-past-empty">
+              <p className="text-sm font-bold text-ink">No bookings found for this period.</p>
+              <p className="text-xs text-muted">
+                Try choosing another month or clearing your active filters.
+              </p>
+              <button
+                type="button"
+                className="outline-btn bk-hist-btn mt-1"
+                onClick={clearFilters}
+              >
+                Clear filters
+              </button>
+            </div>
+          </div>
+        ) : isAllMonths ? (
+          <div className="bk-history-card">
+            {pastGrouped.map(({ key, label, items }, idx) => {
+              const isExpanded = search.trim()
+                ? (expandedMonths[key] ?? true)
+                : (expandedMonths[key] ?? idx === 0)
+              const limit = visibleCounts[key] || PAST_BOOKINGS_PAGE_SIZE
+              const visibleItems = items.slice(0, limit)
+              const panelId = `past-month-panel-${key}`
+
+              return (
+                <div key={key} className="bk-month-group">
+                  <button
+                    type="button"
+                    className="bk-month-head bk-month-toggle"
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    onClick={() => toggleMonthGroup(key, isExpanded)}
+                  >
+                    <span className="bk-month-head-label">
+                      <span>{label}</span>
+                      <span className="bk-month-count tabular-nums">({items.length})</span>
+                    </span>
+                    <ChevronDown
+                      size={15}
+                      className={'bk-month-chevron' + (isExpanded ? ' is-open' : '')}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isExpanded && (
+                    <div id={panelId}>
+                      <ul className="bk-hist-list">{visibleItems.map(renderHistoryRow)}</ul>
+                      {renderShowMore(key, items.length, visibleItems.length)}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="bk-history-card">
+            <ul className="bk-hist-list">{singleVisible.map(renderHistoryRow)}</ul>
+            {renderShowMore(effectiveMonth, filteredPast.length, singleVisible.length)}
+          </div>
+        )}
+      </section>
+    )
   }
 
   function openDrawer(job, initialPanel = '') {
@@ -121,7 +301,12 @@ export default function CustomerBookingsView() {
         <div className="bk-live-head">
           <div className="flex items-center gap-3 min-w-0">
             <span className="bk-glyph-lg">
-              <ServiceGlyph service={svc} size={26} />
+              <ServiceThumbnail
+                serviceId={job}
+                size={68}
+                className="bk-thumb-img"
+                fallbackClassName="bk-thumb-fallback"
+              />
             </span>
             <div className="min-w-0">
               <span className="bk-live-pill">
@@ -222,6 +407,15 @@ export default function CustomerBookingsView() {
             <strong className="bk-date-day tabular-nums">{rel.day}</strong>
           </div>
 
+          <span className="bk-upcoming-thumb" aria-hidden="true">
+            <ServiceThumbnail
+              serviceId={job}
+              size={52}
+              className="bk-thumb-img"
+              fallbackClassName="bk-thumb-fallback"
+            />
+          </span>
+
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-brand uppercase tracking-wide">
@@ -300,7 +494,12 @@ export default function CustomerBookingsView() {
           aria-label={`View details for ${svc?.name || job.serviceId} #${job.ref}`}
         >
           <span className="bk-hist-glyph">
-            <ServiceGlyph service={svc} size={20} />
+            <ServiceThumbnail
+              serviceId={job}
+              size={48}
+              className="bk-thumb-img"
+              fallbackClassName="bk-thumb-fallback"
+            />
           </span>
           <div className="min-w-0 flex-1 text-left">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -465,10 +664,20 @@ export default function CustomerBookingsView() {
                             className="bk-extra-item"
                             onClick={() => openDrawer(j)}
                           >
-                            <strong className="text-xs text-ink">
-                              {getServiceName(j.serviceId)} #{j.ref}
-                            </strong>
-                            <span className="text-xs text-muted">{j.scheduledSlot}</span>
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <span className="bk-extra-thumb" aria-hidden="true">
+                                <ServiceThumbnail
+                                  serviceId={j}
+                                  size={40}
+                                  className="bk-thumb-img"
+                                  fallbackClassName="bk-thumb-fallback"
+                                />
+                              </span>
+                              <strong className="text-xs text-ink truncate">
+                                {getServiceName(j.serviceId)} #{j.ref}
+                              </strong>
+                            </span>
+                            <span className="text-xs text-muted shrink-0">{j.scheduledSlot}</span>
                           </button>
                         ))}
                       </div>
@@ -501,13 +710,23 @@ export default function CustomerBookingsView() {
                           className="bk-extra-item"
                           onClick={() => openDrawer(j)}
                         >
-                          <div className="min-w-0 text-left">
-                            <strong className="text-xs text-ink block truncate">
-                              {getServiceName(j.serviceId)} · {j.taskLabel}
-                            </strong>
-                            <small className="text-[11px] text-muted tabular-nums">
-                              #{j.ref} · {getRelativeDateMeta(j.scheduledDate).label} · {j.scheduledSlot}
-                            </small>
+                          <div className="flex items-center gap-2.5 min-w-0 text-left">
+                            <span className="bk-extra-thumb" aria-hidden="true">
+                              <ServiceThumbnail
+                                serviceId={j}
+                                size={40}
+                                className="bk-thumb-img"
+                                fallbackClassName="bk-thumb-fallback"
+                              />
+                            </span>
+                            <div className="min-w-0">
+                              <strong className="text-xs text-ink block truncate">
+                                {getServiceName(j.serviceId)} · {j.taskLabel}
+                              </strong>
+                              <small className="text-[11px] text-muted tabular-nums">
+                                #{j.ref} · {getRelativeDateMeta(j.scheduledDate).label} · {j.scheduledSlot}
+                              </small>
+                            </div>
                           </div>
                           <StatusBadge status={j.status} />
                         </button>
@@ -537,24 +756,20 @@ export default function CustomerBookingsView() {
             </section>
           )}
 
-          {pastBookings.length > 0 && (
-            <section className="grid gap-3" aria-labelledby="past-bookings-heading">
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="past-bookings-heading" className="bk-section-title">
-                  Past bookings ({pastBookings.length})
-                </h2>
-              </div>
-              <div className="bk-history-card">
-                {pastGrouped.map(({ label, items }) => (
-                  <div key={label} className="bk-month-group">
-                    <div className="bk-month-head">{label}</div>
-                    <ul className="bk-hist-list">{items.map(renderHistoryRow)}</ul>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          {renderPastBookingsSection()}
         </>
+      ) : isHistoryOnlyTab ? (
+        renderPastBookingsSection(
+          tab === 'completed'
+            ? {
+                title: 'No completed bookings yet.',
+                body: 'Your completed service visits will appear here once finished.',
+              }
+            : {
+                title: 'No cancelled bookings.',
+                body: 'You have no cancelled service visits in your history.',
+              },
+        )
       ) : filteredList.length === 0 ? (
         <div className="bk-empty">
           <h2>{tab === 'active' ? "You're all caught up." : 'No bookings found.'}</h2>
@@ -567,8 +782,33 @@ export default function CustomerBookingsView() {
             Clear filters
           </button>
         </div>
+      ) : tab === 'all' && search.trim() ? (
+        <div className="grid gap-5">
+          {activeMatches.length > 0 && (
+            <div className="bk-history-card">
+              <ul className="bk-hist-list">
+                {activeMatches.map((j) =>
+                  j.status === 'in_progress'
+                    ? (
+                      <li key={j.id} className="p-4">
+                        {renderHappeningNowCard(j)}
+                      </li>
+                    )
+                    : ['accepted', 'assigned', 'requested'].includes(j.status)
+                      ? (
+                        <li key={j.id} className="p-4">
+                          {renderUpcomingCard(j, true)}
+                        </li>
+                      )
+                      : renderHistoryRow(j),
+                )}
+              </ul>
+            </div>
+          )}
+          {sortedPastScope.length > 0 && renderPastBookingsSection()}
+        </div>
       ) : (
-        /* Filtered / Searched View */
+        /* Filtered / Searched Active View */
         <div className="bk-history-card">
           <ul className="bk-hist-list">
             {filteredList.map((j) =>

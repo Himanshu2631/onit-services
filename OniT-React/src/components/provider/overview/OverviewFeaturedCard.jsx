@@ -134,8 +134,16 @@ export default function OverviewFeaturedCard({
         </div>
 
         <div className="pov-feat-earn">
-          <span>Estimated earnings (demo)</span>
-          <strong className="tabular-nums">{formatInr(job.estimatedEarnings, hideAmounts)}</strong>
+          <span>
+            {job.earningsInfo?.isUnavailable
+              ? 'Provider earnings'
+              : `${job.earningsInfo?.label || 'Estimated earnings'} (demo)`}
+          </span>
+          <strong className={job.earningsInfo?.isUnavailable ? 'is-pending' : 'tabular-nums'}>
+            {job.earningsInfo?.isUnavailable
+              ? 'Pending calculation'
+              : formatInr(job.earningsInfo?.amount ?? job.estimatedEarnings, hideAmounts)}
+          </strong>
         </div>
       </div>
 

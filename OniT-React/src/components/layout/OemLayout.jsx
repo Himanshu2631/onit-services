@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   BarChart3,
   Bell,
@@ -28,7 +28,7 @@ import {
 import { DEMO_AUTH_NOTICE } from '../../data/roles'
 import { getServiceById } from '../../data/catalog'
 import { usePlatform } from '../../context/AppContext'
-import DemoRoleSwitcher from '../auth/DemoRoleSwitcher'
+import OniTLogo from '../common/OniTLogo'
 
 const OEM_NAV = [
   { to: '/oem', label: 'Overview', Icon: LayoutDashboard, end: true },
@@ -56,7 +56,6 @@ export default function OemLayout({
   children,
 }) {
   const { session, actions, selectors } = usePlatform()
-  const navigate = useNavigate()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -88,7 +87,6 @@ export default function OemLayout({
     setProfileOpen(false)
     setDrawerOpen(false)
     actions.demoLogout()
-    navigate('/login')
   }
 
   return (
@@ -102,12 +100,11 @@ export default function OemLayout({
         <aside className={'b2b-sidebar' + (drawerOpen ? ' is-open' : '')} aria-label="OEM navigation">
           <div className="b2b-brand-row">
             <Link to="/" className="logo" aria-label="OniT home">
-              <img src="/logo.svg" alt="" width="26" height="28" />
-              {!collapsed && (
-                <span>
-                  Oni<span className="text-brand">T</span>
-                </span>
-              )}
+              <OniTLogo
+                variant="light"
+                size={collapsed ? 'compact' : 'dashboard'}
+                alt=""
+              />
             </Link>
             <button
               type="button"
@@ -265,9 +262,6 @@ export default function OemLayout({
                     >
                       Company Profile
                     </Link>
-                    <div className="py-1.5 px-1 my-1 border-y border-line">
-                      <DemoRoleSwitcher onSwitched={() => setProfileOpen(false)} />
-                    </div>
                     <button
                       type="button"
                       role="menuitem"

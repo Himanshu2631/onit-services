@@ -3,20 +3,27 @@ import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, Eye } from 'lucide-react'
 import { usePlatform } from '../../../context/AppContext'
 import { computeProviderReviews, computeProviderSummary } from '../../../utils/providerAnalytics'
+import { computeKycSummary } from '../../../utils/providerKyc'
 import {
   buildCustomerPreviewData,
   computeProviderProfileCompleteness,
   extractProfileDraft,
   getProviderKycStatus,
   getProviderLocationLabel,
+  getProviderServiceAreas,
+  getProviderSkillNames,
   getProviderSpecialisation,
   isProviderProfileDirty,
   validateProviderProfileDraft,
 } from '../../../utils/providerProfile'
 import ProfileBanner from './ProfileBanner'
-import PersonalInfoCard from './PersonalInfoCard'
+import PersonalInfoCard, { EditProfileDrawer, ProfileBioCard } from './PersonalInfoCard'
 import ProfileCompletenessCard from './ProfileCompletenessCard'
-import ProfessionalSettingsCard from './ProfessionalSettingsCard'
+import {
+  KycStatusCard,
+  ServiceAreasCard,
+  SkillsExpertiseCard,
+} from './ProfileHighlights'
 import CustomerPreviewDrawer from './CustomerPreviewDrawer'
 import './providerProfile.css'
 
@@ -26,19 +33,19 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
   const toastTimerRef = useRef(null)
 
   const saved = useMemo(() => extractProfileDraft(provider), [provider])
-  const [isEditing, setIsEditing] = useState(false)
+  const [editDrawerOpen, setEditDrawerOpen] = useState(false)
   const [draft, setDraft] = useState(saved)
-  const [focusBioTrigger, setFocusBioTrigger] = useState(0)
+  const [bioEditTrigger, setBioEditTrigger] = useState(0)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [toast, setToast] = useState('')
   const [pendingAction, setPendingAction] = useState(null)
 
   useEffect(() => {
     setDraft(saved)
-    setIsEditing(false)
+    setEditDrawerOpen(false)
   }, [saved, provider?.id])
 
-  const isDirty = isEditing && isProviderProfileDirty(draft, saved)
+  const isDirty = editDrawerOpen && isProviderProfileDirty(draft, saved)
   const validation = useMemo(() => validateProviderProfileDraft(draft), [draft])
 
   useEffect(() => {
@@ -65,9 +72,15 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
 
   const kycRecord = state.providerKyc?.[provider?.id] || {}
   const kycStatus = useMemo(() => getProviderKycStatus(kycRecord), [kycRecord])
+  const kycSummary = useMemo(() => computeKycSummary(kycRecord), [kycRecord])
   const specialisation = useMemo(() => getProviderSpecialisation(provider), [provider])
   const locationLabel = useMemo(
     () => getProviderLocationLabel(provider, state.pincodeCoverage),
+    [provider, state.pincodeCoverage],
+  )
+  const skillItems = useMemo(() => getProviderSkillNames(provider), [provider])
+  const areaItems = useMemo(
+    () => getProviderServiceAreas(provider, state.pincodeCoverage),
     [provider, state.pincodeCoverage],
   )
   const reviewStats = useMemo(
@@ -87,23 +100,29 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
       buildCustomerPreviewData({
         provider,
         kycRecord,
+        pincodeCoverage: state.pincodeCoverage,
         reviewStats,
         totalCompleted: summary.totalCompleted,
       }),
-    [provider, kycRecord, reviewStats, summary.totalCompleted],
+    [provider, kycRecord, state.pincodeCoverage, reviewStats, summary.totalCompleted],
   )
 
-  function handleStartEdit(focusBio = false) {
+  function showToast(message) {
+    setToast(message)
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 3500)
+  }
+
+  function handleStartEditDrawer() {
     setDraft(saved)
-    setIsEditing(true)
-    if (focusBio) setFocusBioTrigger((n) => n + 1)
+    setEditDrawerOpen(true)
   }
 
   function handleFieldChange(field, value) {
     setDraft((prev) => ({ ...prev, [field]: value }))
   }
 
-  function handleSave() {
+  function handleSaveDrawer() {
     if (!isDirty || !validation.valid) return
     actions.updateProviderProfile({
       providerId: provider.id,
@@ -112,18 +131,39 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
       email: validation.normalized.email,
       bio: validation.normalized.bio,
     })
-    setIsEditing(false)
-    setToast('Profile updated successfully.')
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
-    toastTimerRef.current = window.setTimeout(() => setToast(''), 3500)
+    setEditDrawerOpen(false)
+    showToast('Profile updated successfully.')
+  }
+
+  function handleSaveBio(nextBio) {
+    actions.updateProviderProfile({
+      providerId: provider.id,
+      name: saved.name,
+      phone: saved.phone,
+      email: saved.email,
+      bio: nextBio,
+    })
+    showToast(nextBio ? 'Professional bio saved.' : 'Professional bio cleared.')
+  }
+
+  function handleSelectAvatar(avatarId) {
+    actions.updateProviderProfile({
+      providerId: provider.id,
+      name: saved.name,
+      phone: saved.phone,
+      email: saved.email,
+      bio: saved.bio,
+      avatarId,
+    })
+    showToast('Sample avatar updated.')
   }
 
   function discardAndReset() {
     setDraft(saved)
-    setIsEditing(false)
+    setEditDrawerOpen(false)
   }
 
-  function handleCancelClick() {
+  function handleCancelDrawer() {
     if (isDirty) {
       setPendingAction({ type: 'cancel' })
       return
@@ -150,11 +190,11 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
 
   return (
     <div className="prov-profile-page">
-      {/* Page Header */}
+      {/* 1. Page Header */}
       <header className="ppr-page-head">
         <div className="min-w-0">
           <h1>My Profile</h1>
-          <p>Manage your personal details, professional identity and service preferences.</p>
+          <p>Manage your personal details, professional identity and verification status.</p>
         </div>
         <button
           type="button"
@@ -173,7 +213,7 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
         </div>
       )}
 
-      {/* Dark Teal Profile Banner */}
+      {/* 2. Dark Green Profile Banner with Interactive Metrics & Avatar Picker */}
       <ProfileBanner
         provider={provider}
         specialisation={specialisation}
@@ -181,50 +221,63 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
         kycStatus={kycStatus}
         reviewStats={reviewStats}
         totalCompleted={summary.totalCompleted}
+        onSelectAvatar={handleSelectAvatar}
+        onNavigate={handleSafeNavigate}
       />
 
-      {/* Responsive 65/35 Two-Column Layout */}
+      {/* 3. Balanced 60:40 Two-Column Grid */}
       <div className="ppr-grid">
         <div className="ppr-col-main">
-          <PersonalInfoCard
-            saved={saved}
-            draft={draft}
-            isEditing={isEditing}
-            focusBioTrigger={focusBioTrigger}
-            isDirty={isDirty}
-            validation={validation}
-            onStartEdit={handleStartEdit}
-            onFieldChange={handleFieldChange}
-            onCancel={handleCancelClick}
-            onSave={handleSave}
+          <PersonalInfoCard saved={saved} onStartEdit={handleStartEditDrawer} />
+
+          <ProfileBioCard
+            bio={saved.bio}
+            editRequestKey={bioEditTrigger}
+            onSaveBio={handleSaveBio}
           />
+
+          <ServiceAreasCard areas={areaItems} onNavigate={handleSafeNavigate} />
         </div>
 
         <div className="ppr-col-side">
           <ProfileCompletenessCard
             completeness={completeness}
-            onEditAction={(focusBio) => handleStartEdit(focusBio)}
+            onEditAction={(focusBio) => {
+              if (focusBio) setBioEditTrigger((n) => n + 1)
+              else handleStartEditDrawer()
+            }}
             onNavigate={handleSafeNavigate}
           />
 
-          <ProfessionalSettingsCard
-            skillCount={Array.isArray(provider?.skills) ? provider.skills.length : 0}
-            areaCount={Array.isArray(provider?.pincodes) ? provider.pincodes.length : 0}
-            kycSummaryLabel={kycStatus.summaryLabel}
-            reviewStats={reviewStats}
+          <SkillsExpertiseCard skills={skillItems} onNavigate={handleSafeNavigate} />
+
+          <KycStatusCard
+            kycRecord={kycRecord}
+            kycSummary={kycSummary}
             onNavigate={handleSafeNavigate}
           />
         </div>
       </div>
 
-      {/* Customer-Facing Profile Preview Drawer */}
+      {/* 4. Right-Side Edit Profile Drawer */}
+      <EditProfileDrawer
+        open={editDrawerOpen}
+        draft={draft}
+        isDirty={isDirty}
+        validation={validation}
+        onFieldChange={handleFieldChange}
+        onCancel={handleCancelDrawer}
+        onSave={handleSaveDrawer}
+      />
+
+      {/* 5. Centred Customer-Facing Profile Preview Modal */}
       <CustomerPreviewDrawer
         open={previewOpen}
         preview={previewData}
         onClose={() => setPreviewOpen(false)}
       />
 
-      {/* Unsaved Changes Confirmation Dialog */}
+      {/* 6. Unsaved Changes Confirmation Dialog */}
       {pendingAction && (
         <div
           className="ppr-drawer-layer is-center"
@@ -240,7 +293,9 @@ export default function ProviderProfilePage({ provider, onDirtyChange }) {
           />
           <div className="ppr-confirm-card">
             <h3>Discard unsaved changes?</h3>
-            <p>You have unsaved updates to your profile. Leaving now will restore your saved details.</p>
+            <p>
+              You have unsaved updates to your profile. Leaving now will restore your saved details.
+            </p>
             <div className="ppr-confirm-actions">
               <button
                 type="button"

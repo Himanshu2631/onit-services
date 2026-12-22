@@ -42,7 +42,7 @@ export default function OverviewHeaderAndSummary({
           <span className="pov-sum-icon" aria-hidden="true">
             <ClipboardList size={19} strokeWidth={2} />
           </span>
-          <div>
+          <div className="pov-sum-copy">
             <strong className="tabular-nums">{kpis.newRequests}</strong>
             <span>New requests</span>
           </div>
@@ -52,7 +52,7 @@ export default function OverviewHeaderAndSummary({
           <span className="pov-sum-icon" aria-hidden="true">
             <BriefcaseBusiness size={19} strokeWidth={2} />
           </span>
-          <div>
+          <div className="pov-sum-copy">
             <strong className="tabular-nums">{kpis.activeJobs}</strong>
             <span>Active jobs</span>
           </div>
@@ -62,7 +62,7 @@ export default function OverviewHeaderAndSummary({
           <span className="pov-sum-icon" aria-hidden="true">
             <CircleCheck size={19} strokeWidth={2} />
           </span>
-          <div>
+          <div className="pov-sum-copy">
             <strong className="tabular-nums">{kpis.completedToday}</strong>
             <span>Completed today</span>
           </div>
@@ -72,7 +72,7 @@ export default function OverviewHeaderAndSummary({
           <span className="pov-sum-icon is-gold" aria-hidden="true">
             <Star size={19} fill="#F5A623" stroke="#F5A623" />
           </span>
-          <div>
+          <div className="pov-sum-copy">
             <strong className="tabular-nums">{ratingText}</strong>
             <span>Customer rating</span>
           </div>

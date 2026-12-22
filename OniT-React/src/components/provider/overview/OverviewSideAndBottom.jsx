@@ -50,7 +50,9 @@ export function OverviewIncomingRequests({
               <div className="pov-req-top">
                 <strong>{req.taskLabel}</strong>
                 <strong className="pov-req-amt tabular-nums">
-                  {formatInr(req.estimatedEarnings, hideAmounts)}
+                  {req.earningsInfo?.isUnavailable
+                    ? 'Pending calculation'
+                    : formatInr(req.earningsInfo?.amount ?? req.estimatedEarnings, hideAmounts)}
                 </strong>
               </div>
               <small className="tabular-nums">
@@ -85,8 +87,13 @@ export function OverviewIncomingRequests({
 }
 
 export function OverviewTodaysSchedule({ schedule = [], featuredJobId = '' }) {
+  const isEmpty = schedule.length === 0
+
   return (
-    <section className="pov-card" aria-labelledby="pov-sched-heading">
+    <section
+      className={'pov-card' + (isEmpty ? ' pov-schedule-empty' : '')}
+      aria-labelledby="pov-sched-heading"
+    >
       <div className="pov-sec-head">
         <div className="pov-title-row">
           <h2 id="pov-sched-heading">Today&apos;s schedule</h2>
@@ -94,7 +101,7 @@ export function OverviewTodaysSchedule({ schedule = [], featuredJobId = '' }) {
         </div>
       </div>
 
-      {schedule.length === 0 ? (
+      {isEmpty ? (
         <p className="pov-muted">No confirmed appointments scheduled for today.</p>
       ) : (
         <ol className="pov-tl">
@@ -194,12 +201,28 @@ export function OverviewRecentJobs({ jobs = [], hideAmounts = false, onOpenJob }
                 </small>
               </div>
 
-              <div className="pov-rec-right">
+              <div className="pov-rec-status">
                 <JobStatusPill status={job.status} />
-                {job.status === 'completed' && job.earning && (
-                  <strong className="pov-rec-amt tabular-nums">
-                    {formatInr(job.estimatedEarnings, hideAmounts)}
-                  </strong>
+              </div>
+
+              <div className="pov-rec-amt-col">
+                {job.status === 'cancelled' ? (
+                  <span className="pov-rec-amt-na" aria-label="Not applicable">
+                    —
+                  </span>
+                ) : job.earningsInfo?.isUnavailable ? (
+                  <span className="pov-rec-amt-pending">Pending calculation</span>
+                ) : (
+                  <div className="pov-rec-amt-stack">
+                    <strong className="pov-rec-amt tabular-nums">
+                      {formatInr(job.earningsInfo?.amount ?? job.estimatedEarnings, hideAmounts)}
+                    </strong>
+                    {job.earningsInfo?.shortLabel && (
+                      <small className={`pov-rec-amt-state is-${job.earningsInfo.state}`}>
+                        {job.earningsInfo.shortLabel}
+                      </small>
+                    )}
+                  </div>
                 )}
               </div>
             </button>
@@ -267,15 +290,27 @@ export function OverviewProfileReadiness({ completeness }) {
   const missing = (completeness?.items || []).filter((i) => !i.done)
   if (!missing.length) return null
 
+  const pct = Math.max(0, Math.min(100, Number(completeness?.pct) || 0))
+
   return (
     <section className="pov-readiness" aria-labelledby="pov-ready-heading">
       <div className="pov-ready-head">
-        <span className="pov-sum-icon" aria-hidden="true">
+        <span className="pov-sum-icon pov-ready-icon" aria-hidden="true">
           <UserRound size={17} />
         </span>
-        <div>
+        <div className="pov-ready-copy">
           <h2 id="pov-ready-heading">Complete your professional profile</h2>
-          <small className="tabular-nums">{completeness.pct}% added</small>
+          <div
+            className="pov-progress-track"
+            role="progressbar"
+            aria-label="Professional profile completion"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            title={`${pct}% complete`}
+          >
+            <span className="pov-progress-fill" style={{ width: `${pct}%` }} />
+          </div>
         </div>
       </div>
 

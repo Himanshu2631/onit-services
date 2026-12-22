@@ -1,0 +1,115 @@
+/* Minimal Customer Support additions paired with providerSupport.css (.psp-*).
+   Leaves Partner Support completely untouched. */
+
+.csup-booking-thumb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.csup-thumb-box {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #d2eae4;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.csup-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.csup-thumb-fallback {
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #00766c;
+}
+
+.csup-repeat-group {
+  display: grid;
+  gap: 10px;
+}
+
+.csup-repeat-card {
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  border-radius: 14px;
+  padding: 14px 15px;
+  display: grid;
+  gap: 10px;
+}
+
+.csup-repeat-card.is-expired {
+  background: #f8fbfa;
+}
+
+.csup-repeat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.csup-repeat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 12.5px;
+  color: #526460;
+}
+
+.csup-window-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.csup-window-pill.is-active {
+  background: #eaf8f5;
+  color: #00766c;
+}
+
+.csup-window-pill.is-expired {
+  background: #fef5e3;
+  color: #9a5d07;
+}
+
+.csup-linked-note {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #effaf7;
+  border: 1px solid #cde8e1;
+  font-size: 12px;
+  color: #24403f;
+}
+
+.csup-repeat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.csup-faq-btn-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}

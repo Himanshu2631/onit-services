@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Route, Routes, useNavigate } from 'react-router-dom'
 import ClientLayout from '../../components/layout/ClientLayout'
 import NewRequestModal from '../../components/client/NewRequestModal'
@@ -30,7 +30,8 @@ export default function ClientPortal() {
   const [modalServiceId, setModalServiceId] = useState('')
   const [modalKey, setModalKey] = useState(0)
 
-  const clientId = session?.userId || state.corporateClients[0].id
+  const isClientSession = session?.role === ROLE_IDS.CLIENT
+  const clientId = isClientSession ? session.userId : state.corporateClients[0].id
   const client = state.corporateClients.find((c) => c.id === clientId) || state.corporateClients[0]
   const sites = selectors.sitesForClient(clientId)
   const customers = selectors.customersForClient(clientId)
@@ -54,6 +55,24 @@ export default function ClientPortal() {
         : allClientJobs.filter((j) => j.siteId === selectedSiteId),
     [allClientJobs, selectedSiteId],
   )
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('onit:assist-scope', {
+        detail: { role: 'client', userId: clientId, siteId: selectedSiteId },
+      }),
+    )
+  }, [clientId, selectedSiteId])
+
+  useEffect(() => {
+    const onPortalAction = (e) => {
+      if (e?.detail?.role === 'client' && e?.detail?.action === 'new_request') {
+        openNewRequest()
+      }
+    }
+    window.addEventListener('onit:portal-action', onPortalAction)
+    return () => window.removeEventListener('onit:portal-action', onPortalAction)
+  })
 
   return (
     <RoleGuard role={ROLE_IDS.CLIENT}>

@@ -9,19 +9,17 @@ import {
   X,
   ListFilter,
   Loader2,
-  Star,
 } from 'lucide-react'
 import { classify, classifyService, infer } from '../utils/classifier'
+import { detectTaskIndex } from '../utils/assistantIntents'
 import { searchPublicTechnicians } from '../utils/dispatch'
 import {
-  areas,
   chips,
   getServiceById,
   pins,
   prices,
   priorVisit,
   reference,
-  samples,
   services,
   tasks,
 } from '../data/catalog'
@@ -30,9 +28,12 @@ import { Art } from './UI'
 import ProfessionalsDrawer from './common/ProfessionalsDrawer'
 
 export default function SmartSearch({ inputRef, onBookingJump }) {
-  const { query, setQuery, open, records, area, setArea, state } = useApp()
-  const [pinInput, setPinInput] = useState(pins[area] || '201014')
+  const { query, setQuery, open, records, area, setArea, clearArea, state } = useApp()
+  const [pinInput, setPinInput] = useState(
+    Number.isInteger(area) ? pins[area] || '' : '',
+  )
   const [pinOpen, setPinOpen] = useState(false)
+  const [pinValidationError, setPinValidationError] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [debounced, setDebounced] = useState(query)
   const [searching, setSearching] = useState(false)
@@ -40,12 +41,14 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
   const [activeIndex, setActiveIndex] = useState(-1)
   const rootRef = useRef(null)
   const pinRef = useRef(null)
+  const pinInputRef = useRef(null)
   const listboxId = useId()
   const pinListId = useId()
 
   // Keep PIN input synchronized with global location selector (header/modal)
   useEffect(() => {
-    setPinInput(pins[area] || '201014')
+    setPinInput(Number.isInteger(area) ? pins[area] || '' : '')
+    setPinValidationError('')
   }, [area])
 
   useEffect(() => {
@@ -97,6 +100,7 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
 
   function selectPinOption(entry) {
     setPinInput(entry.pincode)
+    setPinValidationError('')
     if (Number.isInteger(entry.areaIndex)) {
       setArea(entry.areaIndex)
     }
@@ -106,13 +110,30 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
   function handlePinChange(raw) {
     const next = raw.replace(/\D/g, '').slice(0, 6)
     setPinInput(next)
+    setPinValidationError('')
     setPinOpen(true)
+    if (next === '') {
+      if (Number.isInteger(area)) {
+        clearArea()
+      }
+      return
+    }
     if (next.length === 6) {
       const matched = state.pincodeCoverage.find((p) => p.pincode === next && p.active)
       if (matched && Number.isInteger(matched.areaIndex) && matched.areaIndex !== area) {
         setArea(matched.areaIndex)
       }
     }
+  }
+
+  function handleClearPin() {
+    setPinInput('')
+    setPinValidationError('')
+    setPinOpen(true)
+    if (Number.isInteger(area)) {
+      clearArea()
+    }
+    pinInputRef.current?.focus()
   }
 
   const trimmed = debounced.trim()
@@ -139,6 +160,7 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
         mode: 'extended',
         category: -1,
         serviceId: extended.serviceId,
+        taskIndex: detectTaskIndex(extended.serviceId, trimmed),
         repeat: extended.repeat,
       }
     }
@@ -210,16 +232,48 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
 
   const showDropdown = isOpen && hasQuery && options.length > 0
 
+  function handleApplySuggestion(text) {
+    setQuery(text)
+    setDebounced(text)
+    setSearching(false)
+    setIsOpen(false)
+    setActiveIndex(-1)
+  }
+
+  function requireValidPin() {
+    if (!pinComplete) {
+      setPinValidationError('Please enter your PIN code to check service availability.')
+      setIsOpen(false)
+      setActiveIndex(-1)
+      pinInputRef.current?.focus()
+      return false
+    }
+    if (!pinCoverageEntry?.active) {
+      setPinValidationError('')
+      setIsOpen(false)
+      setActiveIndex(-1)
+      pinInputRef.current?.focus()
+      return false
+    }
+    setPinValidationError('')
+    return true
+  }
+
   function submitSearch(text) {
     const clean = text.trim()
     setQuery(text)
     setIsOpen(false)
     setActiveIndex(-1)
+    if (!requireValidPin()) return
     if (match?.mode === 'extended' && match.serviceId && clean === trimmed) {
       onBookingJump?.(match.serviceId)
       return
     }
-    open('booking', { q: clean })
+    open('booking', {
+      q: clean,
+      pin: cleanPin,
+      location: pinCoverageEntry.areaIndex,
+    })
   }
 
   function handleKeyDown(e) {
@@ -263,12 +317,14 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
           <div className="pin-segment" ref={pinRef}>
             <MapPin size={17} className="text-brand shrink-0" aria-hidden="true" />
             <input
+              ref={pinInputRef}
               type="text"
               inputMode="numeric"
               aria-label="Enter 6-digit PIN code"
               aria-expanded={pinOpen}
               aria-controls={pinListId}
-              placeholder="PIN code"
+              aria-invalid={Boolean(pinValidationError || pinUnsupported)}
+              placeholder="Enter PIN code"
               maxLength={6}
               value={pinInput}
               onFocus={() => setPinOpen(true)}
@@ -279,10 +335,7 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
                 type="button"
                 className="search-clear"
                 aria-label="Clear PIN code"
-                onClick={() => {
-                  setPinInput('')
-                  setPinOpen(true)
-                }}
+                onClick={handleClearPin}
               >
                 <X size={14} aria-hidden="true" />
               </button>
@@ -386,6 +439,7 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
                 onClick={() => {
                   setIsOpen(false)
                   setActiveIndex(-1)
+                  if (!requireValidPin()) return
                   opt.action()
                 }}
               >
@@ -417,17 +471,19 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
 
       {/* Inline PIN status feedback */}
       <div className="search-meta-row" aria-live="polite">
-        {pinPartialInvalid && (
-          <span className="text-xs text-warning-fg font-bold">
-            Enter a 6-digit PIN code (e.g. 201014).
+        {pinValidationError ? (
+          <span className="text-xs text-error-fg font-bold" role="alert">
+            {pinValidationError}
           </span>
-        )}
-        {pinUnsupported && (
+        ) : pinPartialInvalid ? (
+          <span className="text-xs text-warning-fg font-bold">
+            Enter a 6-digit PIN code.
+          </span>
+        ) : pinUnsupported ? (
           <span className="text-xs text-error-fg font-bold">
             {cleanPin} is not active in this demo yet. Try Indirapuram (201014), Noida Sector 62 (201309) or Vaishali (201010).
           </span>
-        )}
-        {pinCoverageEntry?.active && (
+        ) : pinCoverageEntry?.active ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
             <span className="inline-flex items-center gap-1.5">
               <span className="hm-live-dot" aria-hidden="true" />
@@ -445,79 +501,28 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
             </button>
             <span className="text-muted">· Sample data</span>
           </div>
-        )}
+        ) : null}
       </div>
 
       {/* Quick search suggestions */}
       <div className="helper" aria-label="Quick search suggestions">
         <span className="helper-label">Try:</span>
-        {chips.map((label, i) => (
-          <button
-            key={label}
-            type="button"
-            className="chip"
-            onClick={() => submitSearch(samples[i])}
-          >
-            {label}
-          </button>
-        ))}
+        {chips.map((label) => {
+          const isSelected = query.trim().toLowerCase() === label.toLowerCase()
+          return (
+            <button
+              key={label}
+              type="button"
+              className="chip"
+              aria-pressed={isSelected}
+              onClick={() => handleApplySuggestion(label)}
+            >
+              {label}
+            </button>
+          )
+        })}
       </div>
 
-      {/* Derived available professionals strip when a supported PIN is active */}
-      {pinCoverageEntry?.active && matchedProfessionals.length > 0 && hasQuery && (
-        <div className="pro-preview-wrap" aria-label="Available demonstration technicians">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <strong className="text-sm text-ink">
-              Available in {pinCoverageEntry.areaName} ({cleanPin})
-            </strong>
-            <span className="text-xs text-muted">Sample demo data · no contact details shown</span>
-          </div>
-          <div className="pro-preview-grid">
-            {matchedProfessionals.slice(0, 3).map((pro) => {
-              const primarySkill = getServiceById(
-                match?.serviceId && pro.skills.includes(match.serviceId)
-                  ? match.serviceId
-                  : pro.skills[0],
-              )
-              return (
-                <article key={pro.id} className="pro-mini-card">
-                  <div className="min-w-0">
-                    <strong className="block text-sm text-ink truncate">{pro.name}</strong>
-                    <small className="text-xs truncate">{primarySkill?.name || 'Home service'}</small>
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs">
-                      {pro.sampleRating && (
-                        <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
-                          <Star size={12} fill="#f5b233" stroke="#d99316" aria-hidden="true" />
-                          {pro.sampleRating} (sample)
-                        </span>
-                      )}
-                      <span className="badge badge-completed py-0.5 px-2 text-[11px]">Available</span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="outline-btn pro-book-btn"
-                    onClick={() =>
-                      open('booking', {
-                        serviceId: primarySkill?.id || 'ac-services',
-                        pin: cleanPin,
-                        location:
-                          areas.indexOf(pinCoverageEntry.areaName) >= 0
-                            ? areas.indexOf(pinCoverageEntry.areaName)
-                            : area,
-                        preferredProviderId: pro.id,
-                        preferredProviderName: pro.name,
-                      })
-                    }
-                  >
-                    Book
-                  </button>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      )}
       <ProfessionalsDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}

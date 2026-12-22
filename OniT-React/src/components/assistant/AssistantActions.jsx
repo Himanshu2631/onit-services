@@ -622,6 +622,60 @@ export default function AssistantActions({ cards = [], onSendQuick, onClosePanel
           )
         }
 
+        if (card.type === 'role_nav') {
+          return (
+            <div key={idx} className="assist-card assist-role-card">
+              {card.title && <strong className="text-xs text-ink">{card.title}</strong>}
+              {card.stats?.length > 0 && (
+                <div className="assist-role-stats">
+                  {card.stats.map((st) => (
+                    <div key={st.label} className="assist-role-stat">
+                      <span>{st.label}</span>
+                      <strong className="tabular-nums">{st.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {card.actions?.length > 0 && (
+                <div className="assist-role-actions">
+                  {card.actions.map((act) => {
+                    const cls = act.primary
+                      ? 'btn py-1.5 px-3 min-h-[34px] text-[11px]'
+                      : 'outline-btn py-1.5 px-3 min-h-[34px] text-[11px]'
+                    if (act.portalAction) {
+                      return (
+                        <button
+                          key={act.label}
+                          type="button"
+                          className={cls}
+                          onClick={() => {
+                            onClosePanel?.()
+                            window.dispatchEvent(
+                              new CustomEvent('onit:portal-action', { detail: act.portalAction }),
+                            )
+                          }}
+                        >
+                          {act.label}
+                        </button>
+                      )
+                    }
+                    return (
+                      <Link
+                        key={act.label}
+                        to={act.to}
+                        className={cls}
+                        onClick={() => onClosePanel?.()}
+                      >
+                        {act.label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        }
+
         if (card.type === 'fallback') {
           return (
             <div key={idx} className="assist-card flex flex-wrap gap-2">

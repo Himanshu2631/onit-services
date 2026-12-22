@@ -111,7 +111,7 @@ export function detectTaskIndex(serviceId, normalizedText) {
   return idx >= 0 ? idx : 0
 }
 
-export function detectIntentAndEntities(rawText, context = {}) {
+export function detectIntentAndEntities(rawText, context = {}, role = '') {
   const original = String(rawText || '').trim()
   const normalized = normalizeAssistantText(original)
   const lower = normalized.toLowerCase()
@@ -120,10 +120,130 @@ export function detectIntentAndEntities(rawText, context = {}) {
   const bookingRef = extractBookingRef(normalized)
   const relativeDateOffset = extractRelativeDateOffset(normalized)
 
+  if (!original) {
+    return {
+      intent: 'unknown',
+      entities: { serviceId: '', taskIndex: 0, pincode, bookingRef, relativeDateOffset, repeat: false, normalized, original },
+      ambiguous: false,
+    }
+  }
+
+  // Role-specific dashboard intents evaluated first when signed into a business/partner portal
+  if (role === 'client') {
+    const baseEntities = { serviceId: '', taskIndex: 0, pincode, bookingRef, relativeDateOffset, repeat: false, normalized, original }
+    if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening|hola|hii+)\b[!. ]*$/i.test(lower)) {
+      return { intent: 'greeting', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(bulk|csv|upload|spreadsheet|excel|batch|multiple)\b/i.test(lower)) {
+      return { intent: 'client_bulk_booking', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(invoice|invoices|payment|payments|bill|billing|overdue|unpaid|paid|outstanding|due)\b/i.test(lower)) {
+      return { intent: 'client_invoices', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(coverage|pin|pincode|serviceable|available|availability|areas?|zones?)\b/i.test(lower) || Boolean(pincode)) {
+      return { intent: 'client_coverage', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(create|new|raise|book|schedule|log|add)\b.*\b(request|service|job|ticket|booking)\b/i.test(lower)) {
+      return { intent: 'client_create_request', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(complaint|complaints|escalat|dispute|issue)\b/i.test(lower)) {
+      return { intent: 'client_complaints', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(site|sites|customer|customers|location|locations|branch|office)\b/i.test(lower)) {
+      return { intent: 'client_sites', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(report|reports|analytics|performance|summary|export)\b/i.test(lower)) {
+      return { intent: 'client_reports', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(track|active|status|request|requests|ticket|tickets|pending|unassigned|open|my jobs?)\b/i.test(lower) || Boolean(bookingRef)) {
+      return { intent: 'client_active_requests', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(support|contact|phone|email|help|human|agent)\b/i.test(lower)) {
+      return { intent: 'human_support', entities: baseEntities, ambiguous: false }
+    }
+    return { intent: 'unknown', entities: baseEntities, ambiguous: false }
+  }
+
+  if (role === 'oem') {
+    const baseEntities = { serviceId: '', taskIndex: 0, pincode, bookingRef, relativeDateOffset, repeat: false, normalized, original }
+    if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening|hola|hii+)\b[!. ]*$/i.test(lower)) {
+      return { intent: 'greeting', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(create|new|raise|log|add)\b.*\b(ticket|service|request|job)\b/i.test(lower)) {
+      return { intent: 'oem_create_ticket', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(bulk|csv|upload|batch)\b/i.test(lower)) {
+      return { intent: 'oem_bulk_tickets', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(warranty|claim|claims|in warranty|out of warranty|verification|guarantee)\b/i.test(lower)) {
+      return { intent: 'oem_warranty', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(overdue|tat|delay|delayed|sla|turnaround|at risk|late|deadline)\b/i.test(lower)) {
+      return { intent: 'oem_overdue', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(allocat|assign|technician|technicians|dispatch|unassigned)\b/i.test(lower)) {
+      return { intent: 'oem_allocation', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(part|parts|spare|spares|material|materials|inventory|stock|consumption)\b/i.test(lower)) {
+      return { intent: 'oem_parts', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(invoice|invoices|payment|payments|bill|billing|due|outstanding)\b/i.test(lower)) {
+      return { intent: 'oem_invoices', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(coverage|pin|pincode|serviceable|areas?)\b/i.test(lower) || Boolean(pincode)) {
+      return { intent: 'oem_coverage', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(product|products|model|models|serial|catalog|catalogue|unit)\b/i.test(lower)) {
+      return { intent: 'oem_products', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(report|reports|mis|analytics|summary)\b/i.test(lower)) {
+      return { intent: 'oem_reports', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(ticket|tickets|status|track|open|active)\b/i.test(lower) || Boolean(bookingRef)) {
+      return { intent: 'oem_tickets', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(support|contact|phone|email|help|human|agent)\b/i.test(lower)) {
+      return { intent: 'human_support', entities: baseEntities, ambiguous: false }
+    }
+    return { intent: 'unknown', entities: baseEntities, ambiguous: false }
+  }
+
+  if (role === 'provider') {
+    const baseEntities = { serviceId: '', taskIndex: 0, pincode, bookingRef, relativeDateOffset, repeat: false, normalized, original }
+    if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening|hola|hii+)\b[!. ]*$/i.test(lower)) {
+      return { intent: 'greeting', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(new job|job request|job requests|incoming|pending request|accept|decline|offer|offers|requests?)\b/i.test(lower)) {
+      return { intent: 'provider_requests', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(today|schedule|upcoming|appointment|appointments|my jobs?|active jobs?|next job|calendar)\b/i.test(lower) || Boolean(bookingRef)) {
+      return { intent: 'provider_schedule', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(earning|earnings|payout|payouts|payment|payments|money|income|salary|settled|balance|wallet)\b/i.test(lower)) {
+      return { intent: 'provider_earnings', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(kyc|document|documents|verify|verification|id proof|certificate|aadhaar|pan)\b/i.test(lower)) {
+      return { intent: 'provider_kyc', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(skill|skills|service area|service areas|areas?|category|categories|pin|pincode|locations?)\b/i.test(lower) || Boolean(pincode)) {
+      return { intent: 'provider_skills_areas', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(review|reviews|rating|ratings|feedback|stars?)\b/i.test(lower)) {
+      return { intent: 'provider_reviews', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(profile|bio|account|avatar)\b/i.test(lower)) {
+      return { intent: 'provider_profile', entities: baseEntities, ambiguous: false }
+    }
+    if (/\b(support|contact|help|issue|problem|phone|email|human|agent)\b/i.test(lower)) {
+      return { intent: 'provider_support', entities: baseEntities, ambiguous: false }
+    }
+    return { intent: 'unknown', entities: baseEntities, ambiguous: false }
+  }
+
   // Strip generic control/command words before calling the service classifier so phrases
   // like "Check availability" never falsely match "tds check" (ro-services).
   const serviceQuery = normalized
-    .replace(/\b(check|availability|available|status|warranty|cancel|reschedule|complaint|booking|bookings|appointment|track|find|browse|support|human|agent|price|pricing|charges?|estimate|fees?)\b/gi, ' ')
+    .replace(/\b(check|availability|available|status|warranty|cancel|reschedule|complaint|booking|bookings|appointment|track|find|browse|support|human|agent|price|pricing|charges?|estimate|fees?|saved|addresses?|address)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -144,7 +264,10 @@ export function detectIntentAndEntities(rawText, context = {}) {
     original,
   }
 
-  if (!original) return { intent: 'unknown', entities, ambiguous: false }
+  // Customer saved addresses quick action
+  if (role === 'customer' && /\b(saved address|saved addresses|manage address|manage addresses|my address|my addresses|addresses?)\b/i.test(lower)) {
+    return { intent: 'customer_addresses', entities, ambiguous: false }
+  }
 
   // Multi-turn follow-up: user only sent a 6-digit PIN after being asked for area
   if (pincode && !serviceId && context.pendingAction === 'await_pin' && context.serviceId) {

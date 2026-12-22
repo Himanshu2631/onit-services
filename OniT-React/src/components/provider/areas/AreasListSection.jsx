@@ -1,4 +1,4 @@
-import { Check, MapPin, Plus, Search, X } from 'lucide-react'
+import { ArrowUpRight, Clock, MapPin, Search, X } from 'lucide-react'
 
 export default function AreasListSection({
   search,
@@ -9,7 +9,7 @@ export default function AreasListSection({
   searchInputRef,
   onSearchChange,
   onTabChange,
-  onFocusPin,
+  onViewOnMap,
   onAddArea,
   onPromptRemove,
 }) {
@@ -17,48 +17,43 @@ export default function AreasListSection({
     { key: 'all', label: 'All areas', count: summary.totalCount },
     { key: 'mine', label: 'My areas', count: summary.selectedCount },
     { key: 'available', label: 'Available', count: summary.availableCount },
+    { key: 'planned', label: 'Coming soon', count: summary.plannedCount },
   ]
 
   return (
-    <section className="par-card par-list-card" aria-labelledby="par-list-heading">
-      <div className="par-list-head">
-        <h2 id="par-list-heading">
-          {tab === 'mine'
-            ? 'My service areas'
-            : tab === 'available'
-              ? 'Available service areas'
-              : 'Service locations'}
-        </h2>
-        <span className="par-list-meta tabular-nums">
-          {summary.selectedCount} of {summary.activePlatformCount} active areas selected
-        </span>
+    <section className="par-card par-dir-card" aria-labelledby="par-list-heading">
+      {/* 1. Directory Header */}
+      <div className="par-dir-top">
+        <div className="par-dir-heading-group">
+          <h2 id="par-list-heading">Manage service areas</h2>
+          <p>Choose where you want to receive job requests.</p>
+        </div>
+
+        <div className="par-search-wrap">
+          <Search size={16} aria-hidden="true" />
+          <input
+            ref={searchInputRef}
+            type="search"
+            className="par-search-input"
+            placeholder="Search by area, city or PIN code"
+            aria-label="Search by area, city or PIN code"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+          {search && (
+            <button
+              type="button"
+              className="par-search-clear"
+              aria-label="Clear search"
+              onClick={() => onSearchChange('')}
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Prominent Search */}
-      <div className="par-search-wrap">
-        <Search size={18} aria-hidden="true" />
-        <input
-          ref={searchInputRef}
-          type="search"
-          className="par-search-input"
-          placeholder="Search by area, city or PIN code"
-          aria-label="Search by area, city or PIN code"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
-        {search && (
-          <button
-            type="button"
-            className="par-search-clear"
-            aria-label="Clear search"
-            onClick={() => onSearchChange('')}
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
-      {/* Filter Tabs */}
+      {/* Filter Pills */}
       <div className="par-tabs" role="tablist" aria-label="Filter service areas">
         {tabs.map((t) => (
           <button
@@ -75,14 +70,14 @@ export default function AreasListSection({
         ))}
       </div>
 
-      {/* Structured Vertical Location List */}
+      {/* 2. Smart Empty States or Interactive Card Grid */}
       {filteredAreas.length === 0 ? (
-        <div className="par-empty" role="status">
-          <MapPin size={22} aria-hidden="true" />
+        <div className="par-empty is-compact" role="status">
+          <MapPin size={20} aria-hidden="true" />
           <h3>
             {tab === 'available' && !search.trim() && summary.allActiveCovered
               ? "You're covering all currently available areas."
-              : "We couldn't find this area. Try another locality or PIN code."}
+              : 'No matching service areas found.'}
           </h3>
           {search && (
             <button
@@ -95,79 +90,88 @@ export default function AreasListSection({
           )}
         </div>
       ) : (
-        <ul className="par-rows">
+        <ul className="par-card-grid" aria-label="Service areas directory">
           {filteredAreas.map((area) => {
             const focused = selectedPin === area.pincode
+            const isSelected = area.isSelected
+            const isAvailable = area.status === 'available'
+            const isPlanned = area.status === 'planned'
+
             return (
               <li
                 key={area.pincode}
                 className={
-                  'par-row' +
-                  (area.isSelected ? ' is-selected' : '') +
-                  (area.status === 'planned' ? ' is-planned' : '') +
+                  'par-area-card' +
+                  (isSelected ? ' is-selected' : isAvailable ? ' is-available' : ' is-planned') +
                   (focused ? ' is-focused' : '')
                 }
               >
-                <button
-                  type="button"
-                  className="par-row-select"
-                  onClick={() => onFocusPin(area.pincode)}
-                  aria-label={`View ${area.areaName}, ${area.city}, PIN ${area.pincode} on coverage map`}
-                >
-                  <span
-                    className={
-                      'par-row-icon' +
-                      (area.isSelected
-                        ? ' is-selected'
-                        : area.status === 'available'
-                          ? ' is-available'
-                          : ' is-planned')
-                    }
-                    aria-hidden="true"
-                  >
-                    <MapPin size={18} strokeWidth={2} />
-                  </span>
+                <div className="par-ac-head">
+                  <div className="par-ac-id">
+                    <span
+                      className={
+                        'par-row-icon' +
+                        (isSelected ? ' is-selected' : isAvailable ? ' is-available' : ' is-planned')
+                      }
+                      aria-hidden="true"
+                    >
+                      <MapPin size={18} strokeWidth={2} />
+                    </span>
 
-                  <div className="par-row-copy">
-                    <div className="par-row-title-line">
-                      <strong>{area.areaName}</strong>
-                      {area.isSelected && (
-                        <span className="par-sel-badge">
-                          <Check size={12} strokeWidth={2.6} aria-hidden="true" />
-                          <span>Selected</span>
-                        </span>
-                      )}
-                      {area.status === 'planned' && (
-                        <span className="par-plan-badge">Coming soon</span>
-                      )}
+                    <div className="par-ac-copy">
+                      <h3>{area.areaName}</h3>
+                      <p className="tabular-nums">
+                        {area.city} · {area.pincode}
+                      </p>
                     </div>
-                    <small className="tabular-nums">
-                      {area.city} · {area.pincode}
-                    </small>
                   </div>
-                </button>
 
-                <div className="par-row-actions">
-                  {area.isSelected ? (
-                    <button
-                      type="button"
-                      className="par-btn-remove-mini"
-                      onClick={() => onPromptRemove(area)}
-                    >
-                      Remove
-                    </button>
-                  ) : area.status === 'available' ? (
-                    <button
-                      type="button"
-                      className="par-btn-add-mini"
-                      onClick={() => onAddArea(area)}
-                    >
-                      <Plus size={14} aria-hidden="true" />
-                      <span>Add</span>
-                    </button>
+                  {isPlanned ? (
+                    <span className="par-coming-badge">
+                      <Clock size={12} strokeWidth={2.4} aria-hidden="true" />
+                      <span>Coming soon</span>
+                    </span>
                   ) : (
-                    <span className="par-unavailable-txt">Unavailable</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isSelected}
+                      aria-label={
+                        isSelected
+                          ? `Disable ${area.areaName} (${area.pincode})`
+                          : `Enable ${area.areaName} (${area.pincode})`
+                      }
+                      className={'par-switch' + (isSelected ? ' is-on' : '')}
+                      onClick={() => (isSelected ? onPromptRemove(area) : onAddArea(area))}
+                    >
+                      <span className="par-switch-thumb" aria-hidden="true" />
+                    </button>
                   )}
+                </div>
+
+                <div className="par-ac-foot">
+                  {isSelected ? (
+                    <span className="par-ac-status is-active">
+                      <i className="par-status-dot" aria-hidden="true" />
+                      <span>Active</span>
+                    </span>
+                  ) : isAvailable ? (
+                    <span className="par-ac-status is-available">Available to add</span>
+                  ) : (
+                    <span className="par-ac-status is-planned">
+                      <Clock size={13} aria-hidden="true" />
+                      <span>Not yet active</span>
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    className="par-map-link"
+                    onClick={() => onViewOnMap(area.pincode)}
+                  >
+                    <span>View on map</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
                 </div>
               </li>
             )

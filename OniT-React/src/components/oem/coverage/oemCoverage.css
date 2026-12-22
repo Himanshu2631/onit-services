@@ -81,9 +81,9 @@ button:hover .ocv-arrow {
   background: var(--ocv-dark);
   color: #ffffff;
   border-radius: 20px;
-  padding: 28px 30px;
+  padding: 20px 24px;
   display: grid;
-  gap: 18px;
+  gap: 14px;
 }
 
 .ocv-banner-arcs {
@@ -1381,6 +1381,200 @@ button:hover .ocv-arrow {
   .ocv-metrics-pair {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* OEM Map Popup & Product Availability Drawer */
+.ocv-quick-reset {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 251, 246, 0.34);
+  background: transparent;
+  color: #e8fbf6;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ocv-quick-reset:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ocv-popup-warn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ocv-avail-drawer {
+  width: min(480px, 100vw);
+}
+
+.ocv-avail-loc-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ocv-mint);
+  border: 1px solid #d4e8e3;
+  display: grid;
+  gap: 10px;
+}
+
+.ocv-avail-loc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ocv-avail-loc-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-avail-loc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ocv-muted);
+  margin-top: 2px;
+}
+
+.ocv-avail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12.5px;
+  color: var(--ocv-ink);
+}
+
+.ocv-avail-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ocv-avail-stats svg {
+  color: var(--ocv-teal);
+}
+
+.ocv-avail-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ocv-avail-pending {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 13.5px;
+}
+
+.ocv-avail-pending p {
+  margin: 5px 0 0;
+}
+
+.ocv-avail-cat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ocv-avail-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ocv-border);
+  background: #ffffff;
+}
+
+.ocv-avail-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: #f5f9f8;
+  border: 1px solid #e5eeec;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ocv-avail-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
+}
+
+.ocv-avail-fallback {
+  color: var(--ocv-teal);
+}
+
+.ocv-avail-cat-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-avail-cat-count {
+  display: block;
+  font-size: 12px;
+  color: var(--ocv-muted);
+}
+
+.ocv-avail-req-btn {
+  appearance: none;
+  border: 1px solid #cfe3df;
+  background: var(--ocv-mint);
+  color: var(--ocv-teal);
+  border-radius: 9px;
+  min-height: 34px;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ocv-avail-req-btn:hover {
+  background: var(--ocv-teal);
+  border-color: var(--ocv-teal);
+  color: #ffffff;
+}
+
+.ocv-avail-na {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  white-space: nowrap;
 }
 
 /* Reduced Motion Respect */

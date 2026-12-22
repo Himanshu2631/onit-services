@@ -15,6 +15,35 @@ export const PROFILE_LIMITS = Object.freeze({
   bioMax: 240,
 })
 
+// Predefined sample avatar presets (zero external image URLs or real photo uploads).
+export const SAMPLE_AVATARS = Object.freeze([
+  { id: 'initials', label: 'Initials', bg: 'rgba(101, 224, 204, 0.16)', border: 'rgba(101, 224, 204, 0.55)', fg: '#e9fffb' },
+  { id: 'teal', label: 'Deep Teal', bg: '#00766c', border: '#65e0cc', fg: '#ffffff' },
+  { id: 'emerald', label: 'Emerald', bg: '#0f766e', border: '#99f6e4', fg: '#f0fdfa' },
+  { id: 'slate', label: 'Slate Blue', bg: '#1e4e79', border: '#93c5fd', fg: '#eff6ff' },
+  { id: 'amber', label: 'Warm Amber', bg: '#b45309', border: '#fcd34d', fg: '#fffbeb' },
+  { id: 'forest', label: 'Forest', bg: '#166534', border: '#86efac', fg: '#f0fdf4' },
+])
+
+export function getSampleAvatarPreset(avatarId) {
+  return SAMPLE_AVATARS.find((a) => a.id === avatarId) || SAMPLE_AVATARS[0]
+}
+
+export function getProviderServiceAreas(provider, pincodeCoverage = []) {
+  const pins = Array.isArray(provider?.pincodes) ? provider.pincodes.filter(Boolean) : []
+  const covMap = new Map(
+    (Array.isArray(pincodeCoverage) ? pincodeCoverage : []).map((c) => [c.pincode, c]),
+  )
+  return pins.map((pincode) => {
+    const cov = covMap.get(pincode)
+    return {
+      pincode,
+      areaName: cov?.areaName || `PIN ${pincode}`,
+      city: cov?.city || '',
+    }
+  })
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function getProviderSpecialisation(provider) {
@@ -226,18 +255,21 @@ export function computeProviderProfileCompleteness({ provider, kycRecord = {} } 
 export function buildCustomerPreviewData({
   provider,
   kycRecord = {},
+  pincodeCoverage = [],
   reviewStats = { average: null, count: 0 },
   totalCompleted = 0,
 } = {}) {
   if (!provider) return null
   const kycStatus = getProviderKycStatus(kycRecord)
   const skills = getProviderSkillNames(provider)
+  const serviceAreas = getProviderServiceAreas(provider, pincodeCoverage)
   const isOnline = provider.availability === 'available'
 
   return {
     id: provider.id,
     name: provider.name || 'Service Professional',
     initials: getPersonInitials(provider.name),
+    avatarId: provider.avatarId || 'initials',
     specialisation: getProviderSpecialisation(provider),
     availability: isOnline ? 'available' : 'offline',
     availabilityLabel: isOnline ? 'Available' : 'Offline',
@@ -250,6 +282,7 @@ export function buildCustomerPreviewData({
     totalCompleted: Number(totalCompleted) || 0,
     bio: String(provider.bio || '').trim(),
     skills,
+    serviceAreas,
     verifiedBadge: kycStatus.badgeLabel,
   }
 }

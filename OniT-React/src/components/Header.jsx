@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   MapPin,
   ChevronDown,
@@ -8,24 +8,25 @@ import {
   Star,
   UserRound,
   LogOut,
-  Menu,
-  X,
+  Ellipsis,
   ArrowRight,
-  HelpCircle,
-  Sparkles,
 } from 'lucide-react'
 import { areas } from '../data/catalog'
 import { ROLE_DEFINITIONS } from '../data/roles'
 import { useApp } from '../context/AppContext'
-import DemoRoleSwitcher from './auth/DemoRoleSwitcher'
+import OniTLogo from './common/OniTLogo'
+import MobileMoreSheet from './common/MobileMoreSheet'
 
 export default function Header() {
   const { area, open, session, actions } = useApp()
-  const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const profileRef = useRef(null)
+  const moreBtnRef = useRef(null)
+
+  const closeMore = useCallback(() => setMoreOpen(false), [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -41,7 +42,6 @@ export default function Header() {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         setProfileOpen(false)
-        setMobileMenuOpen(false)
       }
     }
     document.addEventListener('pointerdown', onDown)
@@ -61,13 +61,17 @@ export default function Header() {
     { to: '/contact', label: 'Contact' },
   ]
 
-  const activeRoleDef = session ? ROLE_DEFINITIONS[session.role] : null
+  const activeRoleDef =
+    session && ROLE_DEFINITIONS[session.role]?.enabled
+      ? ROLE_DEFINITIONS[session.role]
+      : null
+
+  const isMoreRoute = ['/vlogs', '/about', '/contact'].some((p) => pathname.startsWith(p))
 
   function handleLogout() {
     setProfileOpen(false)
-    setMobileMenuOpen(false)
+    setMoreOpen(false)
     actions.demoLogout()
-    navigate('/login')
   }
 
   return (
@@ -76,17 +80,22 @@ export default function Header() {
         <div className="frame mast-v2">
           <div className="mast-left">
             <Link to="/" className="logo" aria-label="OniT home">
-              <img src="/logo.svg" alt="" width="32" height="34" />
-              Oni<span>T</span>
+              <OniTLogo variant="light" size="navbar" alt="" />
             </Link>
             <button
               type="button"
               className="loc-v2"
               onClick={() => open('location')}
-              aria-label={'Service area: ' + areas[area] + '. Change area'}
+              aria-label={
+                Number.isInteger(area) && areas[area]
+                  ? 'Service area: ' + areas[area] + '. Change area'
+                  : 'Select location'
+              }
             >
               <MapPin size={16} aria-hidden="true" />
-              <span className="truncate max-w-[116px] sm:max-w-[150px]">{areas[area]}</span>
+              <span className="truncate max-w-[116px] sm:max-w-[150px]">
+                {Number.isInteger(area) && areas[area] ? areas[area] : 'Select location'}
+              </span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>
           </div>
@@ -136,9 +145,6 @@ export default function Header() {
                       Open dashboard
                       <ArrowRight size={15} aria-hidden="true" />
                     </Link>
-                    <div className="py-1.5 px-1 my-1 border-y border-line">
-                      <DemoRoleSwitcher onSwitched={() => setProfileOpen(false)} />
-                    </div>
                     <button
                       type="button"
                       role="menuitem"
@@ -157,109 +163,42 @@ export default function Header() {
               </Link>
             )}
 
-            <button
-              type="button"
-              className="mobile-menu-toggle"
-              aria-label="Open menu"
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen(true)}
+            <Link
+              to={activeRoleDef ? activeRoleDef.basePath : '/login'}
+              className={'mobile-profile-btn' + (activeRoleDef ? ' is-signed-in' : '')}
+              aria-label={
+                activeRoleDef
+                  ? 'Open ' + activeRoleDef.shortLabel + ' dashboard'
+                  : 'Login or register'
+              }
             >
-              <Menu size={20} aria-hidden="true" />
-            </button>
+              <UserRound size={19} aria-hidden="true" />
+              {activeRoleDef && <span className="mobile-profile-dot" aria-hidden="true" />}
+            </Link>
           </div>
         </div>
       </header>
 
-      {mobileMenuOpen && (
-        <div className="mobile-drawer-layer" role="dialog" aria-modal="true" aria-label="Site navigation">
-          <button
-            type="button"
-            className="mobile-drawer-backdrop"
-            aria-label="Close menu"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="mobile-drawer-panel">
-            <div className="flex items-center justify-between pb-4 border-b border-line">
-              <span className="logo">
-                <img src="/logo.svg" alt="" width="28" height="30" />
-                Oni<span>T</span>
-              </span>
-              <button
-                type="button"
-                className="close"
-                aria-label="Close menu"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <X size={19} aria-hidden="true" />
-              </button>
-            </div>
-
-            <nav className="grid gap-1 py-4" aria-label="Mobile drawer links">
-              {desktopLinks.map(({ to, label, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) => 'dash-nav-link' + (isActive ? ' is-active' : '')}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {label}
-                </NavLink>
-              ))}
-              <button
-                type="button"
-                className="dash-nav-link"
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  open('help')
-                }}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <HelpCircle size={16} aria-hidden="true" />
-                  How this demo works
-                </span>
-              </button>
-            </nav>
-
-            <div className="pt-4 border-t border-line grid gap-2">
-              {activeRoleDef ? (
-                <>
-                  <Link
-                    to={activeRoleDef.basePath}
-                    className="btn w-full"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Open {activeRoleDef.shortLabel} portal
-                  </Link>
-                  <button type="button" className="outline-btn w-full" onClick={handleLogout}>
-                    <LogOut size={16} aria-hidden="true" />
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/login"
-                  className="btn w-full"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Login / Register
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <MobileMoreSheet
+        open={moreOpen}
+        onClose={closeMore}
+        triggerRef={moreBtnRef}
+        activeRoleDef={activeRoleDef}
+        session={session}
+        onOpenHelp={() => open('help')}
+        onLogout={handleLogout}
+      />
 
       <nav className="bottom-nav" aria-label="Mobile quick navigation">
         <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
           <span className="bottom-nav-icon">
-            <HomeIcon size={20} aria-hidden="true" />
+            <HomeIcon size={22} aria-hidden="true" />
           </span>
           <span>Home</span>
         </NavLink>
         <NavLink to="/services" className={({ isActive }) => (isActive ? 'active' : '')}>
           <span className="bottom-nav-icon">
-            <LayoutGrid size={20} aria-hidden="true" />
+            <LayoutGrid size={22} aria-hidden="true" />
           </span>
           <span>Services</span>
         </NavLink>
@@ -271,25 +210,38 @@ export default function Header() {
           onClick={() => window.dispatchEvent(new CustomEvent('onit:open-assist'))}
         >
           <span className="bottom-nav-icon bottom-nav-assist-icon">
-            <Sparkles size={15} aria-hidden="true" />
+            <img
+              src="/onit-mascot.webp"
+              alt=""
+              width="420"
+              height="253"
+              className="bottom-nav-assist-mascot"
+              decoding="async"
+              aria-hidden="true"
+            />
           </span>
           <span>Assist</span>
         </button>
         <NavLink to="/reviews" className={({ isActive }) => (isActive ? 'active' : '')}>
           <span className="bottom-nav-icon">
-            <Star size={20} aria-hidden="true" />
+            <Star size={22} aria-hidden="true" />
           </span>
           <span>Reviews</span>
         </NavLink>
-        <NavLink
-          to={activeRoleDef ? activeRoleDef.basePath : '/login'}
-          className={({ isActive }) => (isActive ? 'active' : '')}
+        <button
+          ref={moreBtnRef}
+          type="button"
+          className={'bottom-nav-more' + (moreOpen || isMoreRoute ? ' is-active' : '')}
+          aria-haspopup="dialog"
+          aria-expanded={moreOpen}
+          aria-label="More navigation options"
+          onClick={() => setMoreOpen((v) => !v)}
         >
           <span className="bottom-nav-icon">
-            <UserRound size={20} aria-hidden="true" />
+            <Ellipsis size={22} aria-hidden="true" />
           </span>
-          <span>{activeRoleDef ? activeRoleDef.shortLabel : 'Account'}</span>
-        </NavLink>
+          <span>More</span>
+        </button>
       </nav>
     </>
   )

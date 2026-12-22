@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ServiceCategoryIcon } from '../services/ServiceSelectionDrawer'
-import { SERVICE_THUMB_MAP } from '../../utils/taskMedia'
+import { SERVICE_THUMB_MAP, resolveServiceIdForBooking } from '../../utils/taskMedia'
 
-export { SERVICE_THUMB_MAP }
+export { SERVICE_THUMB_MAP, resolveServiceIdForBooking }
 
 export default function ServiceThumbnail({
   serviceId,
@@ -11,12 +11,17 @@ export default function ServiceThumbnail({
   fallbackClassName = '',
 }) {
   const [failed, setFailed] = useState(false)
-  const src = SERVICE_THUMB_MAP[serviceId]
+  const resolvedId = resolveServiceIdForBooking(serviceId)
+  const src = SERVICE_THUMB_MAP[resolvedId]
+
+  useEffect(() => {
+    setFailed(false)
+  }, [src])
 
   if (!src || failed) {
     return (
       <span className={fallbackClassName} aria-hidden="true">
-        <ServiceCategoryIcon serviceId={serviceId} size={Math.round(size * 0.43)} />
+        <ServiceCategoryIcon serviceId={resolvedId || serviceId} size={Math.round(size * 0.43)} />
       </span>
     )
   }

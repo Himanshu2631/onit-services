@@ -6,9 +6,7 @@ import {
   Info,
   Mail,
   MapPin,
-  Pencil,
   Phone,
-  Trash2,
   UserRound,
 } from 'lucide-react'
 import CustomerLayout from '../../components/layout/CustomerLayout'
@@ -16,15 +14,17 @@ import CustomerOverview from '../../components/customer/overview/CustomerOvervie
 import CustomerNotificationsView from './CustomerNotificationsView'
 import CustomerBookingsView from './CustomerBookingsView'
 import CustomerReviewsView from './CustomerReviewsView'
+import CustomerAddressesPage from '../../components/customer/addresses/CustomerAddressesPage'
+import CustomerSupportPage from '../../components/customer/support/CustomerSupportPage'
 import ActiveTrackingCard from '../../components/customer/ActiveTrackingCard'
+import DashboardProfileBanner from '../../components/common/DashboardProfileBanner'
 import {
-  ComplaintsPanel,
   ErrorNotice,
   RoleGuard,
 } from '../../components/dashboard/PortalShared'
 import { EmptyState } from '../../components/common/DashboardUI'
 import { usePlatform } from '../../context/AppContext'
-import { areas, pins } from '../../data/catalog'
+import { areas } from '../../data/catalog'
 import { ROLE_IDS } from '../../data/roles'
 
 function CustomerTrackView() {
@@ -81,204 +81,9 @@ function CustomerTrackView() {
 }
 
 function CustomerSupportView() {
-  const { session, selectors } = usePlatform()
   const [searchParams] = useSearchParams()
   const initialJobId = searchParams.get('jobId') || ''
-  return (
-    <div className="cust-stack">
-      <div>
-        <h1>Support &amp; Complaints</h1>
-        <p className="text-sm text-muted mt-1">
-          Raise a complaint linked to any booking, request repeat-service help or contact OniT
-          support directly.
-        </p>
-      </div>
-      <ComplaintsPanel
-        session={session}
-        jobs={selectors.jobsForSession(session)}
-        initialJobId={initialJobId}
-      />
-    </div>
-  )
-}
-
-function CustomerAddressesView() {
-  const { session, selectors, actions } = usePlatform()
-  const addresses = selectors.addressesForCustomer(session.userId)
-  const [editingId, setEditingId] = useState('')
-  const [label, setLabel] = useState('Home')
-  const [addressLine, setAddressLine] = useState('')
-  const [pincode, setPincode] = useState('201014')
-  const [error, setError] = useState('')
-  const [confirmDeleteId, setConfirmDeleteId] = useState('')
-
-  function startEdit(addr) {
-    setEditingId(addr.id)
-    setLabel(addr.label)
-    setAddressLine(addr.addressLine)
-    setPincode(addr.pincode)
-    setError('')
-  }
-
-  function handleSave(e) {
-    e.preventDefault()
-    if (!addressLine.trim() || !/^\d{6}$/.test(pincode)) {
-      setError('Enter a full address and a 6-digit PIN code.')
-      return
-    }
-    const areaIndex = Math.max(0, pins.indexOf(pincode))
-    if (editingId) {
-      actions.updateAddress({ id: editingId, label, addressLine, pincode, areaIndex })
-    } else {
-      actions.addAddress({
-        ownerId: session.userId,
-        label,
-        addressLine,
-        pincode,
-        areaIndex,
-        isDefault: addresses.length === 0,
-      })
-    }
-    setEditingId('')
-    setAddressLine('')
-    setPincode('201014')
-    setLabel('Home')
-    setError('')
-  }
-
-  return (
-    <div className="cust-stack">
-      <div>
-        <h1>Saved Addresses</h1>
-        <p className="text-sm text-muted mt-1">
-          Changes apply to future bookings only. Existing bookings keep their original address.
-        </p>
-      </div>
-
-      <form className="box" onSubmit={handleSave} noValidate>
-        <h3>{editingId ? 'Edit address' : 'Add new address'}</h3>
-        <div className="grid gap-3 sm:grid-cols-[140px_140px_1fr]">
-          <label className="grid gap-1 text-sm font-bold">
-            Label
-            <select className="ds-select" value={label} onChange={(e) => setLabel(e.target.value)}>
-              <option value="Home">Home</option>
-              <option value="Work">Work</option>
-              <option value="Other">Other</option>
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm font-bold">
-            PIN code
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              className="ds-select tabular-nums"
-              value={pincode}
-              onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            />
-          </label>
-          <label className="grid gap-1 text-sm font-bold">
-            Address
-            <input
-              type="text"
-              className="ds-select"
-              placeholder="House/Flat, building, locality"
-              value={addressLine}
-              onChange={(e) => setAddressLine(e.target.value)}
-            />
-          </label>
-        </div>
-        {error && (
-          <p className="text-xs font-bold text-error-fg" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <button type="submit" className="btn">
-            {editingId ? 'Update address' : 'Save address'}
-          </button>
-          {editingId && (
-            <button
-              type="button"
-              className="outline-btn"
-              onClick={() => {
-                setEditingId('')
-                setAddressLine('')
-              }}
-            >
-              Cancel
-            </button>
-          )}
-        </div>
-      </form>
-
-      <div className="grid gap-3 md:grid-cols-2">
-        {addresses.map((addr) => (
-          <article key={addr.id} className="box">
-            <div className="flex items-center justify-between gap-2">
-              <strong className="inline-flex items-center gap-1.5">
-                <MapPin size={15} className="text-brand" aria-hidden="true" />
-                {addr.label}
-              </strong>
-              {addr.isDefault && <span className="badge badge-completed">Default</span>}
-            </div>
-            <p className="text-sm text-ink-secondary">{addr.addressLine}</p>
-            <small className="tabular-nums">
-              {areas[addr.areaIndex] || 'NCR'} · {addr.pincode}
-            </small>
-
-            {confirmDeleteId === addr.id ? (
-              <div className="info info-error flex items-center justify-between gap-2 text-xs mt-1">
-                <span>Delete this address?</span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="danger-btn py-1 px-2.5 min-h-[32px] text-xs"
-                    onClick={() => {
-                      actions.deleteAddress(addr.id, session.userId)
-                      setConfirmDeleteId('')
-                    }}
-                  >
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    className="outline-btn py-1 px-2.5 min-h-[32px] text-xs"
-                    onClick={() => setConfirmDeleteId('')}
-                  >
-                    Keep
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line text-sm">
-                {!addr.isDefault && (
-                  <button
-                    type="button"
-                    className="action text-xs"
-                    onClick={() => actions.setDefaultAddress(addr.id, session.userId)}
-                  >
-                    Set default
-                  </button>
-                )}
-                <button type="button" className="action text-xs" onClick={() => startEdit(addr)}>
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="text-xs font-bold text-error-fg inline-flex items-center gap-1 ml-auto"
-                  onClick={() => setConfirmDeleteId(addr.id)}
-                >
-                  <Trash2 size={13} aria-hidden="true" />
-                  Delete
-                </button>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
-    </div>
-  )
+  return <CustomerSupportPage initialJobId={initialJobId} />
 }
 
 function getInitials(fullName) {
@@ -320,6 +125,20 @@ function CustomerProfileView() {
 
   const displayName = editing ? name : (customer?.name || '')
   const initials = getInitials(displayName || customer?.name)
+  const savedAddressCount = savedAddresses.length
+  const defaultAreaName =
+    defaultAddress && Number.isInteger(defaultAddress.areaIndex)
+      ? areas[defaultAddress.areaIndex] || ''
+      : ''
+  const defaultPincode = defaultAddress?.pincode ? String(defaultAddress.pincode).trim() : ''
+  const locationLabel =
+    defaultAreaName && defaultPincode
+      ? `${defaultAreaName} · ${defaultPincode}`
+      : defaultAreaName || (defaultPincode ? `PIN ${defaultPincode}` : '')
+  const addressCountLabel =
+    savedAddressCount > 0
+      ? `${savedAddressCount} saved ${savedAddressCount === 1 ? 'address' : 'addresses'}`
+      : ''
 
   const isDirty =
     name.trim() !== (customer?.name || '').trim() ||
@@ -375,38 +194,28 @@ function CustomerProfileView() {
         </div>
       </div>
 
+      <DashboardProfileBanner
+        ariaLabel="Customer identity"
+        name={customer?.name || 'Customer'}
+        initials={initials}
+        badge="Demo account"
+        roleLabel="Customer"
+        metaItems={addressCountLabel ? [addressCountLabel] : []}
+        locationLabel={locationLabel}
+        showEdit={!editing}
+        onEdit={startEditing}
+      />
+
+      {saved && (
+        <div className="prof-saved-banner" role="status">
+          <CheckCircle2 size={17} className="shrink-0" aria-hidden="true" />
+          <span>Your profile changes have been saved locally in this browser.</span>
+        </div>
+      )}
+
       <div className="prof-layout-grid">
-        {/* Left column (~65%) — Identity header + Personal information */}
+        {/* Left column (~65%) — Personal information */}
         <div className="prof-col-main">
-          <section className="prof-hero-card" aria-label="Customer identity">
-            <div className="prof-hero-identity">
-              <div className="prof-avatar" aria-hidden="true">
-                {initials}
-              </div>
-              <div className="min-w-0">
-                <h2 className="prof-hero-name">{customer?.name || 'Customer'}</h2>
-                <p className="prof-hero-label">Customer account · Demo</p>
-              </div>
-            </div>
-            {!editing && (
-              <button
-                type="button"
-                className="outline-btn prof-edit-btn"
-                onClick={startEditing}
-              >
-                <Pencil size={15} aria-hidden="true" />
-                Edit Profile
-              </button>
-            )}
-          </section>
-
-          {saved && (
-            <div className="prof-saved-banner" role="status">
-              <CheckCircle2 size={17} className="shrink-0" aria-hidden="true" />
-              <span>Your profile changes have been saved locally in this browser.</span>
-            </div>
-          )}
-
           <section className="prof-card" aria-labelledby="personal-info-heading">
             <div className="prof-card-head">
               <div>
@@ -584,7 +393,6 @@ function CustomerProfileView() {
 }
 
 export default function CustomerPortal() {
-  const { session, selectors } = usePlatform()
   return (
     <RoleGuard role={ROLE_IDS.CUSTOMER}>
       <CustomerLayout>
@@ -595,12 +403,9 @@ export default function CustomerPortal() {
           <Route path="track" element={<CustomerTrackView />} />
           <Route path="track/:jobId" element={<CustomerTrackView />} />
           <Route path="reviews" element={<CustomerReviewsView />} />
-          <Route path="addresses" element={<CustomerAddressesView />} />
+          <Route path="addresses" element={<CustomerAddressesPage />} />
           <Route path="support" element={<CustomerSupportView />} />
-          <Route
-            path="complaints"
-            element={<ComplaintsPanel session={session} jobs={selectors.jobsForSession(session)} />}
-          />
+          <Route path="complaints" element={<CustomerSupportView />} />
           <Route path="notifications" element={<CustomerNotificationsView />} />
           <Route path="profile" element={<CustomerProfileView />} />
           <Route path="*" element={<CustomerOverview />} />

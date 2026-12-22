@@ -1,4 +1,11 @@
 /* Strictly scoped styles for Partner Dashboard Overview (.prov-overview-page, .pov-*) */
+/* Expand container width and apply balanced horizontal padding ONLY on the Overview page */
+.prov-content:has(.prov-overview-page) {
+  width: 100%;
+  max-width: none;
+  padding: 24px 30px 40px;
+}
+
 .prov-overview-page {
   --pov-bg: #f5f9f8;
   --pov-teal: var(--color-brand, #00766c);
@@ -14,7 +21,7 @@
   width: 100%;
   min-width: 0;
   color: var(--pov-ink);
-  padding-bottom: 32px;
+  padding-bottom: 16px;
 }
 
 .prov-overview-page * {
@@ -69,12 +76,13 @@
   color: var(--pov-teal);
 }
 
-/* 2. Compact Soft Mint Summary Strip */
+/* 2. Compact Soft Mint Summary Strip (~88px height) */
 .pov-summary-strip {
   background: var(--pov-mint);
   border: 1px solid #cce7e0;
   border-radius: 18px;
-  padding: 16px 22px;
+  min-height: 88px;
+  padding: 14px 20px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
@@ -83,16 +91,22 @@
 .pov-sum-cell {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
-  padding: 4px 18px;
+  padding: 6px 20px;
   text-decoration: none;
   color: var(--pov-ink);
   border-radius: 10px;
+  min-width: 0;
   transition: background-color 150ms ease;
 }
 
 .pov-sum-cell:first-child {
-  padding-left: 4px;
+  padding-left: 8px;
+}
+
+.pov-sum-cell:last-child {
+  padding-right: 8px;
 }
 
 .pov-sum-cell + .pov-sum-cell {
@@ -109,22 +123,33 @@
 }
 
 .pov-sum-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   background: #d8f2eb;
   color: var(--pov-teal);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  margin: 0;
   flex-shrink: 0;
+}
+
+.pov-sum-icon svg {
+  display: block;
 }
 
 .pov-sum-icon.is-gold {
   background: #fff6de;
 }
 
-.pov-sum-cell strong {
+.pov-sum-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.pov-sum-copy strong {
   display: block;
   font-size: 24px;
   font-weight: 700;
@@ -132,11 +157,12 @@
   color: var(--pov-ink);
 }
 
-.pov-sum-cell span {
+.pov-sum-copy span {
   display: block;
   font-size: 12.5px;
+  line-height: 1.25;
   color: var(--pov-muted);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 /* Toast */
@@ -155,28 +181,33 @@
   max-width: 100%;
 }
 
-/* 3. Responsive 65/35 Dashboard Grid */
+/* 3. Responsive 65/35 Dashboard Grid with Independent Vertical Stacks */
 .pov-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-  grid-template-areas:
-    'featured wallet'
-    'requests schedule'
-    'recent attention';
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   gap: 20px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
-.pov-area-featured { grid-area: featured; min-width: 0; }
-.pov-area-wallet { grid-area: wallet; min-width: 0; }
-.pov-area-requests { grid-area: requests; min-width: 0; }
-.pov-area-schedule { grid-area: schedule; min-width: 0; }
-.pov-area-recent { grid-area: recent; min-width: 0; }
-.pov-area-attention {
-  grid-area: attention;
-  min-width: 0;
+.pov-col-main,
+.pov-col-side {
   display: grid;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+
+.pov-area-featured,
+.pov-area-wallet,
+.pov-area-requests,
+.pov-area-schedule,
+.pov-area-recent,
+.pov-area-attention,
+.pov-area-profile {
+  min-width: 0;
 }
 
 /* Base Card */
@@ -188,6 +219,11 @@
   display: grid;
   gap: 14px;
   min-width: 0;
+}
+
+.pov-card.pov-schedule-empty {
+  padding: 18px 20px;
+  gap: 10px;
 }
 
 .pov-sec-head {
@@ -276,7 +312,7 @@
   overflow: hidden;
   background: var(--pov-dark);
   border-radius: 20px;
-  padding: 24px 26px;
+  padding: 22px 24px;
   color: #fff;
   display: grid;
   gap: 16px;
@@ -383,6 +419,12 @@
   font-weight: 700;
   line-height: 1.05;
   color: #fff;
+}
+
+.pov-feat-earn strong.is-pending {
+  font-size: 16px;
+  font-weight: 600;
+  color: #cfe7e1;
 }
 
 .pov-feat-meta {
@@ -805,7 +847,7 @@
   color: var(--pov-teal);
 }
 
-/* 8. Recent Jobs */
+/* 8. Recent Jobs (compact ~64–68px rows, aligned status badges & earnings) */
 .pov-recent-list {
   list-style: none;
   margin: 0;
@@ -817,13 +859,15 @@
 }
 
 .pov-recent-row {
-  width: 100%;
-  padding: 11px 6px;
-  margin: 0 -6px;
+  width: calc(100% + 16px);
+  min-height: 64px;
+  padding: 10px 8px;
+  margin: 0 -8px;
   border: none;
   border-radius: 10px;
   background: transparent;
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 92px;
   align-items: center;
   gap: 12px;
   text-align: left;
@@ -835,34 +879,99 @@
   background: #f5fbf9;
 }
 
+.pov-recent-row .pov-thumb.is-sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
 .pov-rec-copy {
-  flex: 1;
   min-width: 0;
 }
 
 .pov-rec-copy strong {
   display: block;
   font-size: 14px;
+  line-height: 1.25;
   color: var(--pov-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pov-rec-copy small {
   display: block;
+  margin-top: 2px;
   font-size: 12.5px;
+  line-height: 1.25;
   color: var(--pov-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pov-rec-right {
+.pov-rec-status {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.pov-rec-amt-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  text-align: right;
+}
+
+.pov-rec-amt-stack {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
 }
 
 .pov-rec-amt {
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--pov-teal);
+  white-space: nowrap;
+}
+
+.pov-rec-amt-state {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--pov-muted);
+  white-space: nowrap;
+}
+
+.pov-rec-amt-state.is-settled {
+  color: #15803d;
+}
+
+.pov-rec-amt-state.is-pending {
+  color: #b45309;
+}
+
+.pov-rec-amt-pending {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #b45309;
+  text-align: right;
+}
+
+.pov-rec-amt-na {
+  font-size: 13px;
+  color: var(--pov-muted);
+}
+
+.pov-rec-amt-empty {
+  display: inline-block;
+  width: 100%;
+  height: 1px;
 }
 
 /* 9. Attention Items & Profile Readiness */
@@ -939,78 +1048,142 @@
 .pov-ready-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.pov-ready-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.pov-ready-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
 }
 
 .pov-ready-head h2 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15px;
+  line-height: 1.25;
   color: var(--pov-ink);
 }
 
-.pov-ready-head small {
-  font-size: 12px;
-  color: var(--pov-muted);
+.pov-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #d5ebe5;
+  overflow: hidden;
+}
+
+.pov-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pov-teal);
 }
 
 .pov-ready-list {
   margin: 0;
   padding-left: 18px;
   font-size: 13px;
+  line-height: 1.4;
   color: var(--pov-ink);
   display: grid;
-  gap: 4px;
+  gap: 3px;
 }
 
 /* Tablet */
 @media (max-width: 1120px) {
+  .prov-content:has(.prov-overview-page) {
+    padding: 20px 24px 40px;
+  }
+
   .pov-summary-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px 12px;
+    padding: 14px 18px;
   }
 
   .pov-sum-cell {
-    padding: 4px 8px;
+    padding: 4px 10px;
   }
 
   .pov-sum-cell:nth-child(odd) {
     border-left: none;
+    padding-left: 4px;
   }
 
   .pov-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'featured'
-      'requests'
-      'schedule'
-      'wallet'
-      'attention'
-      'recent';
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .pov-col-main,
+  .pov-col-side {
+    gap: 18px;
+  }
+
+  .pov-recent-row {
+    grid-template-columns: 42px minmax(0, 1fr) auto 82px;
+    gap: 10px;
   }
 }
 
-/* Mobile (exact order: Greeting -> Summary -> Featured -> Requests -> Schedule -> Wallet -> Attention -> Recent) */
+/* Mobile (exact order: Greeting -> Summary -> Featured -> Requests -> Schedule -> Wallet -> Attention -> Profile -> Recent) */
 @media (max-width: 768px) {
+  .prov-content:has(.prov-overview-page) {
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
   .prov-overview-page {
     gap: 16px;
-    padding-bottom: 84px;
+    padding-bottom: 16px;
   }
 
   .pov-summary-strip {
+    min-height: 0;
     padding: 14px;
   }
 
   .pov-sum-cell {
-    gap: 9px;
-    padding: 2px;
+    gap: 10px;
+    padding: 4px;
   }
 
-  .pov-sum-cell strong {
+  .pov-sum-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pov-sum-copy strong {
     font-size: 20px;
   }
 
+  .pov-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .pov-col-main,
+  .pov-col-side {
+    display: contents;
+  }
+
+  .pov-area-featured { order: 1; }
+  .pov-area-requests { order: 2; }
+  .pov-area-schedule { order: 3; }
+  .pov-area-wallet { order: 4; }
+  .pov-area-attention { order: 5; }
+  .pov-area-profile { order: 6; }
+  .pov-area-recent { order: 7; }
+
   .pov-featured,
-  .pov-card {
+  .pov-card,
+  .pov-readiness {
     padding: 18px 16px;
     border-radius: 16px;
   }
@@ -1030,10 +1203,35 @@
     min-height: 46px;
   }
 
-  .pov-rec-right {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+  .pov-recent-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 4px;
+    margin: 0 -4px;
+    width: calc(100% + 8px);
+  }
+
+  .pov-rec-status {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .pov-rec-amt-col {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .pov-rec-amt-col:has(.pov-rec-amt-na),
+  .pov-rec-amt-col:has(.pov-rec-amt-empty) {
+    display: none;
+  }
+
+  .pov-rec-amt-stack {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
   }
 }
 

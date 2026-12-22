@@ -1,123 +1,124 @@
-import { useState } from 'react'
-import { ChevronDown, Info, MapPin } from 'lucide-react'
-import {
-  getEligibleProvidersForArea,
-  groupCoverageByCity,
-  hasGeographicCoordinates,
-} from '../../../utils/corporateCoverage'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MapPin, Plus, Users, Wrench } from 'lucide-react'
+import DelhiNcrCoverageMap from '../../common/coverage/DelhiNcrCoverageMap'
 
 export default function CoverageMap({
-  pincodeCoverage = [],
-  providers = [],
-  selectedPin = '',
+  locations = [],
+  allLocations = [],
+  selectedLocation = null,
+  matchingSites = [],
   onSelectLocation,
+  onClearSelection,
+  onViewAllServices,
+  onCreateRequest,
+  onExploreAvailable,
 }) {
-  const [mobileExpanded, setMobileExpanded] = useState(false)
-  const hasCoords = hasGeographicCoordinates(pincodeCoverage)
-  const cityGroups = groupCoverageByCity(pincodeCoverage)
+  const [sitePickerOpen, setSitePickerOpen] = useState(false)
+
+  useEffect(() => {
+    setSitePickerOpen(false)
+  }, [selectedLocation?.pincode])
+
+  function handleCreateClick() {
+    if (!selectedLocation) return
+    if (matchingSites.length > 1) {
+      setSitePickerOpen((v) => !v)
+      return
+    }
+    onCreateRequest?.({
+      siteId: matchingSites.length === 1 ? matchingSites[0].id : '',
+      pincode: selectedLocation.pincode,
+      serviceId: '',
+    })
+  }
 
   return (
-    <section className="ccv-explorer-card ccv-map-card" aria-labelledby="ccv-map-heading">
-      <div className="ccv-card-head">
-        <div>
-          <h2 id="ccv-map-heading" className="ccv-card-title">
-            Coverage map
-          </h2>
-          <p className="ccv-card-sub">
-            Interactive Delhi NCR coverage area selector
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="ccv-mob-collapse-btn"
-          aria-expanded={mobileExpanded}
-          onClick={() => setMobileExpanded((v) => !v)}
-        >
-          <span>{mobileExpanded ? 'Hide areas' : 'Show areas'}</span>
-          <ChevronDown
-            size={15}
-            className={mobileExpanded ? 'is-rotated' : ''}
-            aria-hidden="true"
-          />
-        </button>
-      </div>
-
-      <div className={'ccv-map-body' + (mobileExpanded ? ' is-mob-open' : '')}>
-        {!hasCoords && (
-          <div className="ccv-coord-note" role="note">
-            <Info size={14} aria-hidden="true" />
-            <span>
-              Exact geographic coordinates are not stored in the current dataset. Select any area
-              below to inspect coverage without misleading map pins.
-            </span>
+    <DelhiNcrCoverageMap
+      locations={locations}
+      allLocations={allLocations}
+      selectedLocation={selectedLocation}
+      onSelectLocation={onSelectLocation}
+      onClearSelection={onClearSelection}
+      renderPopupBody={(loc) =>
+        !loc.active ? (
+          <div className="ccv-popup-pending">
+            <p>Service coverage is planned for this area but is currently unavailable.</p>
+            <button
+              type="button"
+              className="outline-btn ccv-popup-btn w-full"
+              onClick={onExploreAvailable}
+            >
+              Explore available areas
+            </button>
           </div>
-        )}
-
-        {/* Interactive Legend */}
-        <div className="ccv-legend" aria-hidden="true">
-          <span>
-            <i className="is-active" />
-            Active coverage
-          </span>
-          <span>
-            <i className="is-pending" />
-            Pending expansion
-          </span>
-        </div>
-
-        {/* Grouped Location Selector */}
-        <div className="ccv-city-groups">
-          {cityGroups.map(({ city, entries }) => (
-            <div key={city} className="ccv-city-group">
-              <span className="ccv-city-label">{city}</span>
-              <div className="ccv-marker-grid">
-                {entries.map((entry) => {
-                  const selected = selectedPin === entry.pincode
-                  const proCount = entry.active
-                    ? getEligibleProvidersForArea(providers, entry.pincode).length
-                    : null
-                  return (
-                    <button
-                      key={entry.pincode}
-                      type="button"
-                      aria-pressed={selected}
-                      className={
-                        'ccv-marker-card' +
-                        (entry.active ? ' is-active' : ' is-pending') +
-                        (selected ? ' is-selected' : '')
-                      }
-                      onClick={() => onSelectLocation(entry)}
-                    >
-                      <span className="ccv-marker-top">
-                        <span className="ccv-marker-pin" aria-hidden="true">
-                          <MapPin size={15} />
-                        </span>
-                        <span
-                          className={
-                            'ccv-status-dot-pill' + (entry.active ? ' is-active' : ' is-pending')
-                          }
-                        >
-                          {entry.active ? 'Active' : 'Pending'}
-                        </span>
-                      </span>
-                      <strong className="ccv-marker-area">{entry.areaName}</strong>
-                      <span className="ccv-marker-pin-code tabular-nums">
-                        PIN {entry.pincode}
-                      </span>
-                      <small className="ccv-marker-meta tabular-nums">
-                        {entry.active
-                          ? `${proCount} eligible · ${(entry.serviceIds || []).length} services`
-                          : 'Planned expansion area'}
-                      </small>
-                    </button>
-                  )
-                })}
-              </div>
+        ) : (
+          <>
+            <div className="ccv-popup-stats tabular-nums">
+              <span>
+                <Users size={13} aria-hidden="true" />
+                <b>{loc.eligibleCount ?? 0}</b> eligible{' '}
+                {loc.eligibleCount === 1 ? 'professional' : 'professionals'}
+              </span>
+              <span>
+                <Wrench size={13} aria-hidden="true" />
+                <b>{loc.mappedCount}</b> mapped {loc.mappedCount === 1 ? 'service' : 'services'}
+              </span>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+
+            {sitePickerOpen && matchingSites.length > 1 && (
+              <div className="ccv-site-picker">
+                <span>Choose business site ({loc.pincode})</span>
+                {matchingSites.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="ccv-site-pick-btn"
+                    onClick={() => {
+                      setSitePickerOpen(false)
+                      onCreateRequest?.({
+                        siteId: s.id,
+                        pincode: loc.pincode,
+                        serviceId: '',
+                      })
+                    }}
+                  >
+                    <MapPin size={13} aria-hidden="true" />
+                    <span className="truncate">{s.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {matchingSites.length === 0 && (
+              <div className="ccv-popup-nosite">
+                <span>No company site matches this PIN.</span>
+                <Link to="/client/sites" className="ccv-site-hint-link">
+                  Add site
+                </Link>
+              </div>
+            )}
+
+            <div className="ccv-popup-actions">
+              <button
+                type="button"
+                className="outline-btn ccv-popup-btn"
+                onClick={() => onViewAllServices?.(loc)}
+              >
+                View services
+              </button>
+              <button
+                type="button"
+                className="btn ccv-popup-btn"
+                onClick={handleCreateClick}
+              >
+                <Plus size={14} aria-hidden="true" />
+                <span>Create request</span>
+              </button>
+            </div>
+          </>
+        )
+      }
+    />
   )
 }

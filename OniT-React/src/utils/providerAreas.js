@@ -1,6 +1,7 @@
 // Pure helpers for the redesigned Partner Dashboard Service Areas page.
-// Reuses existing pincodeCoverage data and minimum-1-area business rule.
-// Never invents coordinates, travel distances, demand heatmaps, or unsupported active PINs.
+// Reuses existing pincodeCoverage data, verified public locality coordinates, and minimum-1-area rule.
+
+import { getCoverageCoordinates } from '../data/coverageCoordinates.js'
 
 export function hasAreaCoordinates(pincodeCoverage = []) {
   return (Array.isArray(pincodeCoverage) ? pincodeCoverage : []).some(
@@ -21,11 +22,15 @@ export function enrichProviderAreas({ pincodeCoverage = [], provider } = {}) {
           ? 'available'
           : 'planned'
 
+      const coords = getCoverageCoordinates(entry.pincode)
       return {
         ...entry,
         isActivePlatform,
         isSelected,
         status,
+        hasCoordinates: Boolean(coords),
+        lat: coords?.lat ?? null,
+        lng: coords?.lng ?? null,
         searchHaystack: [entry.areaName, entry.city, entry.pincode]
           .filter(Boolean)
           .join(' ')
@@ -67,6 +72,7 @@ export function filterProviderAreas(
   return (Array.isArray(enrichedAreas) ? enrichedAreas : []).filter((a) => {
     if (tab === 'mine' && !a.isSelected) return false
     if (tab === 'available' && a.status !== 'available') return false
+    if (tab === 'planned' && a.status !== 'planned') return false
     if (q && !a.searchHaystack.includes(q)) return false
     return true
   })

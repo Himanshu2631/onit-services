@@ -267,6 +267,7 @@
 .rvp-explore-cta:focus-visible,
 .rvp-star-btn:focus-visible,
 .rvp-faq-trigger:focus-visible,
+.rvp-faq-action-link:focus-visible,
 .rvp-source-link:focus-visible {
   outline: 2px solid var(--rvp-teal);
   outline-offset: 2px;
@@ -519,14 +520,18 @@
   background: #006d61;
 }
 
-/* 4. Interactive Star Rating Band */
+/* 4. Interactive Star Rating Section (Independent White Surface) */
 .rvp-rate-band {
-  background: var(--rvp-mint);
-  border-block: 1px solid var(--rvp-border);
-  padding: 36px 0;
+  background: #ffffff;
+  padding: 12px 0 0;
+  margin: 0;
 }
 
 .rvp-rate-inner {
+  background: #ffffff;
+  border: 1px solid var(--rvp-border);
+  border-radius: 20px;
+  padding: 28px 34px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -619,92 +624,11 @@
   min-height: 20px;
 }
 
-/* 5. Two-Column How Reviews Work FAQ */
+/* 5. Two-Column Trust & FAQ Outer Spacing (card & accordion styles in faqAccordion.css) */
 .rvp-faq {
   background: #ffffff;
-  padding: 48px 0 64px;
-}
-
-.rvp-faq-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  gap: 28px 56px;
-  align-items: start;
-}
-
-.rvp-faq-grid h2 {
   margin: 0;
-  font-size: clamp(24px, 2.5vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--rvp-ink);
-}
-
-.rvp-faq-sub {
-  margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--rvp-muted);
-  max-width: 34ch;
-}
-
-.rvp-faq-item {
-  border-bottom: 1px solid var(--rvp-border);
-}
-
-.rvp-faq-item:first-child {
-  border-top: 1px solid var(--rvp-border);
-}
-
-.rvp-faq-trigger {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  width: 100%;
-  min-height: 54px;
-  padding: 16px 2px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  text-align: left;
-  font: inherit;
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--rvp-ink);
-  cursor: pointer;
-}
-
-.rvp-faq-trigger:hover,
-.rvp-faq-trigger[aria-expanded='true'] {
-  color: var(--rvp-teal);
-}
-
-.rvp-faq-trigger svg {
-  color: var(--rvp-teal);
-  flex-shrink: 0;
-}
-
-.rvp-faq-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 220ms ease;
-}
-
-.rvp-faq-panel>div {
-  overflow: hidden;
-}
-
-.rvp-faq-item.is-open .rvp-faq-panel {
-  grid-template-rows: 1fr;
-}
-
-.rvp-faq-panel p {
-  margin: 0;
-  padding: 0 24px 18px 2px;
-  font-size: 15px;
-  line-height: 1.58;
-  color: var(--rvp-muted);
+  padding: 56px 0 72px;
 }
 
 /* Responsive */
@@ -731,13 +655,20 @@
     gap: 8px 16px;
   }
 
-  .rvp-faq-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+  .rvp-faq {
+    padding: 44px 0 56px;
   }
 }
 
 @media (max-width: 639px) {
+  .rvp-rate-inner {
+    padding: 22px 20px;
+    border-radius: 18px;
+  }
+
+  .rvp-faq {
+    padding: 36px 0 calc(84px + env(safe-area-inset-bottom, 0px));
+  }
   .rvp-wrap {
     width: min(100% - 32px, 1180px);
   }
@@ -811,10 +742,6 @@
   .rvp-star-btn {
     width: 44px;
     height: 44px;
-  }
-
-  .rvp-faq {
-    padding: 36px 0 calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
 

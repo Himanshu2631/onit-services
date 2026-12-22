@@ -1,8 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  SERVICE_PERFORMANCE_GROUPS,
   buildCategoryPerformance,
   buildReportInsights,
+  buildServiceGroupFilterCounts,
   buildSitePerformanceRows,
   computeAvgResolution,
   computeDistributionGroups,
@@ -11,7 +13,10 @@ import {
   computeReportMetrics,
   filterReportJobs,
   formatInr,
+  formatPercentLabel,
   formatResolutionDuration,
+  getServiceGroupMeta,
+  groupServicePerformanceRows,
   resolveDateBounds,
   sortPerformanceRows,
   computeGroupedTrendSeries,
@@ -208,4 +213,42 @@ test('empty dataset returns honest null/zero states and hides unavailable insigh
   assert.equal(metrics.avgResolutionHours, null)
   assert.equal(metrics.outstandingAmount, 0)
   assert.deepEqual(buildReportInsights({ byCategory: [], outstandingAmount: 0 }), [])
+})
+
+test('service performance groups cover all 9 categories and compute aggregate group summaries accurately', () => {
+  assert.equal(SERVICE_PERFORMANCE_GROUPS.length, 4)
+  const mappedIds = SERVICE_PERFORMANCE_GROUPS.flatMap((g) => g.serviceIds)
+  assert.equal(mappedIds.length, 9)
+  assert.equal(getServiceGroupMeta('ac-services').id, 'appliances')
+  assert.equal(getServiceGroupMeta('plumber').id, 'maintenance')
+  assert.equal(getServiceGroupMeta('cctv').id, 'security')
+  assert.equal(getServiceGroupMeta('pick-and-drop').id, 'logistics')
+
+  assert.equal(formatPercentLabel(100), '100%')
+  assert.equal(formatPercentLabel(50.0), '50%')
+  assert.equal(formatPercentLabel(87.5), '87.5%')
+  assert.equal(formatPercentLabel(68.75), '68.8%')
+
+  const rows = [
+    { id: 'ac-services', serviceId: 'ac-services', name: 'AC Services', total: 10, completed: 8, active: 2, cancelled: 0 },
+    { id: 'ro-services', serviceId: 'ro-services', name: 'RO Services', total: 6, completed: 3, active: 2, cancelled: 1 },
+    { id: 'electrician', serviceId: 'electrician', name: 'Electrician', total: 4, completed: 4, active: 0, cancelled: 0 },
+    { id: 'cctv', serviceId: 'cctv', name: 'CCTV', total: 2, completed: 1, active: 1, cancelled: 0 },
+    { id: 'pick-and-drop', serviceId: 'pick-and-drop', name: 'Pick & Drop', total: 1, completed: 0, active: 1, cancelled: 0 },
+  ]
+
+  assert.deepEqual(buildServiceGroupFilterCounts(rows), {
+    all: 5,
+    appliances: 2,
+    maintenance: 1,
+    security: 1,
+    logistics: 1,
+  })
+
+  const grouped = groupServicePerformanceRows(rows)
+  assert.deepEqual(grouped.map((g) => g.id), ['appliances', 'maintenance', 'security', 'logistics'])
+  // Aggregate ratio: (8 + 3) / (10 + 6) = 11 / 16 = 68.75 -> 68.8% (NOT avg of 80% & 50%)
+  assert.equal(grouped[0].summary.total, 16)
+  assert.equal(grouped[0].summary.completed, 11)
+  assert.equal(grouped[0].summary.completionRate, 68.8)
 })

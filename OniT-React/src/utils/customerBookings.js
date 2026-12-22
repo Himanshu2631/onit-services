@@ -187,21 +187,72 @@ export function filterAndSortBookings(
   })
 }
 
-export function groupPastBookingsByMonth(jobs = []) {
-  const groups = []
-  const map = new Map()
-  for (const job of jobs) {
-    const ts = job.completedAt || job.updatedAt || job.createdAt
-    const label =
-      typeof ts === 'number' && Number.isFinite(ts)
-        ? new Date(ts).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
-        : 'Earlier'
-    if (!map.has(label)) {
-      const entry = { label, items: [] }
-      map.set(label, entry)
-      groups.push(entry)
-    }
-    map.get(label).items.push(job)
+export const PAST_BOOKINGS_PAGE_SIZE = 5
+
+const getBookingTimestamp = (job) => job?.completedAt || job?.updatedAt || job?.createdAt
+
+export function getItemMonthMeta(item, getTimestamp, fallbackLabel = 'Earlier') {
+  const ts = typeof getTimestamp === 'function' ? getTimestamp(item) : null
+  if (typeof ts === 'number' && Number.isFinite(ts)) {
+    const d = new Date(ts)
+    const year = d.getFullYear()
+    const month = d.getMonth()
+    const key = `${year}-${String(month + 1).padStart(2, '0')}`
+    const sortValue = year * 100 + (month + 1)
+    const label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+    return { key, label, sortValue }
   }
-  return groups
+  return { key: fallbackLabel.toLowerCase(), label: fallbackLabel, sortValue: 0 }
+}
+
+export function buildMonthOptions(items = [], { getTimestamp, fallbackLabel = 'Earlier' } = {}) {
+  const map = new Map()
+  for (const item of items) {
+    const meta = getItemMonthMeta(item, getTimestamp, fallbackLabel)
+    if (!map.has(meta.key)) {
+      map.set(meta.key, { key: meta.key, label: meta.label, sortValue: meta.sortValue, count: 0 })
+    }
+    map.get(meta.key).count += 1
+  }
+  return [...map.values()].sort((a, b) => b.sortValue - a.sortValue)
+}
+
+export function filterItemsByMonth(
+  items = [],
+  monthKey = 'all',
+  { getTimestamp, fallbackLabel = 'Earlier' } = {},
+) {
+  if (!monthKey || monthKey === 'all') return items
+  return items.filter((item) => getItemMonthMeta(item, getTimestamp, fallbackLabel).key === monthKey)
+}
+
+export function groupItemsByMonth(items = [], { getTimestamp, fallbackLabel = 'Earlier' } = {}) {
+  const map = new Map()
+  for (const item of items) {
+    const meta = getItemMonthMeta(item, getTimestamp, fallbackLabel)
+    if (!map.has(meta.key)) {
+      map.set(meta.key, { key: meta.key, label: meta.label, sortValue: meta.sortValue, items: [] })
+    }
+    map.get(meta.key).items.push(item)
+  }
+  return [...map.values()].sort((a, b) => b.sortValue - a.sortValue)
+}
+
+export function getBookingMonthMeta(job) {
+  return getItemMonthMeta(job, getBookingTimestamp, 'Earlier')
+}
+
+export function buildPastMonthOptions(jobs = []) {
+  return buildMonthOptions(jobs, { getTimestamp: getBookingTimestamp, fallbackLabel: 'Earlier' })
+}
+
+export function filterPastBookingsByMonth(jobs = [], monthKey = 'all') {
+  return filterItemsByMonth(jobs, monthKey, {
+    getTimestamp: getBookingTimestamp,
+    fallbackLabel: 'Earlier',
+  })
+}
+
+export function groupPastBookingsByMonth(jobs = []) {
+  return groupItemsByMonth(jobs, { getTimestamp: getBookingTimestamp, fallbackLabel: 'Earlier' })
 }

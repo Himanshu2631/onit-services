@@ -585,11 +585,18 @@
   margin-bottom: 12px;
 }
 
-/* 6. Light-Mint PIN Coverage Checker */
+/* 6. Rounded Light-Mint PIN Coverage Checker (matches FAQ outer container) */
 .ct-coverage {
-  background: #eff9f6;
-  margin: 52px 0;
-  padding: 40px 0;
+  background: transparent;
+  margin: 48px 0;
+  padding: 0;
+}
+
+.ct-coverage-card {
+  background: #effaf7;
+  border: 1px solid #dce8e5;
+  border-radius: 20px;
+  padding: 34px 38px;
 }
 
 .ct-cover-grid {
@@ -735,83 +742,11 @@
   margin-top: 6px;
 }
 
-/* 7. Dynamic FAQ Accordion */
-.ct-faq {
-  width: min(100% - 40px, 820px);
-  margin: 0 auto;
-  padding-bottom: 64px;
-}
-
-.ct-faq h2 {
-  text-align: center;
-  margin: 0 0 8px;
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--ct-ink);
-}
-
-.ct-faq-sub {
-  text-align: center;
-  margin: 0 0 22px;
-  font-size: 15px;
-  color: var(--ct-soft);
-}
-
-.ct-faq-item {
-  border-bottom: 1px solid var(--ct-edge);
-}
-
-.ct-faq-trigger {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  width: 100%;
-  min-height: 54px;
-  padding: 16px 2px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  text-align: left;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ct-ink);
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.ct-faq-trigger:hover,
-.ct-faq-trigger[aria-expanded='true'] {
-  color: var(--ct-teal);
-}
-
-.ct-faq-trigger svg {
-  color: var(--ct-teal);
-  flex-shrink: 0;
-}
-
-.ct-faq-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 220ms ease;
-}
-
-.ct-faq-panel>div {
-  overflow: hidden;
-}
-
-.ct-faq-item.is-open .ct-faq-panel {
-  grid-template-rows: 1fr;
-}
-
-.ct-faq-panel p {
+/* 7. Shared Two-Column FAQ Outer Spacing (card & accordion styles in faqAccordion.css) */
+.ct-faq-section {
+  background: #ffffff;
   margin: 0;
-  padding: 0 24px 18px 2px;
-  font-size: 15px;
-  line-height: 1.58;
-  color: var(--ct-soft);
+  padding: 4px 0 68px;
 }
 
 /* Clipboard Toast */
@@ -871,14 +806,26 @@
 
   .ct-coverage {
     margin: 34px 0;
-    padding: 32px 0;
+    padding: 0;
+  }
+
+  .ct-coverage-card {
+    padding: 26px 24px;
+  }
+
+  .ct-faq-section {
+    padding: 4px 0 48px;
   }
 }
 
 @media (max-width: 560px) {
-  .ct-wrap,
-  .ct-faq {
+  .ct-wrap {
     width: min(100% - 32px, 1120px);
+  }
+
+  .ct-coverage-card {
+    padding: 22px 20px;
+    border-radius: 18px;
   }
 
   .ct-fields {
@@ -938,8 +885,8 @@
     font-size: 16px;
   }
 
-  .ct-faq {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  .ct-faq-section {
+    padding: 4px 0 calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   .ct-toast {

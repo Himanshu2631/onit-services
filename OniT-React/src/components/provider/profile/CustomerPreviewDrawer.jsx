@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
-import { Briefcase, ShieldCheck, Star, X } from 'lucide-react'
+import { Briefcase, MapPin, ShieldCheck, Star, X } from 'lucide-react'
+import { getSampleAvatarPreset } from '../../../utils/providerProfile'
+import ServiceThumbnail from '../../common/ServiceThumbnail'
 import { StatusBadge } from '../../common/DashboardUI'
 
 export default function CustomerPreviewDrawer({ open, preview, onClose }) {
@@ -23,19 +25,27 @@ export default function CustomerPreviewDrawer({ open, preview, onClose }) {
 
   if (!open || !preview) return null
 
+  const avatar = getSampleAvatarPreset(preview.avatarId)
+  const areas = Array.isArray(preview.serviceAreas) ? preview.serviceAreas : []
+
   return (
-    <div className="ppr-drawer-layer" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div
+      className="ppr-drawer-layer is-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+    >
       <button
         type="button"
         className="ppr-drawer-backdrop"
         aria-label="Close customer profile preview"
         onClick={onClose}
       />
-      <aside className="ppr-drawer-panel">
+      <div className="ppr-modal-panel">
         <header className="ppr-drawer-head">
           <div>
-            <h2 id={titleId}>Your customer-facing profile</h2>
-            <p>Preview how your professional details appear to customers.</p>
+            <h2 id={titleId}>Customer profile preview</h2>
+            <p>How your public profile appears to customers.</p>
           </div>
           <button
             ref={closeRef}
@@ -48,31 +58,43 @@ export default function CustomerPreviewDrawer({ open, preview, onClose }) {
           </button>
         </header>
 
-        <div className="ppr-drawer-body">
-          {/* Reuse OniT's customer-facing professional card visual pattern */}
-          <article className="pro-profile-card ppr-preview-card">
-            <div className="flex items-start gap-3 min-w-0">
-              <span className="pro-avatar ppr-prev-avatar" aria-hidden="true">
+        <div className="ppr-modal-body">
+          <article className="ppr-preview-card">
+            <div className="ppr-prev-top">
+              <span
+                className="ppr-prev-avatar"
+                style={{
+                  background: avatar.id === 'initials' ? '#e1f4ef' : avatar.bg,
+                  borderColor: avatar.id === 'initials' ? '#b7ded4' : avatar.border,
+                  color: avatar.id === 'initials' ? '#0b302e' : avatar.fg,
+                }}
+                aria-hidden="true"
+              >
                 {preview.initials}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong className="text-ink text-base">{preview.name}</strong>
+                <div className="ppr-prev-name-row">
+                  <strong>{preview.name}</strong>
                   <StatusBadge status={preview.availability} />
                 </div>
                 <p className="ppr-prev-spec">{preview.specialisation}</p>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted">
+                <div className="ppr-prev-metrics">
                   {preview.ratingValue !== null && (
-                    <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
-                      <Star size={12} fill="#f5b233" stroke="#d99316" aria-hidden="true" />
-                      {preview.ratingValue}
-                      {preview.ratingIsSample ? ' sample' : ` (${preview.approvedReviewCount})`}
+                    <span className="ppr-prev-stat tabular-nums">
+                      <Star size={13} fill="#F5A623" stroke="#D99316" aria-hidden="true" />
+                      <strong>{preview.ratingValue}</strong>
+                      <small>
+                        {preview.ratingIsSample ? 'sample' : `(${preview.approvedReviewCount})`}
+                      </small>
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Briefcase size={12} aria-hidden="true" />
-                    {preview.totalCompleted} completed {preview.totalCompleted === 1 ? 'visit' : 'visits'}
+                  <span className="ppr-prev-stat tabular-nums">
+                    <Briefcase size={13} aria-hidden="true" />
+                    <span>
+                      {preview.totalCompleted} completed{' '}
+                      {preview.totalCompleted === 1 ? 'job' : 'jobs'}
+                    </span>
                   </span>
                 </div>
 
@@ -93,31 +115,53 @@ export default function CustomerPreviewDrawer({ open, preview, onClose }) {
             </div>
 
             <div className="ppr-prev-section">
-              <span className="ppr-prev-label">Skills</span>
+              <span className="ppr-prev-label">Registered skills</span>
               {preview.skills.length === 0 ? (
                 <p className="is-muted">No skills configured yet.</p>
               ) : (
-                <div className="flex flex-wrap gap-1.5">
+                <ul className="ppr-skill-chips">
                   {preview.skills.map((skill) => (
-                    <span key={skill.id} className="pro-skill-pill">
-                      {skill.name}
-                    </span>
+                    <li key={skill.id} className="ppr-skill-chip">
+                      <span className="ppr-skill-thumb" aria-hidden="true">
+                        <ServiceThumbnail
+                          serviceId={skill.id}
+                          size={22}
+                          className="ppr-skill-img"
+                          fallbackClassName="ppr-skill-fallback"
+                        />
+                      </span>
+                      <span>{skill.name}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </div>
+
+            {areas.length > 0 && (
+              <div className="ppr-prev-section">
+                <span className="ppr-prev-label">Service areas</span>
+                <ul className="ppr-area-chips">
+                  {areas.map((area) => (
+                    <li key={area.pincode} className="ppr-area-chip">
+                      <MapPin size={12} aria-hidden="true" />
+                      <span>{area.areaName}</span>
+                      <small className="tabular-nums">· {area.pincode}</small>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </article>
 
           <div className="ppr-prev-notice" role="note">
             <ShieldCheck size={15} aria-hidden="true" />
             <span>
-              <strong>Preview only.</strong> Personal phone numbers, email addresses, exact
-              locations, documents, and payout details are never displayed to customers. Changes
-              stay local to this prototype and are not published externally.
+              <strong>Preview only.</strong> Private phone numbers, email addresses, identity
+              documents, and internal payment information are never shown to customers.
             </span>
           </div>
         </div>
-      </aside>
+      </div>
     </div>
   )
 }

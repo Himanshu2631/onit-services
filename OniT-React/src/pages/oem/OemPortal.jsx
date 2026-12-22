@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import OemLayout from '../../components/layout/OemLayout'
 import OemTicketWizard from '../../components/oem/OemTicketWizard'
@@ -27,7 +27,8 @@ export default function OemPortal() {
   const [wizardPincode, setWizardPincode] = useState('')
   const [wizardServiceType, setWizardServiceType] = useState('')
 
-  const oemId = session?.userId || state.oemCompanies[0].id
+  const isOemSession = session?.role === ROLE_IDS.OEM
+  const oemId = isOemSession ? session.userId : state.oemCompanies[0].id
   const oem = state.oemCompanies.find((o) => o.id === oemId) || state.oemCompanies[0]
   const products = useMemo(() => state.products.filter((p) => p.oemId === oemId), [state.products, oemId])
   const units = useMemo(() => (state.registeredUnits || []).filter((u) => u.oemId === oemId), [state.registeredUnits, oemId])
@@ -43,6 +44,27 @@ export default function OemPortal() {
     () => (selectedCategory === 'all' ? allJobs : allJobs.filter((j) => j.serviceId === selectedCategory)),
     [allJobs, selectedCategory],
   )
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('onit:assist-scope', {
+        detail: { role: 'oem', userId: oemId, category: selectedCategory },
+      }),
+    )
+  }, [oemId, selectedCategory])
+
+  useEffect(() => {
+    const onPortalAction = (e) => {
+      if (e?.detail?.role === 'oem' && e?.detail?.action === 'create_ticket') {
+        setWizardProductId('')
+        setWizardPincode('')
+        setWizardServiceType('')
+        setWizardOpen(true)
+      }
+    }
+    window.addEventListener('onit:portal-action', onPortalAction)
+    return () => window.removeEventListener('onit:portal-action', onPortalAction)
+  }, [])
 
   return (
     <RoleGuard role={ROLE_IDS.OEM}>

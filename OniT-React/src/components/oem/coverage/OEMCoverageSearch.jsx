@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, MapPin, Package, Wrench, X } from 'lucide-react'
+import { ArrowRight, MapPin, Package, RotateCcw, Wrench, X } from 'lucide-react'
 import { getCoverageSuggestions } from '../../../utils/oemCoverage'
 
 export default function OEMCoverageSearch({
@@ -17,6 +17,8 @@ export default function OEMCoverageSearch({
   onSubmitLookup,
   onSelectSuggestion,
   onSelectChip,
+  onReset,
+  hasActiveFilters = false,
 }) {
   const [openSuggest, setOpenSuggest] = useState(false)
   const [highlightIdx, setHighlightIdx] = useState(-1)
@@ -106,8 +108,8 @@ export default function OEMCoverageSearch({
             role="combobox"
             aria-expanded={openSuggest && suggestions.length > 0}
             aria-autocomplete="list"
-            aria-label="Enter PIN code or area"
-            placeholder="Enter PIN code or area"
+            aria-label="Enter PIN code or locality"
+            placeholder="Enter PIN code or locality"
             value={query}
             onFocus={() => setOpenSuggest(true)}
             onKeyDown={handleKeyDown}
@@ -236,6 +238,12 @@ export default function OEMCoverageSearch({
                 </button>
               )
             })}
+            {hasActiveFilters && onReset && (
+              <button type="button" className="ocv-quick-reset" onClick={onReset}>
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            )}
           </div>
         </div>
       )}

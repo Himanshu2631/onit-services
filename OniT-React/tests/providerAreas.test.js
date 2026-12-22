@@ -29,6 +29,17 @@ test('Enrichment separates selected, available and planned areas without fake co
 
   const groups = groupAreasByCity(enriched)
   assert.ok(groups.length >= 2)
+
+  // Every seeded Delhi NCR PIN gets verified public locality coordinates for the shared SVG map
+  for (const area of enriched) {
+    assert.equal(area.hasCoordinates, true, `missing map coordinates for ${area.pincode}`)
+    assert.ok(Number.isFinite(area.lat) && Number.isFinite(area.lng))
+  }
+
+  // Planned tab returns upcoming locations only
+  const planned = filterProviderAreas(enriched, { tab: 'planned' })
+  assert.equal(planned.length, 2)
+  assert.ok(planned.every((a) => a.status === 'planned'))
 })
 
 test('Adding areas prevents duplicates and blocks unsupported/planned PIN codes', () => {

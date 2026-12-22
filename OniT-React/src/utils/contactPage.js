@@ -262,60 +262,90 @@ export const CONTACT_ROLES = Object.freeze([
 export const CONTACT_FAQS = Object.freeze({
   [CONTACT_ROLE_IDS.CUSTOMER]: [
     {
-      q: 'How do I track a booking?',
+      id: 'track-booking',
+      icon: 'MapPin',
+      q: 'How do I track my booking?',
       a: 'Sign in to the customer portal and choose My Bookings. Select an active visit and open Track service to follow each step.',
+      action: { label: 'Track my booking', to: '/customer/track' },
     },
     {
-      q: 'Can I change my appointment?',
-      a: 'Open My Bookings and look for Reschedule on your visit. If that action is unavailable, contact support.',
+      id: 'reschedule-appointment',
+      icon: 'CalendarDays',
+      q: 'Can I reschedule my appointment?',
+      a: 'Open My Bookings and look for Reschedule on your visit. If that action is unavailable, you can review the visit details there.',
+      action: { label: 'Manage bookings', to: '/customer/bookings' },
     },
     {
+      id: 'issue-returns',
+      icon: 'RefreshCcw',
       q: 'What if the issue returns?',
       a: 'Open the completed booking and select Report repeat issue where available. Support checks eligibility before confirming follow-up charges.',
+      action: { label: 'Manage bookings', to: '/customer/bookings' },
     },
     {
-      q: 'What does the starting price cover?',
-      a: 'The listed amount is a base estimate. Confirm any additional work and parts costs before work begins.',
+      id: 'raise-complaint',
+      icon: 'MessageSquareWarning',
+      q: 'How do I raise a complaint?',
+      a: 'Sign in to the Customer Dashboard and open Complaints to submit an issue linked to your active or completed booking.',
+      action: { label: 'Raise a complaint', to: '/customer/complaints' },
     },
   ],
   [CONTACT_ROLE_IDS.BUSINESS]: [
     {
+      id: 'multi-site-requests',
+      icon: 'Building2',
       q: 'Can I create requests for several sites?',
       a: 'The corporate portal supports individual requests and bulk booking through CSV. Each site needs a valid service PIN.',
     },
     {
+      id: 'open-tickets-by-site',
+      icon: 'ClipboardList',
       q: 'How can I see open tickets for one office?',
       a: 'Choose the site in your corporate dashboard and filter Service Requests by status.',
     },
     {
+      id: 'business-invoices',
+      icon: 'Receipt',
       q: 'Where are invoices available?',
       a: 'Open Invoices & Payments in the corporate portal to review invoices and outstanding amounts.',
     },
   ],
   [CONTACT_ROLE_IDS.OEM]: [
     {
+      id: 'warranty-info',
+      icon: 'ShieldCheck',
       q: 'What information helps with warranty checks?',
       a: 'Include the model and purchase date when available. Missing purchase information may require manual verification.',
     },
     {
+      id: 'warranty-coverage',
+      icon: 'Wrench',
       q: 'Does warranty coverage guarantee a free repair?',
       a: 'Coverage alone does not confirm the cost of parts or labour. The applicable terms and inspection determine eligibility.',
     },
     {
+      id: 'oem-tat',
+      icon: 'Clock',
       q: 'Where can I track turnaround time?',
       a: 'The OEM portal includes TAT Monitoring for current tickets and completed visits. The demo uses illustrative targets.',
     },
   ],
   [CONTACT_ROLE_IDS.PARTNER]: [
     {
+      id: 'express-interest',
+      icon: 'BriefcaseBusiness',
       q: 'How do I express interest in joining?',
       a: 'Call or email OniT using the contact details on this page. This sample form cannot register a partner.',
     },
     {
+      id: 'job-matching',
+      icon: 'MapPin',
       q: 'How are jobs matched?',
       a: 'The demo considers service skills, PIN coverage, availability and current workload.',
     },
     {
+      id: 'partner-availability',
+      icon: 'CalendarDays',
       q: 'Can I choose my availability?',
       a: 'Use the professional dashboard to switch availability. Existing assignments remain visible while you are offline.',
     },

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildOemCoverageMatrix,
+  enrichOemCoverageLocations,
   getEligibleOemTechnicians,
   getOemCoverageModels,
   resolveOemCoverageLookup,
@@ -124,4 +125,31 @@ test('Dependent models and coverage matrix reflect authenticated OEM categories 
     assert.equal(row.uniqueEligibleCount, null)
     assert.ok(row.categoryCells.every((c) => c.status === 'pending'))
   }
+})
+
+test('enrichOemCoverageLocations maps verified Delhi NCR coordinates and scopes strictly to OEM categories', () => {
+  const state = buildInitialPlatformState()
+  const oem = state.oemCompanies.find((o) => o.id === 'oem-301')
+  const products = state.products.filter((p) => p.oemId === 'oem-301')
+
+  const enriched = enrichOemCoverageLocations({
+    pincodeCoverage: state.pincodeCoverage,
+    oemCategories: oem.categories,
+    products,
+    providers: state.serviceProviders,
+  })
+
+  assert.equal(enriched.length, 5)
+  assert.ok(enriched.every((l) => l.hasCoordinates))
+
+  const indirapuram = enriched.find((l) => l.pincode === '201014')
+  assert.equal(indirapuram.active, true)
+  assert.equal(indirapuram.supportedCategoryCount, oem.categories.length)
+  assert.deepEqual(indirapuram.supportedCategories, oem.categories)
+  assert.ok(indirapuram.eligibleCount > 0)
+
+  const pending = enriched.find((l) => !l.active)
+  assert.equal(pending.eligibleCount, null)
+  assert.equal(pending.supportedCategoryCount, 0)
+  assert.deepEqual(pending.supportedCategories, [])
 })

@@ -14,6 +14,50 @@ export const SERVICE_THUMB_MAP = Object.freeze({
   'pick-and-drop': '/service-icons/pick-drop.webp',
 })
 
+const LEGACY_INDEX_TO_ID = [
+  'ac-services',
+  'plumber',
+  'electrician',
+  'cleaning',
+  'kitchen-appliances',
+  'carpenter',
+]
+
+const LEGACY_SERVICE_ALIASES = Object.freeze({
+  'ac-repair': 'ac-services',
+  ac: 'ac-services',
+  plumbing: 'plumber',
+  electrical: 'electrician',
+  appliances: 'kitchen-appliances',
+  carpentry: 'carpenter',
+  ro: 'ro-services',
+  'water-purifier': 'ro-services',
+  'smart-lock': 'digital-lock',
+  'pick-drop': 'pick-and-drop',
+})
+
+/**
+ * Resolves any modern or legacy booking reference (string serviceId, legacy alias,
+ * or numeric index `i`) to its canonical catalog serviceId for image lookup.
+ * Returns empty string when no match exists (never modifies stored booking records).
+ */
+export function resolveServiceIdForBooking(input) {
+  if (input && typeof input === 'object') {
+    if (typeof input.serviceId === 'string' && input.serviceId.trim()) {
+      return resolveServiceIdForBooking(input.serviceId)
+    }
+    if (Number.isInteger(input.i) && LEGACY_INDEX_TO_ID[input.i]) {
+      return LEGACY_INDEX_TO_ID[input.i]
+    }
+    return ''
+  }
+  const raw = String(input || '').trim().toLowerCase()
+  if (!raw) return ''
+  if (SERVICE_THUMB_MAP[raw]) return raw
+  if (LEGACY_SERVICE_ALIASES[raw]) return LEGACY_SERVICE_ALIASES[raw]
+  return raw
+}
+
 // Composite serviceId:taskId mapping guarantees strict category+task image pairing.
 export const TASK_IMAGE_BY_SERVICE_TASK = Object.freeze({
   // Electrician

@@ -29,7 +29,7 @@ import { classifyService } from '../../utils/classifier'
 import { checkProviderEligibility } from '../../utils/dispatch'
 import { cleanMobile, validateIndianMobile } from '../../utils/auth'
 import { usePlatform } from '../../context/AppContext'
-import { ServiceGlyph } from '../common/DashboardUI'
+import ServiceThumbnail from '../common/ServiceThumbnail'
 import TaskThumbnail from '../common/TaskThumbnail'
 import { getMissingRequiredFields } from '../../utils/serviceDetails'
 
@@ -102,7 +102,7 @@ export default function UnifiedBookingModal() {
     if (modal?.pin && /^\d{6}$/.test(modal.pin)) return modal.pin
     if (Number.isInteger(modal?.location) && pins[modal.location]) return pins[modal.location]
     if (defaultAddress?.pincode) return defaultAddress.pincode
-    return pins[area] || '201014'
+    return Number.isInteger(area) ? pins[area] || '' : ''
   })()
 
   const initialDayOffset =
@@ -185,7 +185,11 @@ export default function UnifiedBookingModal() {
   const selectedTask = selectedService.tasks[safeTaskIndex]
   const matchedPinEntry = state.pincodeCoverage.find((p) => p.pincode === pinCode) || null
   const areaIndex =
-    matchedPinEntry && Number.isInteger(matchedPinEntry.areaIndex) ? matchedPinEntry.areaIndex : area
+    matchedPinEntry && Number.isInteger(matchedPinEntry.areaIndex)
+      ? matchedPinEntry.areaIndex
+      : Number.isInteger(area)
+        ? area
+        : 0
 
   const liveRepeatCheck = useMemo(() => classifyService(description), [description])
   const warrantyMatch = useMemo(
@@ -560,7 +564,12 @@ export default function UnifiedBookingModal() {
                         setPromptedFieldIds(getMissingRequiredFields(nextSvc, {}).map((f) => f.id))
                       }}
                     >
-                      <ServiceGlyph service={svc} size={20} />
+                      <ServiceThumbnail
+                        serviceId={svc.id}
+                        size={28}
+                        className="wizard-cat-thumb"
+                        fallbackClassName="bk-thumb-fallback"
+                      />
                       <span>{svc.name}</span>
                     </button>
                   ))}

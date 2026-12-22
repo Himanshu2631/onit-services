@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, ShieldAlert } from 'lucide-react'
 import { usePlatform } from '../../../context/AppContext'
 import {
@@ -9,20 +10,26 @@ import {
 import KycProgressBanner from './KycProgressBanner'
 import KycChecklist from './KycChecklist'
 import KycDocumentDrawer from './KycDocumentDrawer'
-import { KycHelpAndFaq, KycSummaryCard, KycTipsCard } from './KycTipsAndSummary'
+import { KycGuidelinesSection, KycHelpAndFaq } from './KycTipsAndSummary'
 import './providerKyc.css'
 
 export default function ProviderKycPage({ provider }) {
   const { state, actions } = usePlatform()
+  const [searchParams] = useSearchParams()
   const toastTimerRef = useRef(null)
+
+  const docParam = searchParams.get('doc')
+  const validDocParam = ['identity', 'address', 'skills'].includes(docParam) ? docParam : ''
 
   const [lang, setLang] = useState('en')
   const [drawerState, setDrawerState] = useState({ key: '', mode: 'submit' })
+  const [focusedKey, setFocusedKey] = useState(validDocParam)
   const [toast, setToast] = useState('')
 
   useEffect(() => {
     setDrawerState({ key: '', mode: 'submit' })
-  }, [provider?.id])
+    setFocusedKey(validDocParam)
+  }, [provider?.id, validDocParam])
 
   useEffect(
     () => () => {
@@ -40,14 +47,8 @@ export default function ProviderKycPage({ provider }) {
   const activeItem = drawerState.key
     ? checklist.find((item) => item.key === drawerState.key) || null
     : null
-  const nextIncompleteItem = useMemo(
-    () =>
-      checklist.find(
-        (item) => item.key !== drawerState.key && (!item.isSubmitted || item.status === 'needs_correction'),
-      ) || null,
-    [checklist, drawerState.key],
-  )
-  const correctionItem = checklist.find((item) => item.status === 'needs_correction') || null
+
+  const allSubmitted = summary.submittedCount >= summary.total && summary.needsCorrectionCount === 0
 
   function handleSubmitSample(docKey, fileName) {
     actions.updateProviderKyc({
@@ -64,7 +65,7 @@ export default function ProviderKycPage({ provider }) {
 
   return (
     <div className="prov-kyc-page" lang={lang}>
-      {/* 1. Page Header with functional English | हिन्दी toggle */}
+      {/* 1. Page Header with English | हिन्दी switcher */}
       <header className="pkyc-header">
         <div>
           <h1>{copy.pageTitle}</h1>
@@ -93,12 +94,12 @@ export default function ProviderKycPage({ provider }) {
 
       {toast && (
         <div className="pkyc-toast" role="status" aria-live="polite">
-          <CheckCircle2 size={18} aria-hidden="true" />
+          <CheckCircle2 size={17} aria-hidden="true" />
           <span>{toast}</span>
         </div>
       )}
 
-      {/* 2. Dark Teal Verification Progress Banner */}
+      {/* 2. Compact Dark-Green Verification Progress Banner (~145–160px) */}
       <KycProgressBanner
         summary={summary}
         copy={copy}
@@ -108,51 +109,39 @@ export default function ProviderKycPage({ provider }) {
         }
       />
 
-      {/* 3. Compact Amber Prototype Safety Strip */}
+      {/* 3. Compact Amber Demo Mode Strip */}
       <div className="pkyc-safety-strip" role="note">
-        <ShieldAlert size={19} aria-hidden="true" />
+        <ShieldAlert size={17} aria-hidden="true" />
         <span>{copy.safetyNote}</span>
       </div>
 
-      {/* 4. Responsive 65/35 Grid (explicit mobile order via CSS grid) */}
-      <div className="pkyc-layout">
-        <div className="pkyc-area-checklist">
-          <KycChecklist
-            items={checklist}
-            copy={copy}
-            onOpenSubmit={(key) => setDrawerState({ key, mode: 'submit' })}
-            onOpenView={(key) => setDrawerState({ key, mode: 'view' })}
-          />
-        </div>
+      {/* 4. Three Equal-Width Interactive Document Cards */}
+      <KycChecklist
+        items={checklist}
+        copy={copy}
+        focusedKey={focusedKey}
+        onOpenSubmit={(key) => setDrawerState({ key, mode: 'submit' })}
+        onOpenView={(key) => setDrawerState({ key, mode: 'view' })}
+      />
 
-        <div className="pkyc-area-summary">
-          <KycSummaryCard
-            summary={summary}
-            copy={copy}
-            correctionItem={correctionItem}
-            onOpenDoc={(key) => setDrawerState({ key, mode: 'submit' })}
-          />
-        </div>
+      {/* 5. Compact Expandable Document Guidelines */}
+      <KycGuidelinesSection
+        key={`${provider?.id}-${allSubmitted}`}
+        copy={copy}
+        defaultOpen={!allSubmitted}
+      />
 
-        <div className="pkyc-area-tips">
-          <KycTipsCard copy={copy} />
-        </div>
+      {/* 6. Compact Mint FAQ Section with Integrated Contact Support */}
+      <KycHelpAndFaq copy={copy} />
 
-        <div className="pkyc-area-help">
-          <KycHelpAndFaq copy={copy} />
-        </div>
-      </div>
-
-      {/* 5. Guided Step-by-Step Sample Submission / Preview Drawer */}
+      {/* 7. Centred Preview / Replace Modal */}
       <KycDocumentDrawer
         item={activeItem}
         mode={drawerState.mode}
-        nextItem={nextIncompleteItem}
         copy={copy}
         onClose={() => setDrawerState({ key: '', mode: 'submit' })}
         onSubmitSample={handleSubmitSample}
         onSwitchToReplace={(key) => setDrawerState({ key, mode: 'submit' })}
-        onContinueNext={(key) => setDrawerState({ key, mode: 'submit' })}
       />
     </div>
   )

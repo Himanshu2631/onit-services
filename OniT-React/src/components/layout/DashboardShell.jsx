@@ -1,20 +1,18 @@
 import { useState } from 'react'
-import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import { LogOut, Menu, ShieldAlert, X, Bell, Home as HomeIcon } from 'lucide-react'
 import { DEMO_AUTH_NOTICE, ROLE_DEFINITIONS } from '../../data/roles'
 import { usePlatform } from '../../context/AppContext'
-import DemoRoleSwitcher from '../auth/DemoRoleSwitcher'
+import OniTLogo from '../common/OniTLogo'
 
 export default function DashboardShell({ role, children }) {
   const { session, actions, selectors } = usePlatform()
-  const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const def = ROLE_DEFINITIONS[role]
   const unread = selectors.notificationsForSession(session).filter((n) => !n.read).length
 
   function handleLogout() {
     actions.demoLogout()
-    navigate('/login')
   }
 
   return (
@@ -28,8 +26,7 @@ export default function DashboardShell({ role, children }) {
         <aside className={'dash-sidebar' + (drawerOpen ? ' is-open' : '')} aria-label={def.label + ' navigation'}>
           <div className="dash-brand-row">
             <Link to="/" className="logo" aria-label="OniT home">
-              <img src="/logo.svg" alt="" width="28" height="30" />
-              Oni<span>T</span>
+              <OniTLogo variant="light" size="dashboard" alt="" />
             </Link>
             <button
               type="button"
@@ -69,8 +66,7 @@ export default function DashboardShell({ role, children }) {
           </nav>
 
           <div className="dash-sidebar-footer">
-            <DemoRoleSwitcher onSwitched={() => setDrawerOpen(false)} />
-            <Link to="/" className="dash-nav-link mt-2" onClick={() => setDrawerOpen(false)}>
+            <Link to="/" className="dash-nav-link" onClick={() => setDrawerOpen(false)}>
               <HomeIcon size={16} aria-hidden="true" />
               <span>Public site</span>
             </Link>

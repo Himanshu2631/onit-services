@@ -8,7 +8,23 @@ const REF_NOW = new Date('2026-12-21T12:00:00+05:30').getTime()
 const daysAgo = (n) => REF_NOW - n * DAY_MS
 const daysFromNow = (n) => REF_NOW + n * DAY_MS
 
-export const DEMO_SEED_VERSION = 4
+export const DEMO_SEED_VERSION = 5
+
+// Single source of truth for demo provider payout ratios inside mock seed data.
+const PROVIDER_PAYOUT_RATIOS = {
+  'prov-401': 0.72,
+  'prov-402': 0.72,
+  'prov-403': 0.7,
+  'prov-404': 0.72,
+  'prov-405': 0.7,
+  'prov-406': 0.75,
+  'prov-407': 0.72,
+}
+
+function seedProviderPayout(amount, providerId) {
+  const ratio = PROVIDER_PAYOUT_RATIOS[providerId] ?? 0.72
+  return Math.max(0, Math.round((Number(amount) || 0) * ratio))
+}
 
 function formatShortDate(ms) {
   return new Date(ms).toLocaleDateString('en-IN', {
@@ -117,7 +133,7 @@ const generatedCorpJobs = generatedCorpOffsets.map((ageDays, idx) => {
     scheduledSlot: slot,
     amount: tpl.amount,
     advance: 0,
-    payoutAmount: Math.round(tpl.amount * 0.72),
+    payoutAmount: seedProviderPayout(tpl.amount, assignedProviderId),
     createdAt,
     updatedAt,
     completedAt,
@@ -230,7 +246,7 @@ const generatedOemJobs = OEM_OFFSETS.map((ageDays, idx) => {
     scheduledSlot: CORP_SLOTS[idx % CORP_SLOTS.length],
     amount: prod.amount,
     advance: 0,
-    payoutAmount: Math.round(prod.amount * 0.72),
+    payoutAmount: seedProviderPayout(prod.amount, assignedProviderId),
     createdAt,
     updatedAt,
     completedAt,
@@ -402,7 +418,7 @@ export const serviceProviders = [
     availability: 'available',
     primarySkill: 'ac-services',
     sampleRating: 4.8,
-    payoutRatio: 0.72,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-401'],
   },
   {
     id: 'prov-402',
@@ -417,7 +433,7 @@ export const serviceProviders = [
     maxOpenJobs: 4,
     availability: 'available',
     sampleRating: 4.7,
-    payoutRatio: 0.72,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-402'],
   },
   {
     id: 'prov-403',
@@ -432,7 +448,7 @@ export const serviceProviders = [
     maxOpenJobs: 4,
     availability: 'available',
     sampleRating: 4.6,
-    payoutRatio: 0.7,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-403'],
   },
   {
     id: 'prov-404',
@@ -447,7 +463,7 @@ export const serviceProviders = [
     maxOpenJobs: 4,
     availability: 'available',
     sampleRating: 4.8,
-    payoutRatio: 0.72,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-404'],
   },
   {
     id: 'prov-405',
@@ -462,7 +478,7 @@ export const serviceProviders = [
     maxOpenJobs: 4,
     availability: 'available',
     sampleRating: 4.7,
-    payoutRatio: 0.7,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-405'],
   },
   {
     id: 'prov-406',
@@ -477,7 +493,7 @@ export const serviceProviders = [
     maxOpenJobs: 4,
     availability: 'available',
     sampleRating: 4.9,
-    payoutRatio: 0.75,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-406'],
   },
   {
     id: 'prov-407',
@@ -492,7 +508,7 @@ export const serviceProviders = [
     maxOpenJobs: 4,
     availability: 'offline',
     sampleRating: 4.6,
-    payoutRatio: 0.72,
+    payoutRatio: PROVIDER_PAYOUT_RATIOS['prov-407'],
   },
 ]
 
@@ -1820,7 +1836,7 @@ export const initialInvoices = [
   ...generatedOemInvoices,
 ]
 
-export const initialEarnings = [
+const curatedEarnings = [
   {
     id: 'earn-1101',
     jobId: 'job-204',
@@ -1829,6 +1845,7 @@ export const initialEarnings = [
     payoutAmount: 215,
     status: 'settled',
     recordedAt: daysAgo(8),
+    updatedAt: daysAgo(8),
   },
   {
     id: 'earn-1102',
@@ -1847,6 +1864,7 @@ export const initialEarnings = [
     payoutAmount: 143,
     status: 'settled',
     recordedAt: daysAgo(3),
+    updatedAt: daysAgo(3),
   },
   {
     id: 'earn-1104',
@@ -1865,6 +1883,7 @@ export const initialEarnings = [
     payoutAmount: 215,
     status: 'settled',
     recordedAt: daysAgo(5),
+    updatedAt: daysAgo(5),
   },
   {
     id: 'earn-1106',
@@ -1874,8 +1893,36 @@ export const initialEarnings = [
     payoutAmount: 251,
     status: 'settled',
     recordedAt: daysAgo(2),
+    updatedAt: daysAgo(2),
   },
 ]
+
+// Backfill settled historical earning records deterministically for every remaining completed job
+// across Customer, Corporate Client, and OEM sources (IDs earn-1107..earn-1176, strictly below counter 1200).
+const curatedEarningJobIds = new Set(curatedEarnings.map((e) => e.jobId))
+const backfilledEarnings = initialJobs
+  .filter(
+    (j) =>
+      j &&
+      j.status === 'completed' &&
+      j.assignedProviderId &&
+      !curatedEarningJobIds.has(j.id),
+  )
+  .map((j, idx) => {
+    const settledAt = j.completedAt || j.updatedAt || j.createdAt
+    return {
+      id: `earn-${1107 + idx}`,
+      jobId: j.id,
+      providerId: j.assignedProviderId,
+      grossAmount: Number(j.amount) || 0,
+      payoutAmount: seedProviderPayout(j.amount, j.assignedProviderId),
+      status: 'settled',
+      recordedAt: settledAt,
+      updatedAt: settledAt,
+    }
+  })
+
+export const initialEarnings = [...curatedEarnings, ...backfilledEarnings]
 
 export const initialNotifications = [
   {
