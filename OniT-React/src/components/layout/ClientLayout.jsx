@@ -6,6 +6,7 @@ import {
   Building2,
   ChevronDown,
   ClipboardList,
+  Download,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react'
 import { DEMO_AUTH_NOTICE } from '../../data/roles'
 import { usePlatform } from '../../context/AppContext'
+import { usePwa } from '../../context/PwaContext'
 import OniTLogo from '../common/OniTLogo'
 
 const NAV_ITEMS = [
@@ -63,6 +65,7 @@ export default function ClientLayout({
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const profileRef = useRef(null)
 
   const unread = selectors.notificationsForSession(session).filter((n) => !n.read).length
@@ -270,6 +273,20 @@ export default function ClientLayout({
                     >
                       Company Profile
                     </Link>
+                    {canShowInstallEntry && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="profile-dropdown-item"
+                        onClick={() => {
+                          setProfileOpen(false)
+                          promptInstall()
+                        }}
+                      >
+                        <Download size={15} aria-hidden="true" />
+                        {installLabel}
+                      </button>
+                    )}
                     <button
                       type="button"
                       role="menuitem"

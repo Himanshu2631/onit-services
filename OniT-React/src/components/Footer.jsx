@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Mail, Phone, MapPin } from 'lucide-react'
+import { Download, Mail, Phone, MapPin } from 'lucide-react'
 import { serviceCatalog } from '../data/catalog'
 import { COMPANY_FACTS } from '../data/company'
 import { useApp } from '../context/AppContext'
+import { usePwa } from '../context/PwaContext'
 import OniTLogo from './common/OniTLogo'
 
 export default function Footer() {
   const { open } = useApp()
+  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
 
   return (
     <footer className="site-footer">
@@ -117,6 +119,16 @@ export default function Footer() {
         <div className="footer-bottom">
           <span>Independent OniT concept by Himanshu Sengar · Sample prototype data</span>
           <div className="flex flex-wrap items-center gap-5">
+            {canShowInstallEntry && (
+              <button
+                type="button"
+                className="footer-bottom-action inline-flex items-center gap-1.5"
+                onClick={promptInstall}
+              >
+                <Download size={14} aria-hidden="true" />
+                <span>{installLabel}</span>
+              </button>
+            )}
             <button type="button" className="footer-bottom-action" onClick={() => open('help')}>
               How it works
             </button>

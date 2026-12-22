@@ -359,6 +359,9 @@ export function platformReducer(state, action) {
       }
     }
 
+    case 'SET_ERROR':
+      return { ...state, lastError: action.error || 'Action unavailable right now.' }
+
     case 'CLEAR_ERROR':
       return { ...state, lastError: null }
 

@@ -5,6 +5,7 @@ import {
   Bell,
   CalendarCheck,
   ChevronDown,
+  Download,
   Headset,
   Home as HomeIcon,
   LogOut,
@@ -17,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { usePlatform } from '../../context/AppContext'
+import { usePwa } from '../../context/PwaContext'
 import OniTLogo from '../common/OniTLogo'
 
 const SIDEBAR_ITEMS = [
@@ -32,6 +34,7 @@ const SIDEBAR_ITEMS = [
 
 export default function CustomerLayout({ children }) {
   const { session, actions, selectors } = usePlatform()
+  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileRef = useRef(null)
@@ -189,6 +192,20 @@ export default function CustomerLayout({ children }) {
                     >
                       My Profile
                     </Link>
+                    {canShowInstallEntry && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="profile-dropdown-item"
+                        onClick={() => {
+                          setProfileOpen(false)
+                          promptInstall()
+                        }}
+                      >
+                        <Download size={15} aria-hidden="true" />
+                        {installLabel}
+                      </button>
+                    )}
                     <button
                       type="button"
                       role="menuitem"

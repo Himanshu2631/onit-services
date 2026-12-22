@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Clock,
   Cpu,
+  Download,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -28,6 +29,7 @@ import {
 import { DEMO_AUTH_NOTICE } from '../../data/roles'
 import { getServiceById } from '../../data/catalog'
 import { usePlatform } from '../../context/AppContext'
+import { usePwa } from '../../context/PwaContext'
 import OniTLogo from '../common/OniTLogo'
 
 const OEM_NAV = [
@@ -56,6 +58,7 @@ export default function OemLayout({
   children,
 }) {
   const { session, actions, selectors } = usePlatform()
+  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -262,6 +265,20 @@ export default function OemLayout({
                     >
                       Company Profile
                     </Link>
+                    {canShowInstallEntry && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="profile-dropdown-item"
+                        onClick={() => {
+                          setProfileOpen(false)
+                          promptInstall()
+                        }}
+                      >
+                        <Download size={15} aria-hidden="true" />
+                        {installLabel}
+                      </button>
+                    )}
                     <button
                       type="button"
                       role="menuitem"

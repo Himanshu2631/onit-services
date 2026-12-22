@@ -10,15 +10,18 @@ import {
   LogOut,
   Ellipsis,
   ArrowRight,
+  Download,
 } from 'lucide-react'
 import { areas } from '../data/catalog'
 import { ROLE_DEFINITIONS } from '../data/roles'
 import { useApp } from '../context/AppContext'
+import { usePwa } from '../context/PwaContext'
 import OniTLogo from './common/OniTLogo'
 import MobileMoreSheet from './common/MobileMoreSheet'
 
 export default function Header() {
   const { area, open, session, actions } = useApp()
+  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -114,6 +117,23 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
+            {canShowInstallEntry && (
+              <div className="header-install-wrap">
+                <button
+                  type="button"
+                  className="header-install-btn"
+                  aria-label={installLabel}
+                  title={installLabel}
+                  onClick={promptInstall}
+                >
+                  <Download size={17} aria-hidden="true" />
+                </button>
+                <span className="header-install-tooltip" role="tooltip">
+                  {installLabel}
+                </span>
+              </div>
+            )}
+
             {activeRoleDef ? (
               <div className="profile-menu-wrap" ref={profileRef}>
                 <Link to={activeRoleDef.basePath} className="outline-btn dash-shortcut-btn">

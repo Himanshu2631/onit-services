@@ -53,6 +53,11 @@ export default function AssistantWidget() {
     }
   }, [identityKey, session, state])
 
+  // Broadcast open state so floating mobile PWA install prompt hides while chat is active
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('onit:assist-state', { detail: { open } }))
+  }, [open])
+
   // Receive live site / category filter scope from Corporate Client & OEM portals
   useEffect(() => {
     const onScope = (e) => {

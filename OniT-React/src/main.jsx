@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
 import { PlatformProvider, useApp } from './context/AppContext'
+import { PwaProvider } from './context/PwaContext'
+import PwaInstallBanner from './components/pwa/PwaInstallBanner'
+import PwaStatusOverlays from './components/pwa/PwaStatusOverlays'
 import PublicLayout from './components/layout/PublicLayout'
 import HashLegacyRedirect from './components/layout/HashLegacyRedirect'
 import { ErrorBoundary, LoadingState } from './components/common/DashboardUI'
@@ -313,6 +316,8 @@ function AppRoutes() {
       </Suspense>
       <Overlay />
       <AssistantWidget />
+      <PwaInstallBanner />
+      <PwaStatusOverlays />
     </>
   )
 }
@@ -320,9 +325,11 @@ function AppRoutes() {
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     <BrowserRouter>
-      <PlatformProvider>
-        <AppRoutes />
-      </PlatformProvider>
+      <PwaProvider>
+        <PlatformProvider>
+          <AppRoutes />
+        </PlatformProvider>
+      </PwaProvider>
     </BrowserRouter>
   </ErrorBoundary>,
 )

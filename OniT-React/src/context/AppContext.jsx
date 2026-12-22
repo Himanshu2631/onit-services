@@ -211,9 +211,36 @@ export function PlatformProvider({ children }) {
         navigate(redirectTo, { replace: true, state: null })
       },
       clearError: () => dispatch({ type: 'CLEAR_ERROR' }),
-      createBooking: (payload) => dispatch({ type: 'CREATE_BOOKING', payload }),
-      createClientTicket: (payload) => dispatch({ type: 'CREATE_CLIENT_TICKET', payload }),
-      createOemTicket: (payload) => dispatch({ type: 'CREATE_OEM_TICKET', payload }),
+      createBooking: (payload) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Reconnect to the internet to submit a booking.",
+          })
+          return
+        }
+        dispatch({ type: 'CREATE_BOOKING', payload })
+      },
+      createClientTicket: (payload) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Reconnect to submit a service request.",
+          })
+          return
+        }
+        dispatch({ type: 'CREATE_CLIENT_TICKET', payload })
+      },
+      createOemTicket: (payload) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Reconnect to submit a service ticket.",
+          })
+          return
+        }
+        dispatch({ type: 'CREATE_OEM_TICKET', payload })
+      },
       assignTechnician: (jobId, providerId) =>
         dispatch({ type: 'ASSIGN_TECHNICIAN', payload: { jobId, providerId } }),
       acceptJob: (jobId, providerId) =>
@@ -244,7 +271,16 @@ export function PlatformProvider({ children }) {
           payload: { jobId, scheduledDate, scheduledSlot },
         }),
       submitReview: (payload) => dispatch({ type: 'SUBMIT_REVIEW', payload }),
-      raiseComplaint: (payload) => dispatch({ type: 'RAISE_COMPLAINT', payload }),
+      raiseComplaint: (payload) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Reconnect to submit a complaint.",
+          })
+          return
+        }
+        dispatch({ type: 'RAISE_COMPLAINT', payload })
+      },
       markNotificationRead: (notificationId, read = true, targetRole, targetUserId) =>
         dispatch({
           type: 'UPDATE_NOTIFICATIONS',
@@ -260,8 +296,16 @@ export function PlatformProvider({ children }) {
           type: 'UPDATE_NOTIFICATIONS',
           payload: { restoreMap, targetRole, targetUserId },
         }),
-      updateEarningStatus: (earningId, status) =>
-        dispatch({ type: 'UPDATE_EARNINGS', payload: { earningId, status } }),
+      updateEarningStatus: (earningId, status) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Payment updates are paused until you reconnect.",
+          })
+          return
+        }
+        dispatch({ type: 'UPDATE_EARNINGS', payload: { earningId, status } })
+      },
       addAddress: (payload) => dispatch({ type: 'ADD_ADDRESS', payload }),
       updateAddress: (payload) => dispatch({ type: 'UPDATE_ADDRESS', payload }),
       deleteAddress: (id, ownerId) => dispatch({ type: 'DELETE_ADDRESS', payload: { id, ownerId } }),
@@ -269,8 +313,16 @@ export function PlatformProvider({ children }) {
         dispatch({ type: 'SET_DEFAULT_ADDRESS', payload: { id, ownerId } }),
       updateCustomerProfile: (payload) =>
         dispatch({ type: 'UPDATE_CUSTOMER_PROFILE', payload }),
-      bulkCreateClientTickets: (payload) =>
-        dispatch({ type: 'BULK_CREATE_CLIENT_TICKETS', payload }),
+      bulkCreateClientTickets: (payload) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Reconnect to submit bulk service requests.",
+          })
+          return
+        }
+        dispatch({ type: 'BULK_CREATE_CLIENT_TICKETS', payload })
+      },
       addClientSite: (payload) => dispatch({ type: 'ADD_CLIENT_SITE', payload }),
       updateClientSite: (payload) => dispatch({ type: 'UPDATE_CLIENT_SITE', payload }),
       archiveClientSite: (id, clientId, archived = true) =>
@@ -287,7 +339,16 @@ export function PlatformProvider({ children }) {
       updateOemProduct: (payload) => dispatch({ type: 'UPDATE_OEM_PRODUCT', payload }),
       archiveOemProduct: (id, archived = true) =>
         dispatch({ type: 'ARCHIVE_OEM_PRODUCT', payload: { id, archived } }),
-      bulkCreateOemTickets: (payload) => dispatch({ type: 'BULK_CREATE_OEM_TICKETS', payload }),
+      bulkCreateOemTickets: (payload) => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          dispatch({
+            type: 'SET_ERROR',
+            error: "You're currently offline. Reconnect to submit bulk OEM tickets.",
+          })
+          return
+        }
+        dispatch({ type: 'BULK_CREATE_OEM_TICKETS', payload })
+      },
       addPartsUsage: (payload) => dispatch({ type: 'ADD_PARTS_USAGE', payload }),
       updateOemProfile: (payload) => dispatch({ type: 'UPDATE_OEM_PROFILE', payload }),
       adminSetRoleProfile: (profileId) =>

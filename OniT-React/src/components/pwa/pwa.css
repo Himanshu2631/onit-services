@@ -1,0 +1,659 @@
+/* Branded Progressive Web App floating prompts, header install icon, guide sheet, update toast & offline bar. */
+
+/* Desktop Header Install Icon Button */
+.header-install-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.header-install-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid #d4e6e2;
+  background: #effaf7;
+  color: #00766c;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.header-install-btn:hover {
+  background: #00766c;
+  border-color: #00766c;
+  color: #ffffff;
+}
+
+.header-install-btn:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+.header-install-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-2px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #0b302e;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease, transform 140ms ease;
+  z-index: 60;
+}
+
+.header-install-wrap:hover .header-install-tooltip,
+.header-install-wrap:focus-within .header-install-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 1023px) {
+  .header-install-wrap {
+    display: none;
+  }
+}
+
+/* Shared App Icon Container */
+.pwa-app-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(11, 48, 46, 0.06);
+}
+
+.pwa-app-icon-box img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
+}
+
+.pwa-app-icon-box.is-sm {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.pwa-app-icon-box.is-sm img {
+  width: 34px;
+  height: 34px;
+}
+
+.pwa-float-close {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #526460;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pwa-float-close:hover {
+  background: #effaf7;
+  color: #0b302e;
+}
+
+.pwa-float-close.is-sm {
+  width: 32px;
+  height: 32px;
+}
+
+.pwa-float-close:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+/* Floating Prompt Container — Desktop bottom-left (never obstructs bottom-right OniT Assist mascot) */
+.pwa-float-prompt {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  width: 356px;
+  z-index: 46;
+  pointer-events: auto;
+  animation: pwaSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pwa-desk-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #cce3dd;
+  box-shadow: 0 14px 36px rgba(11, 48, 46, 0.14);
+}
+
+.pwa-desk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pwa-desk-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pwa-desk-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0b302e;
+}
+
+.pwa-desk-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #526460;
+}
+
+.pwa-desk-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-banner-primary {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 0;
+  background: #00766c;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  transition: background-color 160ms ease;
+}
+
+.pwa-banner-primary:hover {
+  background: #005e56;
+}
+
+.pwa-desk-later {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: #526460;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.pwa-desk-later:hover {
+  color: #0b302e;
+  background: #f3f7f6;
+}
+
+.pwa-banner-primary:focus-visible,
+.pwa-desk-later:focus-visible,
+.pwa-mob-install-btn:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+.pwa-mob-bar {
+  display: none;
+}
+
+/* Mobile compact floating banner above bottom navigation */
+@media (max-width: 1023px) {
+  .pwa-float-prompt {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 44;
+  }
+
+  .pwa-desk-card {
+    display: none;
+  }
+
+  .pwa-mob-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 72px;
+    max-height: 84px;
+    padding: 12px 12px 12px 12px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #cce3dd;
+    box-shadow: 0 10px 28px rgba(11, 48, 46, 0.16);
+  }
+
+  .pwa-mob-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  .pwa-mob-copy strong {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #0b302e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pwa-mob-copy span {
+    font-size: 12px;
+    line-height: 1.25;
+    color: #526460;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pwa-mob-install-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 0;
+    background: #00766c;
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .pwa-mob-install-btn:active {
+    background: #005e56;
+  }
+}
+
+/* Platform-specific Installation Guide (Bottom Sheet on Mobile, Centered Modal on Desktop) */
+.pwa-guide-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pwa-guide-backdrop {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(11, 48, 46, 0.5);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: pwaFadeIn 180ms ease;
+}
+
+.pwa-guide-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 22px;
+  border: 1px solid #dce8e5;
+  box-shadow: 0 20px 50px rgba(11, 48, 46, 0.24);
+  padding: 20px 22px 24px;
+  animation: pwaModalIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pwa-guide-handle {
+  display: none;
+}
+
+.pwa-guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e7efed;
+}
+
+.pwa-guide-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pwa-guide-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #dce8e5;
+  background: #ffffff;
+  padding: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pwa-guide-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0b302e;
+}
+
+.pwa-guide-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #526460;
+}
+
+.pwa-guide-close {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #dce8e5;
+  background: #f5f9f8;
+  color: #102b2b;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pwa-guide-close:hover {
+  background: #effaf7;
+  border-color: #00766c;
+  color: #00766c;
+}
+
+.pwa-guide-steps {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.pwa-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f5f9f8;
+  border: 1px solid #e2eeeb;
+}
+
+.pwa-guide-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #00766c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.pwa-guide-step-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pwa-guide-step-body strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #102b2b;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pwa-guide-step-body span {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #526460;
+}
+
+.pwa-guide-note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #526460;
+}
+
+.pwa-guide-done-btn {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: #00766c;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-guide-done-btn:hover {
+  background: #005e56;
+}
+
+/* Offline status bar */
+.pwa-offline-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 105;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 9px 16px;
+  background: #0b302e;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(11, 48, 46, 0.22);
+}
+
+.pwa-offline-bar-btn {
+  appearance: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #65e0cc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-offline-bar-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* New version available refresh toast */
+.pwa-update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 104;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #0b302e;
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(11, 48, 46, 0.28);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.pwa-update-btn {
+  appearance: none;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 0;
+  background: #65e0cc;
+  color: #0b302e;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pwa-update-dismiss {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .pwa-guide-layer {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .pwa-guide-panel {
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    border: 0;
+    padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+    animation: pwaSheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pwa-guide-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cbd8d5;
+    margin: 0 auto 12px;
+  }
+
+  .pwa-update-toast {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes pwaSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pwaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pwaModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pwaSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-float-prompt,
+  .pwa-guide-panel,
+  .pwa-guide-backdrop,
+  .pwa-banner-primary,
+  .pwa-desk-later,
+  .header-install-btn,
+  .header-install-tooltip {
+    animation: none;
+    transition: none;
+  }
+}

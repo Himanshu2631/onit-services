@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   ChevronRight,
+  Download,
   Headset,
   HelpCircle,
   Info,
@@ -11,6 +12,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
+import { usePwa } from '../../context/PwaContext'
 import './mobileMoreSheet.css'
 
 export default function MobileMoreSheet({
@@ -23,6 +25,7 @@ export default function MobileMoreSheet({
   onLogout,
 }) {
   const { pathname } = useLocation()
+  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const closeBtnRef = useRef(null)
   const wasOpenRef = useRef(false)
   const initialPathRef = useRef(pathname)
@@ -255,6 +258,22 @@ export default function MobileMoreSheet({
                 <span className="mob-sheet-row-label">How this demo works</span>
                 <ChevronRight size={17} className="mob-sheet-row-chevron" aria-hidden="true" />
               </button>
+              {canShowInstallEntry && (
+                <button
+                  type="button"
+                  className="mob-sheet-row"
+                  onClick={() => {
+                    onClose()
+                    promptInstall()
+                  }}
+                >
+                  <span className="mob-sheet-row-icon" aria-hidden="true">
+                    <Download size={19} />
+                  </span>
+                  <span className="mob-sheet-row-label">{installLabel}</span>
+                  <ChevronRight size={17} className="mob-sheet-row-chevron" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </section>
         </div>
