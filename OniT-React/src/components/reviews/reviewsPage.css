@@ -1,0 +1,826 @@
+/* Scoped strictly under .rvp-* for the public /reviews page.
+   Does NOT modify homepage FeedbackCarousel or Customer Dashboard .rv-* styles. */
+
+.rvp-page {
+  --rvp-teal: var(--color-brand, #00766c);
+  --rvp-ink: #102b2b;
+  --rvp-muted: #526460;
+  --rvp-mint: #effaf7;
+  --rvp-border: #dce8e5;
+  color: var(--rvp-ink);
+  font-family: inherit;
+  background: #ffffff;
+}
+
+.rvp-page * {
+  box-sizing: border-box;
+}
+
+.rvp-wrap {
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+}
+
+.rvp-top {
+  padding: 36px 0 40px;
+  display: grid;
+  gap: 22px;
+}
+
+/* 1. Page Header */
+.rvp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.rvp-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.8vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--rvp-ink);
+}
+
+.rvp-header h1 span {
+  color: var(--rvp-teal);
+}
+
+.rvp-sub {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--rvp-muted);
+  max-width: 58ch;
+}
+
+.rvp-cta {
+  min-height: 44px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 2. Customer Trust Summary */
+.rvp-trust-summary {
+  width: 100%;
+  background: #effaf7;
+  border: 1px solid #dce8e5;
+  border-radius: 18px;
+  padding: 26px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.rvp-trust-summary.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rvp-sum-col {
+  min-width: 0;
+  padding-inline: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+}
+
+.rvp-sum-col:first-child {
+  padding-left: 0;
+}
+
+.rvp-sum-col:last-child {
+  padding-right: 0;
+}
+
+.rvp-sum-col+.rvp-sum-col {
+  border-left: 1px solid #d1e4df;
+}
+
+.rvp-score-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.rvp-score {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  white-space: nowrap;
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--rvp-ink);
+}
+
+.rvp-score-den {
+  display: inline;
+  white-space: nowrap;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--rvp-muted);
+  margin-left: 2px;
+}
+
+.rvp-sum-label {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #354c4c;
+}
+
+.rvp-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--rvp-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rvp-reach-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.rvp-reach-value {
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--rvp-ink);
+}
+
+.rvp-reach-icon {
+  color: var(--rvp-teal);
+  flex-shrink: 0;
+}
+
+.rvp-hi-heading {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--rvp-ink);
+}
+
+.rvp-hi-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.rvp-hi-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #354c4c;
+}
+
+.rvp-hi-check {
+  color: var(--rvp-teal);
+  flex-shrink: 0;
+}
+
+/* 3. Non-Overlapping Customer Stories Carousel */
+.rvp-stories {
+  margin-top: 12px;
+}
+
+.rvp-stories-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 18px;
+}
+
+.rvp-stories-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--rvp-ink);
+}
+
+.rvp-stories-note {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--rvp-muted);
+}
+
+.rvp-bottom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.rvp-ctrl-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid #d5e4e0;
+  background: #ffffff;
+  color: var(--rvp-teal);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.rvp-pause-btn {
+  color: #1f3c39;
+}
+
+.rvp-ctrl-btn:hover {
+  background: var(--rvp-mint);
+  border-color: var(--rvp-teal);
+  color: var(--rvp-teal);
+}
+
+.rvp-ctrl-btn:focus-visible,
+.rvp-dot:focus-visible,
+.rvp-explore-cta:focus-visible,
+.rvp-star-btn:focus-visible,
+.rvp-faq-trigger:focus-visible,
+.rvp-source-link:focus-visible {
+  outline: 2px solid var(--rvp-teal);
+  outline-offset: 2px;
+}
+
+.rvp-track-wrap {
+  overflow: hidden;
+  touch-action: pan-y;
+  padding-block: 4px 6px;
+}
+
+.rvp-cards-grid {
+  display: grid;
+  gap: 20px;
+  align-items: stretch;
+  animation: rvpSlideNext 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rvp-cards-grid.dir-prev {
+  animation-name: rvpSlidePrev;
+}
+
+.rvp-cards-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rvp-cards-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rvp-cards-grid.cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@keyframes rvpSlideNext {
+  from {
+    opacity: 0.65;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rvpSlidePrev {
+  from {
+    opacity: 0.65;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.rvp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  height: 100%;
+  padding: 24px 24px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #dfe8e6;
+  box-shadow: 0 2px 10px rgba(16, 43, 43, 0.03);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.rvp-card:not(.is-active) {
+  cursor: pointer;
+}
+
+.rvp-card:not(.is-active):hover {
+  border-color: #9ecac2;
+}
+
+.rvp-card.is-active {
+  border: 1.5px solid #2aa899;
+  box-shadow: 0 12px 30px rgba(0, 118, 108, 0.12);
+}
+
+.rvp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rvp-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rvp-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: #e7f6f2;
+  color: #006d61;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.rvp-card.is-active .rvp-avatar {
+  background: #006d61;
+  color: #ffffff;
+}
+
+.rvp-name {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--rvp-ink);
+  overflow-wrap: anywhere;
+}
+
+.rvp-service {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rvp-muted);
+}
+
+.rvp-svc-thumb {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+}
+
+.rvp-svc-thumb-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  display: block;
+}
+
+.rvp-svc-thumb-fallback {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--rvp-mint);
+  color: var(--rvp-teal);
+  display: inline-grid;
+  place-items: center;
+}
+
+.rvp-outcome {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--rvp-ink);
+}
+
+.rvp-story-copy {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #465855;
+}
+
+.rvp-card-bottom {
+  margin-top: auto;
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.rvp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rvp-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eaf7f3;
+  border: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #006d61;
+}
+
+.rvp-explore-cta {
+  appearance: none;
+  border: 0;
+  border-top: 1px solid #e6eeec;
+  background: transparent;
+  width: 100%;
+  padding: 13px 0 0;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #006d61;
+  cursor: pointer;
+}
+
+.rvp-explore-cta:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rvp-dots {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.rvp-dot {
+  appearance: none;
+  border: 0;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 999px;
+  background: #c6d6d3;
+  cursor: pointer;
+  transition: width 260ms ease, background-color 200ms ease;
+}
+
+.rvp-dot.is-active {
+  width: 26px;
+  background: #006d61;
+}
+
+/* 4. Interactive Star Rating Band */
+.rvp-rate-band {
+  background: var(--rvp-mint);
+  border-block: 1px solid var(--rvp-border);
+  padding: 36px 0;
+}
+
+.rvp-rate-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.rvp-rate-inner h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--rvp-ink);
+}
+
+.rvp-rate-inner p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--rvp-muted);
+}
+
+.rvp-rate-notice {
+  margin-top: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #354c4c;
+}
+
+.rvp-rate-notice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 6px;
+}
+
+.rvp-rate-notice-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--rvp-teal);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rvp-rate-notice-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rvp-rate-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rvp-star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rvp-star-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  color: #9cb3ae;
+  cursor: pointer;
+  transition: color 140ms ease, transform 140ms ease;
+}
+
+.rvp-star-btn.is-filled {
+  color: #f59e0b;
+}
+
+.rvp-star-btn:hover {
+  transform: scale(1.08);
+}
+
+.rvp-star-caption {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rvp-ink);
+  min-height: 20px;
+}
+
+/* 5. Two-Column How Reviews Work FAQ */
+.rvp-faq {
+  background: #ffffff;
+  padding: 48px 0 64px;
+}
+
+.rvp-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 28px 56px;
+  align-items: start;
+}
+
+.rvp-faq-grid h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--rvp-ink);
+}
+
+.rvp-faq-sub {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--rvp-muted);
+  max-width: 34ch;
+}
+
+.rvp-faq-item {
+  border-bottom: 1px solid var(--rvp-border);
+}
+
+.rvp-faq-item:first-child {
+  border-top: 1px solid var(--rvp-border);
+}
+
+.rvp-faq-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 54px;
+  padding: 16px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--rvp-ink);
+  cursor: pointer;
+}
+
+.rvp-faq-trigger:hover,
+.rvp-faq-trigger[aria-expanded='true'] {
+  color: var(--rvp-teal);
+}
+
+.rvp-faq-trigger svg {
+  color: var(--rvp-teal);
+  flex-shrink: 0;
+}
+
+.rvp-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease;
+}
+
+.rvp-faq-panel>div {
+  overflow: hidden;
+}
+
+.rvp-faq-item.is-open .rvp-faq-panel {
+  grid-template-rows: 1fr;
+}
+
+.rvp-faq-panel p {
+  margin: 0;
+  padding: 0 24px 18px 2px;
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--rvp-muted);
+}
+
+/* Responsive */
+@media (max-width: 959px) {
+  .rvp-trust-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 22px 24px;
+  }
+
+  .rvp-sum-col:nth-child(2) {
+    padding-right: 0;
+  }
+
+  .rvp-sum-col:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid #d1e4df;
+    margin-top: 18px;
+    padding: 16px 0 0;
+  }
+
+  .rvp-hi-list {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px 16px;
+  }
+
+  .rvp-faq-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 639px) {
+  .rvp-wrap {
+    width: min(100% - 32px, 1180px);
+  }
+
+  .rvp-top {
+    padding: 24px 0 30px;
+  }
+
+  .rvp-cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rvp-trust-summary,
+  .rvp-trust-summary.is-two-col {
+    grid-template-columns: 1fr;
+    padding: 18px 20px;
+  }
+
+  .rvp-sum-col,
+  .rvp-sum-col:first-child,
+  .rvp-sum-col:nth-child(2),
+  .rvp-sum-col:nth-child(3) {
+    padding: 14px 0;
+    margin-top: 0;
+    border-left: 0;
+  }
+
+  .rvp-sum-col:first-child {
+    padding-top: 2px;
+  }
+
+  .rvp-sum-col:last-child {
+    padding-bottom: 2px;
+  }
+
+  .rvp-sum-col+.rvp-sum-col {
+    border-top: 1px solid #d1e4df;
+    border-left: 0;
+  }
+
+  .rvp-score {
+    font-size: 36px;
+  }
+
+  .rvp-score-den {
+    font-size: 19px;
+  }
+
+  .rvp-reach-value {
+    font-size: 34px;
+  }
+
+  .rvp-sum-label {
+    font-size: 14px;
+  }
+
+  .rvp-hi-list {
+    grid-template-columns: 1fr;
+  }
+
+  .rvp-card {
+    padding: 20px 18px;
+  }
+
+  .rvp-rate-picker {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .rvp-star-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rvp-faq {
+    padding: 36px 0 calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rvp-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

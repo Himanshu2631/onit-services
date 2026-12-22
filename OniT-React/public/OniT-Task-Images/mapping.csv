@@ -1,0 +1,28 @@
+Category,Task reference,Filename
+Electrician,Fan or light repair,fan-light.webp
+Electrician,Switch or socket,switch-socket.webp
+Electrician,Wiring inspection,wiring-test.webp
+Plumber,Tap or pipe leak,tap-leak.webp
+Plumber,Blocked drain,blocked-drain.webp
+Plumber,Bathroom fitting,shower-fitting.webp
+Carpenter,Door or hinge repair,door-hinge.webp
+Carpenter,Furniture repair,chair.webp
+Carpenter,Shelf installation,shelf.webp
+RO Services,RO routine service,ro-unit.webp
+RO Services,Filter or membrane check,ro-filters.webp
+RO Services,RO installation,ro-install.webp
+Kitchen Appliances,Washing machine check,washer.webp
+Kitchen Appliances,Fridge inspection,fridge.webp
+Kitchen Appliances,Microwave or chimney check,microwave.webp
+AC Services,Cooling check,ac-check.webp
+AC Services,AC cleaning,ac-clean.webp
+AC Services,AC installation,ac-install.webp
+CCTV,Camera fault check,camera-test.webp
+CCTV,Camera installation,camera-install.webp
+CCTV,DVR or app setup,dvr.webp
+Digital Lock,Lock inspection,lock.webp
+Digital Lock,Lock installation,lock-install.webp
+Digital Lock,Keypad or sensor setup,keypad.webp
+Pick & Drop,Appliance pickup,pickup.webp
+Pick & Drop,Return delivery,delivery.webp
+Pick & Drop,Two-person handling,two-person.webp

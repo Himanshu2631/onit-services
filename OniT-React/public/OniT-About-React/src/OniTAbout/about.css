@@ -1,0 +1,129 @@
+
+.oni-experience * {box-sizing:border-box}
+.oni-experience {font-size:16px;line-height:1.52;container-type:inline-size;color:#102525;--t:#007468;--line:#dbe6e4;--mint:#eef9f6}
+.oni-experience button, .oni-experience a {color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.oni-experience button {border:0;background:none;padding:0;text-align:left}
+.oni-experience button:focus-visible, .oni-experience a:focus-visible {outline:3px solid #0ca896;outline-offset:4px}
+.oni-experience svg {width:21px;height:21px;flex:none;vertical-align:middle}
+.oni-experience .ota-wrap {width:min(88%,1180px);margin:auto}
+.oni-experience .ota-control, .oni-experience .ota-flex, .oni-experience .ota-action, .oni-experience .ota-caps, .oni-experience .ota-item, .oni-experience .ota-meter, .oni-experience .ota-tabs button {display:flex;align-items:center;gap:12px}
+.oni-experience .ota-control, .oni-experience .ota-flex {justify-content:space-between}
+.oni-experience .ota-t, .oni-experience .ota-caps, .oni-experience .ota-action {color:var(--t)}
+.oni-experience .ota-sample {border:1px solid var(--line);border-radius:24px;color:var(--t);font-weight:bold;font-size:13px;padding:8px 15px}
+.oni-experience section {padding:clamp(34px,4.5cqw,70px) 0}
+.oni-experience h1, .oni-experience h2, .oni-experience h3, .oni-experience p {margin:0}
+.oni-experience h1, .oni-experience h2 {font-size:clamp(34px,3.6cqw,50px);line-height:1.08;letter-spacing:-.048em;margin:12px 0 26px}
+.oni-experience h3 {font-size:clamp(26px,2.5cqw,34px);line-height:1.15;letter-spacing:-.035em}
+.oni-experience p {color:#496360}
+.oni-experience .ota-caps {font-size:12px;letter-spacing:1.8px;font-weight:bold}
+.oni-experience .ota-caps:before {content:'';width:28px;height:2px;background:currentColor}
+.oni-experience .ota-split, .oni-experience .ota-demo {display:grid;grid-template-columns: .95fr 1.05fr;gap:6%;align-items:center}
+.oni-experience .ota-entry {border-top:1px solid var(--line)}
+.oni-experience .ota-entry:last-child {border-bottom:1px solid var(--line)}
+.oni-experience .ota-control {width:100%;font-weight:700;font-size:clamp(17px,1.5cqw,21px);letter-spacing:-.025em;padding:18px 0;gap:15px}
+.oni-experience .ota-control small {font-size:13px;letter-spacing:0;color:#67827e}
+.oni-experience .ota-control svg {margin-left:auto}
+.oni-experience .ota-control:hover, .oni-experience .ota-control[aria-expanded=true], .oni-experience .ota-control[aria-expanded=true] small {color:var(--t)}
+.oni-experience .ota-entry.ota-open {border-top:2px solid var(--t)}
+.oni-experience .ota-detail {display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s}
+.oni-experience .ota-detail>div {overflow:hidden}
+.oni-experience .ota-open .ota-detail {grid-template-rows:1fr}
+.oni-experience .ota-detail p {font-size:15px;max-width:46ch}
+.oni-experience .ota-detail p, .oni-experience .ota-detail .ota-action {margin-left:32px}
+.oni-experience .ota-action {font-weight:700;font-size:15px;margin-top:15px;padding-bottom:20px;width:fit-content;gap:7px}
+.oni-experience .ota-action:hover {text-decoration:underline}
+.oni-experience .ota-photo {position:relative;height:100%;min-height:430px;border-radius:23px;overflow:hidden;isolation:isolate}
+.oni-experience .ota-photo img {width:100%;height:100%;position:absolute;inset:0;object-fit:cover;opacity:0;transition:opacity .38s}
+.oni-experience .ota-photo img.ota-on {opacity:1}
+.oni-experience .ota-overlay {position:absolute;inset:auto 0 0;padding:60px 25px 22px;color:white;background:linear-gradient(transparent,#001c1cbf)}
+.oni-experience .ota-overlay strong {font-size:18px}
+.oni-experience .ota-overlay button {display:grid;place-items:center;height:41px;width:41px;border:1px solid #ffffffa6;border-radius:50%;background:#1233}
+.oni-experience .ota-overlay button:hover {background:#006659}
+.oni-experience .ota-overlay .ota-flex {gap:8px}
+.oni-experience .ota-overlay small {display:block;letter-spacing:2px;font-weight:bold;font-size:11px}
+.oni-experience .ota-people {background:linear-gradient(130deg,#f3faf8,#e6f6f2)}
+.oni-experience .ota-people .ota-caps {justify-content:center}
+.oni-experience .ota-people .ota-caps:before {display:none}
+.oni-experience .ota-people h2 {text-align:center}
+.oni-experience .ota-tabs {display:flex;width:fit-content;max-width:100%;margin:auto;gap:4px;padding:5px;border:1px solid #d4e8e3;border-radius:16px;background:white}
+.oni-experience .ota-tabs button {padding:13px 21px;border-radius:12px;font-weight:bold;font-size:15px;gap:8px;justify-content:center}
+.oni-experience .ota-tabs button[aria-selected=true], .oni-experience .ota-solid {background:var(--t);color:white}
+.oni-experience .ota-tabs button:hover:not([aria-selected=true]) {background:var(--mint)}
+.oni-experience .ota-demo {margin:42px auto 0;max-width:1050px;grid-template-columns: .88fr 1.12fr;gap:6%}
+.oni-experience .ota-demo p {margin:15px 0 20px}
+.oni-experience .ota-item {margin:9px 0;font-size:15px;gap:10px}
+.oni-experience .ota-item svg {color:var(--t);width:18px}
+.oni-experience .ota-panel {border-radius:20px;background:white;border:1px solid #d3e9e4;box-shadow:0 14px 40px #08483d0c;padding:24px;min-width:0}
+.oni-experience .ota-panel .ota-flex {flex-wrap:wrap}
+.oni-experience .ota-top {border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.oni-experience .ota-top b {font-size:18px}
+.oni-experience .ota-sample {background:var(--mint);border:none;padding:5px 10px;font-size:12px}
+.oni-experience .ota-muted, .oni-experience .ota-panel small {font-size:13px;color:#5c726f}
+.oni-experience .ota-panel h4 {margin:4px 0;font-size:20px}
+.oni-experience .ota-solid {border-radius:10px;padding:11px 16px;font-size:14px;font-weight:bold;text-align:center}
+.oni-experience .ota-solid:hover {background:#005c52}
+.oni-experience .ota-meter {gap:4px;margin:25px 0 16px}
+.oni-experience .ota-meter i {background:#e4eeeb;height:6px;border-radius:6px;flex:1}
+.oni-experience .ota-meter .ota-done {background:var(--t)}
+.oni-experience .ota-hint {background:#f3f8f7;border-radius:10px;margin:12px 0;padding:13px;font-size:14px}
+.oni-experience .ota-actions {margin-top:22px}
+.oni-experience .ota-link {color:var(--t);font-weight:bold;font-size:14px}
+.oni-experience .ota-choices {display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.oni-experience .ota-choices button {padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.oni-experience .ota-choices [aria-pressed=true] {background:var(--mint);color:var(--t);border-color:var(--t)}
+.oni-experience .ota-anim {animation:oniReveal .27s ease-out}
+.oni-experience .ota-sr {clip-path:inset(50%);height:1px;width:1px;position:absolute;overflow:hidden}
+@container(max-width:900px){
+.oni-experience .ota-split, .oni-experience .ota-demo {grid-template-columns:1fr;gap:25px}
+.oni-experience .ota-photo {min-height:0;aspect-ratio:1.55;height:auto}
+.oni-experience .ota-tabs {display:grid;grid-template-columns:1fr 1fr;width:100%}
+.oni-experience .ota-tabs button {padding:12px 4px;font-size:14px}
+.oni-experience .ota-tabs svg {width:17px}
+.oni-experience .ota-demo {margin-top:28px}
+.oni-experience .ota-panel {padding:17px}
+.oni-experience .ota-overlay {padding:40px 14px 13px}
+.oni-experience .ota-overlay strong {font-size:15px}
+.oni-experience .ota-detail p, .oni-experience .ota-detail .ota-action {margin-left:0}
+.oni-experience .ota-people h2 {font-size:32px}
+.oni-experience .ota-wrap {width:90%}
+.oni-experience .ota-panel h4 {font-size:18px}
+.oni-experience .ota-control {gap:9px}
+.oni-experience .ota-photo {display:none}
+.oni-experience .ota-open .ota-detail img {display:block;aspect-ratio:1.65;object-fit:cover;width:100%;border-radius:14px;margin-bottom:14px}}
+@container(min-width:901px){
+.oni-experience .ota-detail img {display:none}}
+@media(prefers-reduced-motion:reduce){
+.oni-experience * {animation:none!important;transition:none!important}}
+.oni-experience .ota-history {display:grid;grid-template-columns:1.8fr 1fr;gap:7%;align-items:center}
+.oni-experience .ota-history h1 {font-size:clamp(30px,3cqw,40px);line-height:1.15;margin-bottom:18px}
+.oni-experience .ota-origin {border-bottom:1px solid var(--line)}
+.oni-experience .ota-history p {max-width:65ch;line-height:1.65;margin-bottom:16px}
+.oni-experience .ota-refs {display:flex;flex-wrap:wrap;gap:0 20px}
+.oni-experience .ota-refs a {display:inline-flex;align-items:center;color:var(--t);font-size:15px;font-weight:bold;min-height:44px}
+.oni-experience .ota-refs a:hover {text-decoration:underline}
+.oni-experience .ota-snapshot {padding:clamp(19px,2.5cqw,32px);background:#f5faf9;border:1px solid var(--line);border-radius:20px}
+.oni-experience .ota-snapshot dl {margin:0}
+.oni-experience .ota-snapshot dt {margin:16px 0 2px;text-transform:uppercase;font-weight:bold;letter-spacing:1px;font-size:12px;color:#57716e}
+.oni-experience .ota-snapshot dd {margin:0;font-weight:700;font-size:17px;line-height:1.35}
+.oni-experience .ota-snapshot dl div:first-child dd {font-size:24px}
+.oni-experience .ota-people {scroll-margin-top:80px}
+.oni-experience .ota-detail img {display:none}
+.oni-experience .ota-panel button {min-height:44px}
+.oni-experience .ota-overlay button {width:44px;height:44px}
+@container(max-width:900px){
+.oni-experience .ota-history {grid-template-columns:100%;gap:18px}
+.oni-experience .ota-snapshot dl {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.oni-experience .ota-snapshot dd {font-size:15px}
+.oni-experience .ota-open .ota-detail img {display:block}
+.oni-experience .ota-tabs button {min-height:46px}}
+@container(max-width:370px){
+.oni-experience .ota-snapshot dl {grid-template-columns:1fr}
+.oni-experience .ota-tabs button {font-size:13px;gap:4px}
+.oni-experience .ota-tabs svg {display:none}}
+@keyframes oniReveal{from{opacity:.35;transform:translateY(5px)}}
+.oni-experience .ota-photo img{display:block}.oni-experience .ota-panel h4{line-height:1.3}.oni-experience .ota-detail a{cursor:pointer}.oni-experience .ota-entry .ota-control{background:none;border:0}.oni-experience .ota-panel button{cursor:pointer}
+.oni-experience .ota-detail img{height:auto}
+.oni-experience .ota-entry .ota-action{max-width:100%;text-align:left}
+.oni-experience h1,.oni-experience h2,.oni-experience h3,.oni-experience h4{font-weight:700}
+.oni-experience .ota-photo{align-self:stretch}
+.oni-experience .ota-people{scroll-margin-top:96px}

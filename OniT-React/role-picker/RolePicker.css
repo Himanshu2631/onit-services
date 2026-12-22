@@ -1,0 +1,36 @@
+.orp{max-width:1160px;width:92%;margin:clamp(24px,5vh,66px) auto 28px;color:#132f34;font-family:inherit;line-height:1.45}
+.orp *{box-sizing:border-box}
+.orp .orp-heading{text-align:center;margin:0 auto 30px}
+.orp h1,.orp h2,.orp p{margin:0}
+.orp h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.14;font-weight:700}
+.orp h1 span{color:#006d61}
+.orp .orp-heading p{margin:12px auto 0;font-size:17px;color:#506467}
+.orp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.orp .orp-tile{position:relative;display:grid;grid-template-columns: minmax(0,1fr) 36%;align-items:center;isolation:isolate;border-radius:24px;background:linear-gradient(112deg,color-mix(in srgb,var(--tint) 48%,white),var(--tint));border:1px solid color-mix(in srgb,var(--ink) 16%,white);padding:26px 14px 26px 28px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.orp .orp-type{font-weight:700;letter-spacing:.09em;font-size:12px;color:var(--ink);text-transform:uppercase}
+.orp .orp-title{font-size:clamp(21px,2vw,26px);line-height:1.2;letter-spacing:-.035em;margin:9px 0 7px;font-weight:700}
+.orp .orp-copy{font-size:15px;line-height:1.5;color:#40595d;max-width:320px}
+.orp .orp-art{width:100%;display:block;pointer-events:none;transition:transform .32s}
+.orp .orp-go,.orp .orp-link,.orp .orp-close,.orp .orp-try{border:0;cursor:pointer;font-family:inherit;color:var(--ink);background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font-size:15px;font-weight:700;text-decoration:none;padding:0}
+.orp .orp-go{margin-top:11px}
+.orp .orp-go:after{content:"";position:absolute;inset:0;border-radius:24px}
+.orp .orp-go span{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--ink);color:white;font-size:19px}
+.orp .orp-go:focus-visible{outline:none}
+.orp .orp-go:focus-visible:after,.orp button:focus-visible,.orp a:focus-visible{outline:3px solid var(--ink,#00695b);outline-offset:3px}
+.orp .orp-link{position:relative;z-index:1;font-size:14px;margin-left:14px;text-decoration:underline;text-underline-offset:4px}
+.orp .orp-note{font-size:14px;color:#506467;display:flex;justify-content:center;text-align:center;align-items:center;gap:8px;margin:22px auto}
+.orp dialog{border:0;border-radius:24px;padding:26px;width:min(430px,94vw);max-height:90dvh;color:inherit;margin:auto;background:white;box-shadow:0 20px 90px #0b2c3233}
+.orp dialog::backdrop{background:#102b3380}
+.orp .orp-modalhead{display:flex;justify-content:space-between;align-items:center}
+.orp .orp-close{font-size:26px;width:44px}
+.orp .orp-example{padding:22px;border-radius:18px;background:var(--tint);margin:12px 0}
+.orp .orp-example img{width:135px;display:block;margin:0 auto 12px}
+.orp .orp-try{background:var(--ink);color:white;padding:10px 15px;border-radius:12px;width:100%;margin-top:16px}
+.orp .orp-result{border-top:1px solid #112e3326;margin-top:15px;padding-top:13px}
+.orp .orp-result strong{color:var(--ink)}
+.orp dialog .orp-link{margin:0;width:100%}
+@media(hover:hover){.orp .orp-tile:hover{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 10px 22px #1844470e}.orp .orp-tile:hover .orp-art{transform:translateY(-4px) rotate(-2deg) scale(1.04)}}
+@media(max-width:990px){.orp .orp-tile{padding:20px 10px 15px 20px;grid-template-columns:1fr 30%}.orp .orp-link{margin-left:10px}.orp-grid{gap:12px}}
+@media(max-width:790px){.orp-grid{grid-template-columns:1fr}.orp{max-width:580px}.orp .orp-heading{margin-bottom:19px}.orp .orp-heading p{font-size:15px}.orp .orp-art{max-width:138px}.orp .orp-copy{font-size:14px}.orp .orp-tile{padding:14px 9px 7px 17px;border-radius:18px}.orp .orp-go{margin-top:3px}.orp .orp-title{font-size:20px;margin:4px 0}.orp .orp-type{font-size:11px}.orp .orp-link,.orp .orp-go{font-size:14px}}
+@media(max-width:410px){.orp .orp-tile{grid-template-columns:1fr 26%}.orp .orp-link{margin-left:8px}.orp .orp-go span{width:22px;height:22px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.orp *{transition:none!important;transform:none!important}}

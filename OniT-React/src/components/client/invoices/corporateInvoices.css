@@ -1,0 +1,1504 @@
+/* Strictly scoped styles for Corporate Invoices & Payments (.corp-invoices*, .civ-*) */
+.corp-invoices,
+.civ-drawer-layer,
+.civ-modal-layer {
+  --civ-bg: #f5f9f8;
+  --civ-teal: var(--color-brand, #00766c);
+  --civ-dark: #0b302e;
+  --civ-mint-accent: #65e0cc;
+  --civ-ink: #102b2b;
+  --civ-muted: #526460;
+  --civ-mint: #effaf7;
+  --civ-border: #dce8e5;
+  color: var(--civ-ink);
+}
+
+.corp-invoices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  width: 100%;
+  padding-bottom: 24px;
+}
+
+.corp-invoices *,
+.civ-drawer-layer *,
+.civ-modal-layer * {
+  box-sizing: border-box;
+}
+
+.civ-cta-arrow {
+  transition: transform 180ms ease;
+}
+
+button:hover .civ-cta-arrow {
+  transform: translateX(2px);
+}
+
+/* 1. Page Header */
+.civ-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.civ-page-title {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 35px);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.026em;
+  color: var(--civ-ink);
+}
+
+.civ-page-subtitle {
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--civ-muted);
+  max-width: 62ch;
+}
+
+.civ-export-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid var(--civ-teal);
+  color: var(--civ-teal);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.civ-export-btn:hover:not(:disabled) {
+  background: var(--civ-mint);
+}
+
+.civ-export-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 2. Two-Column Financial Overview (55% / 45%) */
+.civ-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* 3. Dark Teal Outstanding Balance Card */
+.civ-balance-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--civ-dark);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  box-shadow: 0 10px 28px rgba(11, 48, 46, 0.14);
+}
+
+.civ-balance-arcs {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 300px;
+  height: 210px;
+  color: rgba(101, 224, 204, 0.12);
+  pointer-events: none;
+}
+
+.civ-bal-top,
+.civ-bal-split,
+.civ-bal-overdue-note,
+.civ-bal-cta {
+  position: relative;
+  z-index: 1;
+}
+
+.civ-bal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--civ-mint-accent);
+}
+
+.civ-bal-amount {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(36px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  color: #ffffff;
+}
+
+.civ-bal-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: rgba(215, 238, 234, 0.8);
+}
+
+.civ-bal-settled {
+  margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--civ-mint-accent);
+}
+
+.civ-bal-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.civ-bal-split > div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  padding-left: 18px;
+}
+
+.civ-split-label {
+  display: block;
+  font-size: 12.5px;
+  color: rgba(215, 238, 234, 0.72);
+}
+
+.civ-split-val {
+  display: block;
+  margin-top: 3px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.civ-split-val.is-overdue {
+  color: #fbbf24;
+}
+
+.civ-bal-overdue-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(245, 178, 51, 0.14);
+  border: 1px solid rgba(245, 178, 51, 0.34);
+  color: #fde68a;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.civ-bal-overdue-link {
+  margin-left: auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.civ-bal-cta {
+  appearance: none;
+  border: 0;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--civ-dark);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.civ-bal-cta:hover {
+  background: #e6f7f3;
+}
+
+/* 4. Payment Overview Chart Panel */
+.civ-overview-card {
+  background: #ffffff;
+  border: 1px solid var(--civ-border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.civ-ov-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.civ-ov-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--civ-ink);
+}
+
+.civ-ov-sub {
+  font-size: 13px;
+  color: var(--civ-muted);
+}
+
+.civ-ov-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  color: var(--civ-muted);
+  font-size: 14px;
+}
+
+.civ-ov-grid {
+  display: grid;
+  grid-template-columns: 182px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.civ-donut-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 178px;
+}
+
+.civ-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.civ-donut-center strong {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--civ-ink);
+}
+
+.civ-donut-center span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--civ-muted);
+  margin-top: 2px;
+}
+
+.civ-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.civ-legend-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--civ-ink);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.civ-legend-btn:hover,
+.civ-legend-btn.is-active {
+  background: var(--civ-mint);
+  border-color: #c5e3db;
+}
+
+.civ-legend-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.civ-legend-left i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.civ-legend-right {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.civ-legend-right strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.civ-legend-right small {
+  font-size: 12px;
+  color: var(--civ-muted);
+  min-width: 38px;
+  text-align: right;
+}
+
+/* 6. History & Filters */
+.civ-history-section {
+  display: grid;
+  gap: 16px;
+}
+
+.civ-filters-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.civ-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.civ-section-title {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--civ-ink);
+}
+
+.civ-count-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--civ-muted);
+}
+
+.civ-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.civ-status-tab {
+  appearance: none;
+  border: 1px solid #d5e2df;
+  background: #ffffff;
+  color: #3f5551;
+  padding: 7px 14px;
+  min-height: 36px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.civ-status-tab.is-active {
+  background: var(--civ-teal);
+  border-color: var(--civ-teal);
+  color: #ffffff;
+}
+
+.civ-status-tab b {
+  font-size: 11.5px;
+  opacity: 0.82;
+}
+
+.civ-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  background: #ffffff;
+  border: 1px solid var(--civ-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.civ-search-field {
+  position: relative;
+  flex: 1 1 250px;
+  min-width: 0;
+}
+
+.civ-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6f8681;
+  pointer-events: none;
+}
+
+.civ-search-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 34px 0 36px;
+  border-radius: 10px;
+  border: 1px solid #cbdcd9;
+  background: #ffffff;
+  color: var(--civ-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.civ-search-input:focus {
+  outline: none;
+  border-color: var(--civ-teal);
+  box-shadow: 0 0 0 3px rgba(0, 118, 108, 0.14);
+}
+
+.civ-search-clear {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--civ-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.civ-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.civ-select,
+.civ-date-input {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cbdcd9;
+  background: #ffffff;
+  color: var(--civ-ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.civ-select.is-sm {
+  height: 34px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.civ-clear-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 6px;
+  height: 40px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--civ-teal);
+  cursor: pointer;
+}
+
+.civ-custom-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.civ-custom-dates label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--civ-muted);
+}
+
+.civ-date-error {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+/* 7. Invoice Table */
+.civ-table-section {
+  display: grid;
+  gap: 14px;
+}
+
+.civ-table-card {
+  background: #ffffff;
+  border: 1px solid var(--civ-border);
+  border-radius: 18px;
+  overflow: visible;
+}
+
+.civ-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.civ-table thead th {
+  background: #f3f9f7;
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--civ-muted);
+  border-bottom: 1px solid #e1ece9;
+  white-space: nowrap;
+}
+
+.civ-table thead th:first-child {
+  border-top-left-radius: 17px;
+}
+
+.civ-table thead th:last-child {
+  border-top-right-radius: 17px;
+}
+
+.civ-table th.is-num,
+.civ-table td.is-num,
+.civ-table th.is-right,
+.civ-table td.is-right {
+  text-align: right;
+}
+
+.civ-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  font-size: 13.5px;
+  border-bottom: 1px solid #edf3f2;
+}
+
+.civ-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.civ-table-row {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.civ-table-row:hover {
+  background: #f3faf8;
+}
+
+.civ-inv-cell,
+.civ-svc-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.civ-doc-icon,
+.civ-svc-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--civ-mint);
+  color: var(--civ-teal);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.civ-svc-thumb {
+  background: #f5f9f8;
+  border: 1px solid #e5eeec;
+}
+
+.civ-svc-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.civ-svc-fallback {
+  color: var(--civ-teal);
+}
+
+.civ-inv-cell strong,
+.civ-svc-cell strong {
+  display: block;
+  font-size: 14px;
+  color: var(--civ-ink);
+}
+
+.civ-inv-cell small,
+.civ-svc-cell small,
+.civ-site-cell small,
+.civ-due-cell small {
+  display: block;
+  font-size: 12px;
+  color: var(--civ-muted);
+}
+
+.civ-due-cell small.is-overdue,
+.civ-mob-foot .is-overdue {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.civ-amt {
+  font-size: 14.5px;
+  color: var(--civ-ink);
+}
+
+.civ-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.civ-status-badge.is-paid {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.civ-status-badge.is-unpaid {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.civ-status-badge.is-overdue {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.civ-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  position: relative;
+}
+
+.civ-view-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  min-height: 34px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--civ-teal);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.civ-view-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.civ-menu-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--civ-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.civ-menu-btn:hover {
+  background: #e6f3f0;
+  color: var(--civ-ink);
+}
+
+.civ-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 184px;
+  background: #ffffff;
+  border: 1px solid var(--civ-border);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 12px 28px rgba(11, 48, 46, 0.14);
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.civ-menu-popover button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--civ-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.civ-menu-popover button:hover {
+  background: var(--civ-mint);
+  color: var(--civ-teal);
+}
+
+/* Pagination */
+.civ-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--civ-muted);
+}
+
+.civ-pag-info,
+.civ-pag-size,
+.civ-pag-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.civ-pag-btn {
+  appearance: none;
+  border: 1px solid #d5e5e1;
+  background: #ffffff;
+  color: var(--civ-ink);
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.civ-pag-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.civ-mobile-list {
+  display: none;
+}
+
+.civ-empty-state {
+  background: #ffffff;
+  border: 1px solid var(--civ-border);
+  border-radius: 18px;
+  padding: 40px 24px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.civ-empty-state h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.civ-empty-state p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--civ-muted);
+}
+
+.civ-disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--civ-muted);
+}
+
+.civ-disclosure svg {
+  color: var(--civ-teal);
+  flex-shrink: 0;
+}
+
+/* 8. Invoice Preview Drawer & Printable Sheet */
+.civ-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.civ-drawer-backdrop {
+  appearance: none;
+  border: 0;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 48, 46, 0.38);
+  cursor: pointer;
+}
+
+@keyframes civDrawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.civ-drawer-panel {
+  position: relative;
+  z-index: 1;
+  width: min(620px, 100vw);
+  height: 100%;
+  background: #f5f9f8;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 36px rgba(11, 48, 46, 0.16);
+  animation: civDrawerIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.civ-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e7efed;
+}
+
+.civ-drawer-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--civ-ink);
+}
+
+.civ-drawer-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.civ-drawer-ref {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--civ-muted);
+}
+
+.civ-drawer-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.civ-drawer-close {
+  appearance: none;
+  border: 1px solid #d5e5e1;
+  background: #ffffff;
+  color: var(--civ-ink);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.civ-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.civ-doc-sheet {
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  border-radius: 16px;
+  padding: 28px;
+  display: grid;
+  gap: 22px;
+}
+
+.civ-doc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e7efed;
+}
+
+.civ-doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.civ-doc-brand strong {
+  display: block;
+  font-size: 18px;
+  color: var(--civ-ink);
+}
+
+.civ-doc-brand small {
+  font-size: 12px;
+  color: var(--civ-muted);
+}
+
+.civ-doc-heading-block {
+  text-align: right;
+}
+
+.civ-doc-heading-block span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--civ-teal);
+}
+
+.civ-doc-heading-block strong {
+  font-size: 18px;
+  color: var(--civ-ink);
+}
+
+.civ-doc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.civ-doc-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--civ-muted);
+  margin-bottom: 5px;
+}
+
+.civ-doc-meta-grid strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--civ-ink);
+}
+
+.civ-doc-meta-grid p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--civ-muted);
+}
+
+.civ-doc-dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.civ-doc-dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.civ-doc-dl dt {
+  color: var(--civ-muted);
+}
+
+.civ-doc-dl dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--civ-ink);
+}
+
+.civ-doc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.civ-doc-table th {
+  padding: 10px 12px;
+  background: #f3f9f7;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--civ-muted);
+  text-align: left;
+  border-bottom: 1px solid #dce8e5;
+}
+
+.civ-doc-table th.is-num,
+.civ-doc-table td.is-num {
+  text-align: right;
+}
+
+.civ-doc-table td {
+  padding: 14px 12px;
+  font-size: 14px;
+  border-bottom: 1px solid #edf3f2;
+}
+
+.civ-doc-table td strong {
+  display: block;
+  color: var(--civ-ink);
+}
+
+.civ-doc-table td small {
+  color: var(--civ-muted);
+  font-size: 12.5px;
+}
+
+.civ-doc-totals {
+  margin-left: auto;
+  width: min(260px, 100%);
+  display: grid;
+  gap: 8px;
+}
+
+.civ-doc-totals div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--civ-muted);
+}
+
+.civ-doc-totals strong {
+  color: var(--civ-ink);
+}
+
+.civ-doc-totals .is-grand {
+  padding-top: 8px;
+  border-top: 1.5px solid #dce8e5;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--civ-ink);
+}
+
+.civ-doc-pay-box {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--civ-mint);
+  font-size: 13px;
+  color: var(--civ-ink);
+}
+
+.civ-doc-pay-box p {
+  margin: 0;
+}
+
+.civ-doc-disclosure {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--civ-muted);
+  text-align: center;
+  padding-top: 10px;
+  border-top: 1px dashed #d5e2df;
+}
+
+.civ-drawer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  background: #ffffff;
+  border-top: 1px solid #e7efed;
+}
+
+/* 10. Payment Simulation Modal */
+.civ-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.civ-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(11, 48, 46, 0.24);
+}
+
+.civ-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e7efed;
+}
+
+.civ-modal-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--civ-teal);
+}
+
+.civ-modal-body {
+  padding: 20px 22px;
+  display: grid;
+  gap: 16px;
+}
+
+.civ-demo-review {
+  display: grid;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: #f5f9f8;
+  border: 1px solid #e0ede9;
+}
+
+.civ-demo-review div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.civ-demo-review span {
+  color: var(--civ-muted);
+}
+
+.civ-demo-amt {
+  color: var(--civ-teal);
+  font-size: 16px;
+}
+
+.civ-method-list {
+  display: grid;
+  gap: 8px;
+}
+
+.civ-method-card {
+  appearance: none;
+  border: 1.5px solid #d5e5e1;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--civ-ink);
+}
+
+.civ-method-card.is-selected {
+  background: var(--civ-mint);
+  border-color: var(--civ-teal);
+}
+
+.civ-method-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #eff6f4;
+  color: var(--civ-teal);
+  display: inline-grid;
+  place-items: center;
+}
+
+.civ-method-card strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.civ-method-card small {
+  font-size: 12px;
+  color: var(--civ-muted);
+}
+
+.civ-demo-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--civ-muted);
+}
+
+.civ-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.civ-demo-success {
+  justify-items: center;
+  text-align: center;
+  padding: 32px 24px;
+  gap: 8px;
+}
+
+.civ-demo-check {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: #e3f5ef;
+  color: var(--civ-teal);
+  display: inline-grid;
+  place-items: center;
+}
+
+.civ-demo-success h3 {
+  margin: 6px 0 0;
+  font-size: 18px;
+}
+
+.civ-demo-success p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--civ-ink);
+}
+
+.civ-demo-success small {
+  font-size: 12.5px;
+  color: var(--civ-muted);
+  max-width: 34ch;
+}
+
+/* Shared Buttons */
+.civ-btn-primary,
+.civ-btn-outline {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.civ-btn-primary.is-sm,
+.civ-btn-outline.is-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.civ-btn-primary {
+  border: 1px solid var(--civ-teal);
+  background: var(--civ-teal);
+  color: #ffffff;
+}
+
+.civ-btn-outline {
+  border: 1px solid #cbdcd9;
+  background: #ffffff;
+  color: var(--civ-ink);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1199px) {
+  .civ-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .civ-export-btn {
+    width: 100%;
+  }
+
+  .civ-balance-card {
+    padding: 20px;
+  }
+
+  .civ-ov-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .civ-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .civ-toolbar-right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .civ-table {
+    display: none;
+  }
+
+  .civ-mobile-list {
+    display: grid;
+  }
+
+  .civ-mob-card {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    display: grid;
+    gap: 7px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .civ-mob-card + .civ-mob-card {
+    border-top: 1px solid #edf3f2;
+  }
+
+  .civ-mob-top,
+  .civ-mob-mid,
+  .civ-mob-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .civ-mob-foot {
+    font-size: 12.5px;
+    color: var(--civ-muted);
+  }
+
+  .civ-doc-sheet {
+    padding: 18px;
+  }
+
+  .civ-doc-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .civ-drawer-head,
+  .civ-drawer-body,
+  .civ-drawer-foot {
+    padding-inline: 16px;
+  }
+}
+
+/* Print Stylesheet — Isolate Only the Invoice Document */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #onit-printable-invoice,
+  #onit-printable-invoice * {
+    visibility: visible !important;
+  }
+
+  #onit-printable-invoice {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 24px !important;
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .corp-invoices *,
+  .civ-drawer-layer *,
+  .civ-modal-layer * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,1393 @@
+/* Strictly scoped styles for OEM & Manufacturer Service Coverage (.oem-coverage*, .ocv-*) */
+.oem-coverage,
+.ocv-drawer-layer {
+  --ocv-bg: #f5f9f8;
+  --ocv-teal: var(--color-brand, #00766c);
+  --ocv-dark: #0b302e;
+  --ocv-mint-accent: #65e0cc;
+  --ocv-ink: #102b2b;
+  --ocv-muted: #526460;
+  --ocv-mint: #effaf7;
+  --ocv-border: #dce8e5;
+  color: var(--ocv-ink);
+}
+
+.oem-coverage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+.oem-coverage *,
+.ocv-drawer-layer * {
+  box-sizing: border-box;
+}
+
+.ocv-arrow {
+  transition: transform 160ms ease;
+}
+
+button:hover .ocv-arrow {
+  transform: translateX(2px);
+}
+
+/* 1. Page Header */
+.ocv-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.ocv-page-title {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 35px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ocv-ink);
+}
+
+.ocv-page-subtitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ocv-muted);
+  max-width: 64ch;
+}
+
+.ocv-sample-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ocv-mint);
+  border: 1px solid var(--ocv-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ocv-muted);
+  white-space: nowrap;
+}
+
+/* 2. Dark Teal Coverage Banner */
+.ocv-banner {
+  position: relative;
+  overflow: visible;
+  background: var(--ocv-dark);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 28px 30px;
+  display: grid;
+  gap: 18px;
+}
+
+.ocv-banner-arcs {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 320px;
+  height: 100%;
+  color: rgba(101, 224, 204, 0.14);
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 0 20px 20px 0;
+}
+
+.ocv-banner-head {
+  position: relative;
+  display: grid;
+  gap: 5px;
+}
+
+.ocv-banner-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.5vw, 29px);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.ocv-banner-head p {
+  margin: 0;
+  font-size: 14.5px;
+  color: rgba(232, 251, 246, 0.8);
+}
+
+.ocv-search-bar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.ocv-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0 12px;
+  min-height: 46px;
+}
+
+.ocv-search-loc {
+  flex: 1.35 1 220px;
+}
+
+.ocv-search-sel {
+  flex: 1 1 170px;
+}
+
+.ocv-search-icon {
+  color: var(--ocv-teal);
+  flex-shrink: 0;
+}
+
+.ocv-search-input,
+.ocv-search-select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ocv-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 0;
+}
+
+.ocv-search-input::placeholder {
+  color: #7c908b;
+}
+
+.ocv-search-input:focus,
+.ocv-search-select:focus {
+  outline: none;
+}
+
+.ocv-search-clear {
+  appearance: none;
+  border: 0;
+  background: #f1f6f5;
+  color: var(--ocv-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ocv-search-divider {
+  width: 1px;
+  height: 28px;
+  background: #dce8e5;
+  flex-shrink: 0;
+}
+
+.ocv-check-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ocv-teal);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 160ms ease;
+}
+
+.ocv-check-btn:hover {
+  background: #005f57;
+}
+
+/* Autocomplete Dropdown */
+.ocv-suggest-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -6px;
+  right: -6px;
+  z-index: 40;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid var(--ocv-border);
+  border-radius: 14px;
+  box-shadow: 0 14px 30px rgba(16, 43, 43, 0.16);
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.ocv-suggest-btn {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ocv-suggest-btn:hover,
+.ocv-suggest-btn.is-highlighted {
+  background: var(--ocv-mint);
+}
+
+.ocv-suggest-main strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ocv-ink);
+}
+
+.ocv-suggest-main small {
+  display: block;
+  font-size: 12px;
+  color: var(--ocv-muted);
+}
+
+.ocv-suggest-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ocv-suggest-badge.is-active {
+  background: #e6f7f1;
+  color: #066047;
+}
+
+.ocv-suggest-badge.is-pending {
+  background: #fff4df;
+  color: #9a5400;
+}
+
+.ocv-validation-err {
+  position: relative;
+  margin: -6px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(252, 165, 165, 0.45);
+  color: #fee2e2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ocv-quick-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.ocv-quick-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(232, 251, 246, 0.72);
+}
+
+.ocv-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ocv-quick-chip {
+  appearance: none;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(101, 224, 204, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8fbf6;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ocv-quick-chip:hover {
+  background: rgba(101, 224, 204, 0.16);
+}
+
+.ocv-quick-chip.is-selected {
+  background: var(--ocv-mint-accent);
+  border-color: var(--ocv-mint-accent);
+  color: var(--ocv-dark);
+}
+
+/* 4 & 5. Two-Column Explorer (55% / 45%) */
+.ocv-explorer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ocv-card {
+  background: #ffffff;
+  border: 1px solid var(--ocv-border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ocv-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ocv-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-card-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ocv-muted);
+}
+
+.ocv-map-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ocv-reset-view-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ocv-border);
+  background: #ffffff;
+  color: var(--ocv-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ocv-reset-view-btn:hover {
+  color: var(--ocv-teal);
+  border-color: var(--ocv-teal);
+}
+
+.ocv-mob-collapse-btn {
+  display: none;
+  appearance: none;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--ocv-border);
+  background: #ffffff;
+  color: var(--ocv-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.is-rotated {
+  transform: rotate(180deg);
+}
+
+.ocv-map-body {
+  display: grid;
+  gap: 14px;
+}
+
+.ocv-coord-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f4faf8;
+  border: 1px solid var(--ocv-border);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ocv-muted);
+}
+
+.ocv-coord-note svg {
+  color: var(--ocv-teal);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ocv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ocv-muted);
+}
+
+.ocv-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ocv-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.ocv-legend i.is-active {
+  background: var(--ocv-teal);
+}
+
+.ocv-legend i.is-pending {
+  background: #d97706;
+}
+
+.ocv-city-groups {
+  display: grid;
+  gap: 14px;
+}
+
+.ocv-city-group {
+  display: grid;
+  gap: 8px;
+}
+
+.ocv-city-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ocv-muted);
+}
+
+.ocv-marker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.ocv-marker-card {
+  appearance: none;
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ocv-border);
+  background: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.ocv-marker-card:hover {
+  background: #f7fbfa;
+  transform: translateY(-1px);
+}
+
+.ocv-marker-card.is-selected {
+  border-color: var(--ocv-teal);
+  background: var(--ocv-mint);
+  box-shadow: 0 0 0 3px rgba(0, 118, 108, 0.12);
+}
+
+.ocv-marker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ocv-marker-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ocv-mint);
+  color: var(--ocv-teal);
+}
+
+.ocv-marker-card.is-pending .ocv-marker-pin {
+  background: #fff4df;
+  color: #b45309;
+}
+
+.ocv-marker-area {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+  margin-top: 2px;
+}
+
+.ocv-marker-pin-code {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ocv-muted);
+}
+
+.ocv-marker-meta {
+  font-size: 11.5px;
+  color: var(--ocv-muted);
+}
+
+.ocv-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ocv-status-pill.is-active {
+  background: #e6f7f1;
+  color: #066047;
+}
+
+.ocv-status-pill.is-pending {
+  background: #fff4df;
+  color: #9a5400;
+}
+
+/* Selected Location Details Panel */
+.ocv-loc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ocv-loc-head h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-loc-head p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--ocv-muted);
+}
+
+.ocv-metrics-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ocv-metric-tile {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ocv-mint);
+  border: 1px solid #d0eae4;
+  display: grid;
+  gap: 2px;
+}
+
+.ocv-metric-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ocv-muted);
+}
+
+.ocv-metric-val {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ocv-ink);
+}
+
+.ocv-metric-tile small {
+  font-size: 11.5px;
+  color: var(--ocv-muted);
+}
+
+.ocv-divider {
+  height: 1px;
+  background: #ebf2f0;
+}
+
+.ocv-avail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ocv-avail-head h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-text-cta {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ocv-teal);
+  cursor: pointer;
+}
+
+.ocv-text-cta:hover {
+  text-decoration: underline;
+}
+
+.ocv-cat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ocv-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e6efed;
+  background: #fafcfb;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ocv-cat-row.is-focused {
+  background: var(--ocv-mint);
+  border-color: #b7ddd5;
+}
+
+.ocv-cat-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e3eeec;
+  flex-shrink: 0;
+}
+
+.ocv-cat-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.ocv-cat-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ocv-teal);
+}
+
+.ocv-cat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ocv-cat-info strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ocv-ink);
+}
+
+.ocv-cat-info small {
+  display: block;
+  font-size: 12px;
+  color: var(--ocv-muted);
+}
+
+.ocv-row-book-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--ocv-teal);
+  background: #ffffff;
+  color: var(--ocv-teal);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ocv-row-book-btn:hover {
+  background: var(--ocv-teal);
+  color: #ffffff;
+}
+
+.ocv-alert-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.ocv-alert-box.is-amber {
+  background: #fff6e5;
+  border: 1px solid #f3d6a2;
+  color: #8a4b00;
+}
+
+.ocv-alert-box.is-muted {
+  background: #f3f6f6;
+  border: 1px solid var(--ocv-border);
+  color: var(--ocv-muted);
+}
+
+.ocv-alert-box strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.ocv-alert-box p {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.ocv-inline-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ocv-teal);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  margin-top: 4px;
+}
+
+.ocv-empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 32px 16px;
+}
+
+.ocv-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--ocv-mint);
+  color: var(--ocv-teal);
+}
+
+.ocv-empty-state h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ocv-ink);
+}
+
+.ocv-empty-state p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ocv-muted);
+  max-width: 36ch;
+}
+
+.ocv-btn-outline {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ocv-teal);
+  background: #ffffff;
+  color: var(--ocv-teal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ocv-btn-outline.is-full {
+  width: 100%;
+}
+
+.ocv-honesty-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ocv-muted);
+}
+
+/* 6. Product Coverage Matrix */
+.ocv-matrix-card {
+  background: #ffffff;
+  border: 1px solid var(--ocv-border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ocv-matrix-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.ocv-section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-section-sub {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--ocv-muted);
+}
+
+.ocv-matrix-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ocv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ocv-tab-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ocv-border);
+  background: #ffffff;
+  color: var(--ocv-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ocv-tab-btn.is-active {
+  background: var(--ocv-teal);
+  border-color: var(--ocv-teal);
+  color: #ffffff;
+}
+
+.ocv-city-select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #cbdcd9;
+  background: #ffffff;
+  color: var(--ocv-ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ocv-matrix-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ocv-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.ocv-matrix-table thead th {
+  text-align: left;
+  padding: 11px 12px;
+  background: #f6faf9;
+  border-bottom: 1px solid var(--ocv-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ocv-muted);
+  white-space: nowrap;
+}
+
+.ocv-matrix-table th.is-center,
+.ocv-matrix-table td.is-center {
+  text-align: center;
+}
+
+.ocv-matrix-table th.is-right,
+.ocv-matrix-table td.is-right {
+  text-align: right;
+}
+
+.ocv-matrix-table tbody td {
+  padding: 12px;
+  border-bottom: 1px solid #edf3f2;
+  font-size: 13.5px;
+  color: var(--ocv-ink);
+}
+
+.ocv-matrix-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ocv-matrix-table tbody tr.is-selected {
+  background: #f1faf7;
+}
+
+.ocv-cell-city {
+  display: block;
+  font-size: 12px;
+  color: var(--ocv-muted);
+}
+
+.ocv-matrix-cell-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: #e6f7f1;
+  color: var(--ocv-teal);
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.ocv-matrix-cell-btn:hover {
+  transform: scale(1.08);
+  background: #cceee3;
+}
+
+.ocv-matrix-ind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.ocv-matrix-ind.is-pending {
+  background: #fff4df;
+  color: #b45309;
+}
+
+.ocv-matrix-ind.is-unsupported {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.ocv-dash {
+  color: var(--ocv-muted);
+}
+
+.ocv-view-cov-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ocv-border);
+  background: #ffffff;
+  color: var(--ocv-teal);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ocv-view-cov-btn:hover {
+  background: var(--ocv-mint);
+  border-color: var(--ocv-teal);
+}
+
+/* Mobile Expandable Matrix */
+.ocv-mobile-matrix {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 9px;
+}
+
+.ocv-mob-row {
+  border: 1px solid var(--ocv-border);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.ocv-mob-row-head {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 0;
+  background: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ocv-mob-row-head strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ocv-ink);
+}
+
+.ocv-mob-row-head small {
+  display: block;
+  font-size: 12px;
+  color: var(--ocv-muted);
+}
+
+.ocv-mob-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ocv-mob-row-body {
+  padding: 0 14px 14px;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid #edf3f2;
+  background: #fafcfb;
+}
+
+.ocv-mob-cats {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ocv-mob-cats li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ocv-ink);
+}
+
+/* 7. Technician Eligibility Drawer */
+.ocv-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ocv-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  background: rgba(11, 48, 46, 0.38);
+  cursor: pointer;
+}
+
+.ocv-drawer-panel {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100vw);
+  height: 100%;
+  background: #f5f9f8;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 32px rgba(11, 48, 46, 0.16);
+}
+
+.ocv-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--ocv-border);
+}
+
+.ocv-drawer-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ocv-ink);
+}
+
+.ocv-drawer-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--ocv-muted);
+}
+
+.ocv-drawer-close {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--ocv-border);
+  background: #ffffff;
+  color: var(--ocv-ink);
+  cursor: pointer;
+}
+
+.ocv-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.ocv-privacy-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ocv-mint);
+  border: 1px solid var(--ocv-border);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ocv-muted);
+}
+
+.ocv-tech-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ocv-tech-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid var(--ocv-border);
+}
+
+.ocv-tech-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--ocv-mint);
+  color: var(--ocv-teal);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ocv-tech-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ocv-tech-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ocv-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.ocv-skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ocv-skill-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ocv-teal);
+  background: var(--ocv-mint);
+  border: 1px solid #cce7e0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .ocv-explorer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ocv-search-bar {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .ocv-search-divider {
+    display: none;
+  }
+
+  .ocv-check-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .ocv-banner {
+    padding: 20px 18px;
+  }
+
+  /* Prioritise product availability over map on mobile */
+  .ocv-explorer-grid {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .ocv-mob-collapse-btn {
+    display: inline-flex;
+  }
+
+  .ocv-map-body {
+    display: none;
+  }
+
+  .ocv-map-body.is-mob-open {
+    display: grid;
+  }
+
+  .ocv-matrix-wrap {
+    display: none;
+  }
+
+  .ocv-mobile-matrix {
+    display: grid;
+  }
+
+  .ocv-cat-row {
+    flex-wrap: wrap;
+  }
+
+  .ocv-row-book-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 375px) {
+  .ocv-metrics-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .oem-coverage *,
+  .ocv-drawer-layer * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

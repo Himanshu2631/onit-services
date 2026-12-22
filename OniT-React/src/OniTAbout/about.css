@@ -1,0 +1,1094 @@
+.oni-experience {
+  font-size: 16px;
+  line-height: 1.52;
+  color: #101c1c;
+  --ota-teal: var(--color-brand, #006d61);
+  --ota-line: #dbe6e4;
+  --ota-mint: #f2faf8;
+  --ota-mint-soft: #eef9f6;
+}
+
+.oni-experience * {
+  box-sizing: border-box;
+}
+
+.oni-experience .ota-wrap {
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+}
+
+.oni-experience .ota-caps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ota-teal);
+}
+
+.oni-experience .ota-caps::before {
+  content: '';
+  width: 26px;
+  height: 2px;
+  background: currentColor;
+}
+
+.oni-experience .ota-t {
+  color: var(--ota-teal);
+}
+
+.oni-experience .ota-section-white {
+  background: #ffffff;
+  padding: clamp(44px, 5vw, 72px) 0;
+}
+
+.oni-experience .ota-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.52fr);
+  gap: clamp(32px, 4.5vw, 64px);
+  align-items: center;
+}
+
+.oni-experience .ota-split h1,
+.oni-experience .ota-people h2 {
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: #101c1c;
+  margin: 12px 0 24px;
+}
+
+/* Accordion */
+.oni-experience .ota-entry {
+  border-top: 1px solid var(--ota-line);
+}
+
+.oni-experience .ota-entry:last-child {
+  border-bottom: 1px solid var(--ota-line);
+}
+
+.oni-experience .ota-entry.ota-open {
+  border-top: 2px solid var(--ota-teal);
+}
+
+.oni-experience .ota-control {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  min-height: 52px;
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #101c1c;
+  transition: color 180ms ease;
+}
+
+.oni-experience .ota-control small {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #5c726f;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.oni-experience .ota-control svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.oni-experience .ota-control:hover,
+.oni-experience .ota-control[aria-expanded='true'],
+.oni-experience .ota-control[aria-expanded='true'] small {
+  color: var(--ota-teal);
+}
+
+.oni-experience .ota-control:focus-visible,
+.oni-experience .ota-action:focus-visible,
+.oni-experience .ota-overlay button:focus-visible,
+.oni-experience .ota-tabs button:focus-visible,
+.oni-experience .ota-panel button:focus-visible,
+.oni-experience .ota-explore-link:focus-visible {
+  outline: 2px solid var(--ota-teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.oni-experience .ota-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.oni-experience .ota-detail>div {
+  overflow: hidden;
+}
+
+.oni-experience .ota-open .ota-detail {
+  grid-template-rows: 1fr;
+}
+
+.oni-experience .ota-detail p {
+  margin: 0 0 0 32px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #496360;
+  max-width: 48ch;
+}
+
+.oni-experience .ota-action {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  margin: 12px 0 20px 32px;
+  padding: 0;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ota-teal);
+  cursor: pointer;
+}
+
+.oni-experience .ota-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.oni-experience .ota-mobile-img {
+  display: none;
+}
+
+/* Desktop Dynamic Photo Stage */
+.oni-experience .ota-photo {
+  position: relative;
+  height: 460px;
+  border-radius: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #eaf3f1;
+}
+
+.oni-experience .ota-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 350ms ease;
+  display: block;
+}
+
+.oni-experience .ota-photo img.ota-on {
+  opacity: 1;
+}
+
+.oni-experience .ota-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 64px 24px 20px;
+  background: linear-gradient(transparent, rgba(9, 45, 43, 0.78));
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.oni-experience .ota-overlay small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.oni-experience .ota-overlay strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.oni-experience .ota-overlay-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.oni-experience .ota-overlay button {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(9, 45, 43, 0.35);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.oni-experience .ota-overlay button:hover {
+  background: var(--ota-teal);
+  border-color: var(--ota-teal);
+}
+
+/* Who We Serve Section */
+.oni-experience .ota-people {
+  background: var(--ota-mint);
+  padding: clamp(48px, 5.5vw, 76px) 0;
+  scroll-margin-top: 88px;
+}
+
+.oni-experience .ota-people .ota-caps {
+  justify-content: center;
+}
+
+.oni-experience .ota-people .ota-caps::before {
+  display: none;
+}
+
+.oni-experience .ota-people h2 {
+  text-align: center;
+}
+
+.oni-experience .ota-tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #d4e8e3;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.oni-experience .ota-tabs button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1f3232;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.oni-experience .ota-tabs button[aria-selected='true'] {
+  background: var(--ota-teal);
+  color: #ffffff;
+}
+
+.oni-experience .ota-tabs button:hover:not([aria-selected='true']) {
+  background: var(--ota-mint-soft);
+  color: #101c1c;
+}
+
+.oni-experience .ota-demo {
+  margin: 36px auto 0;
+  max-width: 1060px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: center;
+}
+
+.oni-experience .ota-demo h3 {
+  font-size: clamp(24px, 2.5vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: #101c1c;
+  margin: 0;
+}
+
+.oni-experience .ota-role-desc {
+  margin: 14px 0 18px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #496360;
+}
+
+.oni-experience .ota-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 9px 0;
+  font-size: 15px;
+  color: #1f3232;
+}
+
+.oni-experience .ota-item svg {
+  color: var(--ota-teal);
+  flex-shrink: 0;
+}
+
+.oni-experience .ota-explore-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  min-height: 40px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ota-teal);
+  text-decoration: none;
+}
+
+.oni-experience .ota-explore-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Miniature Interactive Dashboard Card */
+.oni-experience .ota-panel {
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #d3e9e4;
+  box-shadow: 0 14px 40px rgba(8, 72, 61, 0.05);
+  padding: 24px;
+  min-width: 0;
+}
+
+.oni-experience .ota-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.oni-experience .ota-top {
+  border-bottom: 1px solid var(--ota-line);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.oni-experience .ota-top b {
+  font-size: 17px;
+  color: #101c1c;
+}
+
+.oni-experience .ota-sample {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--ota-mint-soft);
+  color: var(--ota-teal);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.oni-experience .ota-status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: #eef4f3;
+  color: #354c4c;
+  white-space: nowrap;
+}
+
+.oni-experience .ota-status-pill.is-in {
+  background: #e6f6ee;
+  color: #0b6647;
+}
+
+.oni-experience .ota-status-pill.is-out {
+  background: #fdf0ee;
+  color: #9e2d21;
+}
+
+.oni-experience .ota-status-pill.is-pending {
+  background: #fef6e4;
+  color: #8a5600;
+}
+
+.oni-experience .ota-panel small {
+  display: block;
+  font-size: 13px;
+  color: #5c726f;
+  margin-top: 2px;
+}
+
+.oni-experience .ota-panel h4 {
+  margin: 6px 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #101c1c;
+}
+
+.oni-experience .ota-meter {
+  display: flex;
+  gap: 5px;
+  margin: 20px 0 12px;
+}
+
+.oni-experience .ota-meter i {
+  display: block;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #e4eeeb;
+  transition: background-color 200ms ease;
+}
+
+.oni-experience .ota-meter i.ota-done {
+  background: var(--ota-teal);
+}
+
+.oni-experience .ota-meter-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: #5c726f;
+  margin-bottom: 12px;
+}
+
+.oni-experience .ota-meter-labels span.is-current {
+  color: var(--ota-teal);
+  font-weight: 700;
+}
+
+.oni-experience .ota-hint {
+  background: #f3f8f7;
+  border-radius: 12px;
+  margin: 12px 0;
+  padding: 13px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #263939;
+}
+
+.oni-experience .ota-actions {
+  margin-top: 16px;
+}
+
+.oni-experience .ota-solid {
+  appearance: none;
+  border: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--ota-teal);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.oni-experience .ota-solid:hover {
+  background: #00584e;
+}
+
+.oni-experience .ota-solid.is-offline {
+  background: #4e6362;
+}
+
+.oni-experience .ota-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ota-teal);
+  cursor: pointer;
+}
+
+.oni-experience .ota-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.oni-experience .ota-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.oni-experience .ota-choices button {
+  appearance: none;
+  border: 1px solid var(--ota-line);
+  background: #ffffff;
+  color: #354c4c;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.oni-experience .ota-choices button[aria-pressed='true'] {
+  background: var(--ota-mint-soft);
+  color: var(--ota-teal);
+  border-color: var(--ota-teal);
+}
+
+.oni-experience .ota-invoice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid #e4eeec;
+  font-size: 13px;
+  color: #496360;
+}
+
+.oni-experience .ota-invoice-row strong {
+  color: #101c1c;
+}
+
+.oni-experience .ota-invoice-row .is-overdue {
+  color: #9e2d21;
+  font-weight: 700;
+}
+
+.oni-experience .ota-anim {
+  animation: otaReveal 240ms ease-out;
+}
+
+@keyframes otaReveal {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Our Story Timeline & 2x2 Snapshot */
+.os-band {
+  background: #ffffff;
+  padding: clamp(48px, 5.5vw, 64px) 0;
+  border-top: 1px solid #e1ebea;
+}
+
+.os-grid {
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: clamp(36px, 4.8vw, 64px);
+  align-items: center;
+}
+
+.os-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-brand, #006d61);
+}
+
+.os-heading {
+  margin: 10px 0 28px;
+  font-size: clamp(28px, 3.3vw, 42px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: #101c1c;
+}
+
+.os-heading span {
+  display: block;
+  color: var(--color-brand, #006d61);
+}
+
+.os-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+  position: relative;
+  display: grid;
+  gap: 24px;
+}
+
+.os-timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 9px;
+  bottom: 9px;
+  width: 1.5px;
+  background: #cfe2de;
+}
+
+.os-milestone {
+  position: relative;
+  transition: opacity 300ms ease var(--os-delay, 0ms), transform 300ms ease var(--os-delay, 0ms);
+}
+
+.os-timeline.is-pending .os-milestone {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.os-timeline.is-revealed .os-milestone {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.os-dot {
+  position: absolute;
+  left: -26px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-brand, #006d61);
+  box-shadow: 0 0 0 4px #e5f5f2;
+}
+
+.os-m-title {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #101c1c;
+}
+
+.os-m-body {
+  margin: 5px 0 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #496360;
+  max-width: 56ch;
+}
+
+.os-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 22px;
+  padding-left: 26px;
+}
+
+.os-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-brand, #006d61);
+  text-decoration: none;
+}
+
+.os-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.os-links a:focus-visible {
+  outline: 2px solid var(--color-brand, #006d61);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* OniT at a Glance 2x2 Snapshot Card */
+.os-glance {
+  background: #f1faf8;
+  border: 1px solid #dceae7;
+  border-radius: 20px;
+  padding: 28px 32px;
+}
+
+.os-glance-heading {
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-brand, #006d61);
+}
+
+.os-glance-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.os-glance-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 16px;
+}
+
+.os-glance-cell:nth-child(odd) {
+  padding-left: 0;
+  border-right: 1px solid #d5e5e2;
+}
+
+.os-glance-cell:nth-child(even) {
+  padding-right: 0;
+}
+
+.os-glance-cell:nth-child(1),
+.os-glance-cell:nth-child(2) {
+  padding-top: 6px;
+  border-bottom: 1px solid #d5e5e2;
+}
+
+.os-glance-cell:nth-child(3),
+.os-glance-cell:nth-child(4) {
+  padding-bottom: 6px;
+}
+
+.os-glance-icon {
+  color: var(--color-brand, #006d61);
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.os-glance-val {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #101c1c;
+  white-space: nowrap;
+}
+
+.os-glance-val.is-location {
+  font-size: clamp(22px, 2.1vw, 27px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.os-glance-label {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #496360;
+}
+
+.os-glance-foot {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #d5e5e2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b403e;
+}
+
+.os-glance-foot-icon {
+  color: var(--color-brand, #006d61);
+  flex-shrink: 0;
+}
+
+/* Why Choose OniT — Compact Editorial 35/65 Layout */
+.wc-band {
+  background: #ffffff;
+  padding: clamp(48px, 5vw, 68px) 0;
+}
+
+.wc-grid-shell {
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(32px, 4.8vw, 64px);
+  align-items: start;
+}
+
+.wc-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-brand, #006d61);
+}
+
+.wc-heading {
+  margin: 10px 0 14px;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: #101c1c;
+}
+
+.wc-heading span {
+  display: block;
+  color: var(--color-brand, #006d61);
+}
+
+.wc-sub {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: #496360;
+  max-width: 38ch;
+}
+
+.wc-cta {
+  width: fit-content;
+  margin-top: 22px;
+  min-height: 44px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+}
+
+.wc-item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 13px;
+  transition: opacity 280ms ease var(--wc-delay, 0ms), transform 280ms ease var(--wc-delay, 0ms);
+}
+
+.wc-list.is-pending .wc-item {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.wc-list.is-revealed .wc-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.wc-icon-ring {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: #eaf6f3;
+  color: var(--color-brand, #006d61);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.wc-copy {
+  min-width: 0;
+}
+
+.wc-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #101c1c;
+}
+
+.wc-body {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.52;
+  color: #496360;
+}
+
+/* Responsive */
+@media (max-width: 1023px) {
+  .os-heading {
+    font-size: clamp(32px, 4vw, 36px);
+  }
+
+  .wc-grid-shell {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .wc-sub {
+    max-width: 56ch;
+  }
+}
+
+@media (max-width: 900px) {
+  .os-grid,
+  .oni-experience .ota-split,
+  .oni-experience .ota-demo {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .oni-experience .ota-photo {
+    display: none;
+  }
+
+  .oni-experience .ota-open .ota-detail .ota-mobile-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.55;
+    object-fit: cover;
+    border-radius: 14px;
+    margin: 4px 0 14px;
+  }
+
+  .oni-experience .ota-detail p,
+  .oni-experience .ota-action {
+    margin-left: 0;
+  }
+
+  .oni-experience .ota-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .oni-experience .ota-tabs button {
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+
+  .oni-experience .ota-panel {
+    padding: 18px;
+  }
+
+  .oni-experience .ota-meter-labels {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .os-heading {
+    font-size: clamp(28px, 7.2vw, 32px);
+    margin-bottom: 22px;
+  }
+
+  .os-glance {
+    padding: 22px 20px;
+  }
+
+  .os-glance-cell {
+    padding: 14px 12px;
+  }
+
+  .os-glance-val {
+    font-size: 26px;
+  }
+
+  .os-glance-val.is-location {
+    font-size: 21px;
+  }
+
+  .os-links {
+    padding-left: 0;
+  }
+
+  .wc-heading {
+    font-size: clamp(30px, 7.5vw, 34px);
+  }
+
+  .wc-list {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 479px) {
+  .os-grid,
+  .wc-grid-shell,
+  .oni-experience .ota-wrap {
+    width: min(100% - 32px, 1180px);
+  }
+}
+
+@media (max-width: 359px) {
+  .os-glance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .os-glance-cell,
+  .os-glance-cell:nth-child(odd),
+  .os-glance-cell:nth-child(even) {
+    padding: 14px 0;
+    border-right: 0;
+    border-bottom: 1px solid #d5e5e2;
+  }
+
+  .os-glance-cell:first-child {
+    padding-top: 4px;
+  }
+
+  .os-glance-cell:last-child {
+    padding-bottom: 4px;
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oni-experience *,
+  .os-band *,
+  .wc-band * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .os-timeline.is-pending .os-milestone,
+  .wc-list.is-pending .wc-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,1449 @@
+/* Strictly scoped styles for OEM & Manufacturer TAT Monitoring (.oem-tat*, .otat-*) */
+.oem-tat,
+.otat-drawer-layer {
+  --otat-bg: #f5f9f8;
+  --otat-teal: var(--color-brand, #00766c);
+  --otat-dark: #0b302e;
+  --otat-ink: #102b2b;
+  --otat-muted: #526460;
+  --otat-mint: #effaf7;
+  --otat-border: #dce8e5;
+  color: var(--otat-ink);
+}
+
+.oem-tat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+.oem-tat *,
+.otat-drawer-layer * {
+  box-sizing: border-box;
+}
+
+/* 1. Page Header */
+.otat-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+
+.otat-head-copy {
+  min-width: 0;
+}
+
+.otat-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otat-page-title {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 35px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--otat-ink);
+}
+
+.otat-info-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.otat-info-btn:hover,
+.otat-info-btn[aria-expanded='true'] {
+  color: var(--otat-teal);
+  border-color: var(--otat-teal);
+  background: var(--otat-mint);
+}
+
+.otat-page-subtitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--otat-muted);
+  max-width: 62ch;
+}
+
+.otat-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.otat-threshold-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--otat-muted);
+}
+
+.otat-threshold-select {
+  border: 0;
+  background: transparent;
+  color: var(--otat-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.otat-threshold-select:focus {
+  outline: none;
+}
+
+.otat-targets-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--otat-teal);
+  background: #ffffff;
+  color: var(--otat-teal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.otat-targets-btn:hover {
+  background: var(--otat-mint);
+}
+
+.otat-info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--otat-mint);
+  border: 1px solid var(--otat-border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--otat-muted);
+}
+
+.otat-info-banner svg {
+  color: var(--otat-teal);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.otat-info-banner p {
+  margin: 0;
+}
+
+/* 2. Interactive Performance Cards */
+.otat-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.otat-kpi-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 124px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.otat-kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(16, 43, 43, 0.06);
+}
+
+.otat-kpi-card.is-teal {
+  background: #eaf8f5;
+  border-color: #cbeae3;
+  --otat-accent: #00766c;
+}
+
+.otat-kpi-card.is-amber {
+  background: #fff5e6;
+  border-color: #f3ddbb;
+  --otat-accent: #b45309;
+}
+
+.otat-kpi-card.is-red {
+  background: #fff0f0;
+  border-color: #f5cece;
+  --otat-accent: #c24141;
+}
+
+.otat-kpi-card.is-blue {
+  background: #eef5fc;
+  border-color: #cfe0f5;
+  --otat-accent: #2563a6;
+}
+
+.otat-kpi-card.is-selected {
+  border-color: var(--otat-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--otat-accent) 16%, transparent);
+}
+
+.otat-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.otat-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--otat-accent);
+  box-shadow: 0 2px 6px rgba(16, 43, 43, 0.05);
+}
+
+.otat-kpi-body {
+  display: grid;
+  gap: 2px;
+}
+
+.otat-kpi-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--otat-muted);
+}
+
+.otat-kpi-val {
+  font-size: clamp(28px, 2.5vw, 33px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--otat-ink);
+}
+
+.otat-kpi-sub {
+  font-size: 12.5px;
+  color: var(--otat-muted);
+}
+
+/* 3 & 4. Analytics Row (60% / 40%) */
+.otat-analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.otat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid var(--otat-border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  min-width: 0;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.otat-targets-panel.is-highlighted,
+.otat-targets-panel:focus {
+  outline: none;
+  border-color: var(--otat-teal);
+  box-shadow: 0 0 0 3px rgba(0, 118, 108, 0.14);
+}
+
+.otat-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.otat-panel-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--otat-ink);
+}
+
+.otat-panel-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--otat-muted);
+}
+
+.otat-link-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--otat-teal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.otat-link-btn:hover {
+  text-decoration: underline;
+}
+
+.otat-inline-empty {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f6faf9;
+  border: 1px dashed var(--otat-border);
+  font-size: 13.5px;
+  color: var(--otat-muted);
+  text-align: center;
+}
+
+.otat-health-bar {
+  display: flex;
+  height: 16px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #edf3f2;
+  gap: 2px;
+}
+
+.otat-health-seg {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  height: 100%;
+  cursor: pointer;
+  transition: opacity 160ms ease, width 240ms ease;
+}
+
+.otat-health-seg:hover {
+  opacity: 0.85;
+}
+
+.otat-health-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otat-legend-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--otat-border);
+  background: #fafcfb;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--otat-ink);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.otat-legend-chip:hover {
+  background: var(--otat-mint);
+}
+
+.otat-legend-chip.is-selected {
+  background: var(--otat-mint);
+  border-color: var(--otat-teal);
+}
+
+.otat-legend-chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.otat-leg-label {
+  color: var(--otat-muted);
+}
+
+.otat-legend-chip small {
+  color: var(--otat-muted);
+}
+
+.otat-insight {
+  margin: auto 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4faf8;
+  border: 1px solid var(--otat-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--otat-ink);
+}
+
+.otat-excluded-note {
+  margin: 0;
+  font-size: 12px;
+  color: #9a5400;
+}
+
+/* Resolution targets */
+.otat-demo-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--otat-teal);
+  background: var(--otat-mint);
+  border: 1px solid #c3e2db;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.otat-targets-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.otat-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #f7fbfa;
+  border: 1px solid #e7f0ee;
+  font-size: 13.5px;
+}
+
+.otat-target-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--otat-ink);
+}
+
+.otat-target-name i {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.otat-targets-note {
+  margin: auto 0 0;
+  font-size: 12px;
+  color: var(--otat-muted);
+  line-height: 1.45;
+}
+
+/* 5. Toolbar */
+.otat-toolbar-section {
+  display: grid;
+  gap: 12px;
+}
+
+.otat-toolbar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otat-section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--otat-ink);
+}
+
+.otat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otat-tab-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.otat-tab-btn:hover:not(.is-active) {
+  background: var(--otat-mint);
+}
+
+.otat-tab-btn.is-active {
+  background: var(--otat-teal);
+  border-color: var(--otat-teal);
+  color: #ffffff;
+}
+
+.otat-tab-count {
+  font-size: 12px;
+  opacity: 0.86;
+}
+
+.otat-controls-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid var(--otat-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.otat-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.otat-search-wrap svg {
+  position: absolute;
+  left: 12px;
+  color: var(--otat-muted);
+  pointer-events: none;
+}
+
+.otat-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 32px 0 36px;
+  border-radius: 10px;
+  border: 1px solid #cbdcd9;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--otat-ink);
+}
+
+.otat-search-input:focus {
+  outline: none;
+  border-color: var(--otat-teal);
+  box-shadow: 0 0 0 3px rgba(0, 118, 108, 0.14);
+}
+
+.otat-search-clear {
+  position: absolute;
+  right: 6px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--otat-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.otat-filter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.otat-field {
+  display: grid;
+  gap: 4px;
+}
+
+.otat-field > span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--otat-muted);
+}
+
+.otat-select {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid #cbdcd9;
+  background: #ffffff;
+  color: var(--otat-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.otat-clear-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--otat-teal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.otat-clear-btn:hover {
+  background: var(--otat-mint);
+}
+
+/* 6. Monitoring Table */
+.otat-table-card {
+  background: #ffffff;
+  border: 1px solid var(--otat-border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.otat-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.otat-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 840px;
+}
+
+.otat-table thead th {
+  text-align: left;
+  padding: 12px 14px;
+  background: #f6faf9;
+  border-bottom: 1px solid var(--otat-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--otat-muted);
+  white-space: nowrap;
+}
+
+.otat-table thead th.is-num,
+.otat-table tbody td.is-num {
+  text-align: right;
+}
+
+.otat-table thead th.is-action,
+.otat-table tbody td.is-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.otat-table-row {
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.otat-table-row:hover {
+  background: #f5fbf9;
+}
+
+.otat-table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #edf3f2;
+  font-size: 13.5px;
+  color: var(--otat-ink);
+  vertical-align: middle;
+}
+
+.otat-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.otat-ticket-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.otat-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #f4faf8;
+  border: 1px solid #e3eeec;
+  flex-shrink: 0;
+}
+
+.otat-thumb.is-lg {
+  width: 44px;
+  height: 44px;
+}
+
+.otat-thumb-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.otat-thumb-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--otat-teal);
+}
+
+.otat-ref {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--otat-ink);
+}
+
+.otat-model {
+  display: block;
+  font-size: 12px;
+  color: var(--otat-muted);
+}
+
+.otat-tech-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otat-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--otat-mint);
+  color: var(--otat-teal);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.otat-avatar.is-lg {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+
+.otat-tech-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--otat-ink);
+}
+
+.otat-unassigned {
+  font-size: 12.5px;
+  color: var(--otat-muted);
+  font-style: italic;
+}
+
+.otat-prio {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.otat-prio.is-urgent {
+  background: #fdeaea;
+  color: #a61b1b;
+}
+
+.otat-prio.is-high {
+  background: #fff4df;
+  color: #9a5400;
+}
+
+.otat-prio.is-medium {
+  background: #ebf3fc;
+  color: #1d4e89;
+}
+
+.otat-prio.is-low {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.otat-frozen-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #15803d;
+}
+
+/* Progress indicator */
+.otat-prog-wrap {
+  display: grid;
+  gap: 4px;
+  min-width: 118px;
+  max-width: 148px;
+}
+
+.otat-prog-track {
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: #eaf1ef;
+  overflow: hidden;
+}
+
+.otat-prog-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 240ms ease;
+}
+
+.otat-prog-fill.is-on-track,
+.otat-prog-fill.is-completed {
+  background: #00766c;
+}
+
+.otat-prog-fill.is-at-risk {
+  background: #d97706;
+}
+
+.otat-prog-fill.is-overdue {
+  background: #c24141;
+}
+
+.otat-prog-meta {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.otat-prog-meta.is-on-track,
+.otat-prog-meta.is-completed {
+  color: #00766c;
+}
+
+.otat-prog-meta.is-at-risk {
+  color: #b45309;
+}
+
+.otat-prog-meta.is-overdue {
+  color: #c24141;
+}
+
+.otat-outcome {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.otat-outcome.is-overdue {
+  color: #c24141;
+}
+
+.otat-outcome.is-amber {
+  color: #b45309;
+}
+
+.otat-outcome.is-teal {
+  color: #00766c;
+}
+
+.otat-outcome.is-muted {
+  color: var(--otat-muted);
+}
+
+.otat-view-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-teal);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.otat-view-btn:hover {
+  background: var(--otat-mint);
+  border-color: var(--otat-teal);
+}
+
+.otat-dash {
+  color: var(--otat-muted);
+}
+
+.otat-empty-box {
+  padding: 40px 24px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px dashed var(--otat-border);
+  border-radius: 18px;
+}
+
+.otat-empty-box h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--otat-ink);
+}
+
+.otat-empty-box p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--otat-muted);
+}
+
+/* Mobile Compact Cards */
+.otat-mobile-list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  gap: 10px;
+}
+
+.otat-mobile-card {
+  display: grid;
+  gap: 9px;
+  padding: 13px;
+  border-radius: 14px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.otat-mobile-top,
+.otat-mobile-mid,
+.otat-mobile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.otat-mobile-dur {
+  font-size: 12px;
+  color: var(--otat-muted);
+  font-weight: 600;
+}
+
+.otat-mobile-foot {
+  padding-top: 7px;
+  border-top: 1px solid #edf3f2;
+  font-size: 12px;
+}
+
+.otat-mobile-tech {
+  color: var(--otat-muted);
+}
+
+.otat-mobile-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+  color: var(--otat-teal);
+}
+
+/* Pagination */
+.otat-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--otat-border);
+  background: #fafcfb;
+}
+
+.otat-page-info,
+.otat-page-curr {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--otat-muted);
+}
+
+.otat-page-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otat-page-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.otat-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 7. TAT Details Drawer */
+.otat-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.otat-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  background: rgba(11, 48, 46, 0.38);
+  cursor: pointer;
+}
+
+.otat-drawer-panel {
+  position: relative;
+  z-index: 1;
+  width: min(540px, 100vw);
+  height: 100%;
+  background: #f5f9f8;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 32px rgba(11, 48, 46, 0.16);
+}
+
+.otat-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--otat-border);
+}
+
+.otat-drawer-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--otat-ink);
+}
+
+.otat-drawer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.otat-copy-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.otat-copy-btn:hover {
+  color: var(--otat-teal);
+  border-color: var(--otat-teal);
+}
+
+.otat-state-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.otat-state-pill.is-overdue {
+  background: #fdeaea;
+  color: #a61b1b;
+}
+
+.otat-state-pill.is-amber {
+  background: #fff4df;
+  color: #9a5400;
+}
+
+.otat-state-pill.is-teal {
+  background: #e6f7f1;
+  color: #066047;
+}
+
+.otat-state-pill.is-muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.otat-drawer-close {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-ink);
+  cursor: pointer;
+}
+
+.otat-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px 26px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.otat-d-card {
+  background: #ffffff;
+  border: 1px solid var(--otat-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.otat-d-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--otat-muted);
+}
+
+.otat-d-prod,
+.otat-d-tech {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.otat-d-prod strong,
+.otat-d-tech strong {
+  display: block;
+  font-size: 14px;
+  color: var(--otat-ink);
+}
+
+.otat-d-prod small,
+.otat-d-tech small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--otat-muted);
+}
+
+.otat-d-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.otat-d-summary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.otat-d-summary > div {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f6faf9;
+  border: 1px solid #e7f0ee;
+}
+
+.otat-d-summary dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--otat-muted);
+}
+
+.otat-d-summary dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--otat-ink);
+}
+
+.is-overdue-txt {
+  color: #c24141 !important;
+}
+
+.is-amber-txt {
+  color: #b45309 !important;
+}
+
+.is-teal-txt {
+  color: #00766c !important;
+}
+
+.otat-d-deadline {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--otat-muted);
+}
+
+.otat-d-muted {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--otat-muted);
+}
+
+.otat-d-text {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--otat-ink);
+}
+
+.otat-d-parts-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f6faf9;
+  font-size: 12px;
+  color: var(--otat-muted);
+}
+
+.otat-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.otat-tl-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  position: relative;
+}
+
+.otat-tl-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #edf3f2;
+  color: var(--otat-muted);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.otat-tl-step.is-done .otat-tl-dot {
+  background: var(--otat-teal);
+  color: #ffffff;
+}
+
+.otat-tl-step.is-current .otat-tl-dot {
+  background: var(--otat-mint);
+  border: 2px solid var(--otat-teal);
+  color: var(--otat-teal);
+}
+
+.otat-tl-step strong {
+  display: block;
+  font-size: 13px;
+  color: var(--otat-ink);
+}
+
+.otat-tl-step small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--otat-muted);
+}
+
+.otat-d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.otat-d-action-link {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--otat-border);
+  background: #ffffff;
+  color: var(--otat-teal);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.otat-d-action-link:hover {
+  background: var(--otat-mint);
+  border-color: var(--otat-teal);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1100px) {
+  .otat-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .otat-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .otat-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .otat-kpi-card {
+    padding: 14px;
+    min-height: 116px;
+  }
+
+  .otat-table-wrap {
+    display: none;
+  }
+
+  .otat-mobile-list {
+    display: grid;
+  }
+
+  .otat-filter-fields {
+    width: 100%;
+  }
+
+  .otat-field {
+    flex: 1 1 130px;
+  }
+
+  .otat-select {
+    width: 100%;
+  }
+
+  .otat-head-controls {
+    width: 100%;
+  }
+
+  .otat-threshold-wrap {
+    flex: 1;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 375px) {
+  .otat-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .oem-tat *,
+  .otat-drawer-layer * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
