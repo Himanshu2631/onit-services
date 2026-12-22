@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { PlusSquare, RefreshCw, Share, WifiOff, X } from 'lucide-react'
+import { CheckCircle2, PlusSquare, RefreshCw, Share, WifiOff, X } from 'lucide-react'
 import { usePwa } from '../../context/PwaContext'
 import { getInstallGuideContent } from '../../utils/pwa'
 import './pwa.css'
@@ -11,8 +11,10 @@ export default function PwaStatusOverlays() {
     closeInstallGuide,
     isOffline,
     updateAvailable,
+    installSuccess,
     applyUpdate,
     dismissUpdate,
+    dismissInstallSuccess,
   } = usePwa()
   const closeBtnRef = useRef(null)
 
@@ -62,6 +64,21 @@ export default function PwaStatusOverlays() {
             className="pwa-update-dismiss"
             aria-label="Dismiss update notification"
             onClick={dismissUpdate}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {installSuccess && (
+        <div className="pwa-success-toast" role="status" aria-live="polite">
+          <CheckCircle2 size={17} aria-hidden="true" />
+          <span>OniT installed successfully!</span>
+          <button
+            type="button"
+            className="pwa-update-dismiss"
+            aria-label="Dismiss notification"
+            onClick={dismissInstallSuccess}
           >
             <X size={15} aria-hidden="true" />
           </button>

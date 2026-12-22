@@ -4,7 +4,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {
   clearBannerDismissal,
+  clearDeferredInstallPrompt,
   detectPwaPlatform,
+  getDeferredInstallPrompt,
   getInstallActionLabel,
   getInstallGuideContent,
   isBannerDismissed,
@@ -12,6 +14,7 @@ import {
   PWA_DISMISS_STORAGE_KEY,
   PWA_DISMISS_TTL_MS,
   saveBannerDismissal,
+  setDeferredInstallPrompt,
   shouldShowInstallBanner,
 } from '../src/utils/pwa.js'
 
@@ -31,6 +34,25 @@ test('detectPwaPlatform accurately identifies iOS, Android, iPadOS desktop UA, a
   assert.equal(detectPwaPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0), 'desktop')
   assert.equal(detectPwaPlatform('Mozilla/5.0 (Linux; Android 14; Pixel 8)'), 'android')
   assert.equal(detectPwaPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'desktop')
+  assert.equal(
+    detectPwaPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', 0),
+    'safari-desktop',
+  )
+  assert.equal(getInstallActionLabel('safari-desktop'), 'Add to Dock')
+})
+
+test('Deferred install prompt singleton persists and clears cleanly across remounts', () => {
+  const fakeWin = {}
+  const fakeEvent = { prompt: async () => {}, userChoice: Promise.resolve({ outcome: 'accepted' }) }
+  clearDeferredInstallPrompt(fakeWin)
+  assert.equal(getDeferredInstallPrompt(fakeWin), null)
+  setDeferredInstallPrompt(fakeEvent, fakeWin)
+  assert.equal(getDeferredInstallPrompt(fakeWin), fakeEvent)
+  clearDeferredInstallPrompt(fakeWin)
+  assert.equal(getDeferredInstallPrompt(fakeWin), null)
+  // Also verify early inline capture attached to window is picked up immediately
+  const earlyWin = { __onitDeferredInstallPrompt: fakeEvent }
+  assert.equal(getDeferredInstallPrompt(earlyWin), fakeEvent)
 })
 
 test('Install label and instructional steps match platform expectations', () => {

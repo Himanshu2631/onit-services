@@ -20,6 +20,20 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>OniT Services</title>
+    <script>
+      window.__onitDeferredInstallPrompt = null;
+      window.__onitAppInstalled = false;
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        window.__onitDeferredInstallPrompt = event;
+        window.dispatchEvent(new CustomEvent('onit:beforeinstallprompt-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__onitDeferredInstallPrompt = null;
+        window.__onitAppInstalled = true;
+        window.dispatchEvent(new CustomEvent('onit:app-installed'));
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
