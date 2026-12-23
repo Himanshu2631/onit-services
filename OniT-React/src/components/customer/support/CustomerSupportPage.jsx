@@ -53,7 +53,7 @@ const STATUS_TABS = [
   { id: 'resolved', label: 'Resolved' },
 ]
 
-export default function CustomerSupportPage({ initialJobId = '' }) {
+export default function CustomerSupportPage({ initialJobId = '', initialStatus = '' }) {
   const { session, state, selectors, actions, open } = usePlatform()
   const toastTimerRef = useRef(null)
   const pendingSaveRef = useRef(null)
@@ -67,7 +67,10 @@ export default function CustomerSupportPage({ initialJobId = '' }) {
   const [drawerJobId, setDrawerJobId] = useState('')
   const [repeatOpen, setRepeatOpen] = useState(false)
   const [selectedComplaintId, setSelectedComplaintId] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const validInitialStatus = ['all', 'open', 'investigating', 'resolved'].includes(initialStatus)
+    ? initialStatus
+    : 'all'
+  const [statusFilter, setStatusFilter] = useState(validInitialStatus)
   const [search, setSearch] = useState('')
   const [faqOpenKey, setFaqOpenKey] = useState(CUSTOMER_SUPPORT_FAQS[0].key)
   const [toast, setToast] = useState('')
@@ -77,9 +80,16 @@ export default function CustomerSupportPage({ initialJobId = '' }) {
     setDrawerOpen(false)
     setRepeatOpen(false)
     setSelectedComplaintId('')
-    setStatusFilter('all')
+    setStatusFilter(validInitialStatus)
     setSearch('')
   }, [customerId])
+
+  // Sync statusFilter if navigating via ?status=open
+  useEffect(() => {
+    if (['all', 'open', 'investigating', 'resolved'].includes(initialStatus)) {
+      setStatusFilter(initialStatus)
+    }
+  }, [initialStatus])
 
   // Open drawer with preselected booking when arriving via /customer/support?jobId=...
   useEffect(() => {

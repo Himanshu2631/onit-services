@@ -84,7 +84,8 @@ function CustomerTrackView() {
 function CustomerSupportView() {
   const [searchParams] = useSearchParams()
   const initialJobId = searchParams.get('jobId') || ''
-  return <CustomerSupportPage initialJobId={initialJobId} />
+  const initialStatus = searchParams.get('status') || ''
+  return <CustomerSupportPage initialJobId={initialJobId} initialStatus={initialStatus} />
 }
 
 function getInitials(fullName) {

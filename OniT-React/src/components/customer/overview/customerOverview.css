@@ -65,61 +65,67 @@ button:hover .co-cta-arrow {
 .co-stat-card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 114px;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 122px;
   padding: 18px 20px;
   border-radius: 16px;
-  border: 1px solid transparent;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.04);
   text-decoration: none;
   color: var(--co-ink);
   transition:
-    transform 190ms ease,
-    box-shadow 190ms ease,
-    border-color 190ms ease,
-    background-color 190ms ease;
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 .co-stat-card.is-active {
-  background: #eaf8f5;
-  border-color: #cdebe4;
-  --co-stat-accent: #00766c;
+  border-color: #cbe8e2;
+  --co-stat-accent: #00685f;
+  --co-stat-icon-bg: #e4f7f3;
+  --co-stat-hover-border: #6cc4b8;
 }
 
 .co-stat-card.is-completed {
-  background: #eef5fc;
-  border-color: #d0e2f5;
-  --co-stat-accent: #2563a6;
+  border-color: #cfe0fa;
+  --co-stat-accent: #1d4ed8;
+  --co-stat-icon-bg: #eaf2fe;
+  --co-stat-hover-border: #8ab4f8;
 }
 
 .co-stat-card.is-complaints {
-  background: #fff3ea;
-  border-color: #f4d8c1;
+  border-color: #f6d7bf;
   --co-stat-accent: #b45309;
+  --co-stat-icon-bg: #fff1e6;
+  --co-stat-hover-border: #eba870;
 }
 
 .co-stat-card.is-reviews {
-  background: #fff8e6;
-  border-color: #f0e0b2;
-  --co-stat-accent: #a16207;
+  border-color: #f2dfac;
+  --co-stat-accent: #92400e;
+  --co-stat-icon-bg: #fef6dd;
+  --co-stat-hover-border: #e5be5c;
 }
 
-/* Muted colour treatments for zero-count warning cards */
+/* Calm neutral styling when count is zero (removes unnecessary warning emphasis) */
 .co-stat-card.is-zero-muted {
-  background: #f6f8f7;
-  border-color: #e1e9e7;
-  --co-stat-accent: #687b77;
+  border-color: #dde6e4;
+  --co-stat-accent: #475d59;
+  --co-stat-icon-bg: #f1f5f4;
+  --co-stat-hover-border: #9cb2ae;
 }
 
 .co-stat-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(16, 43, 43, 0.08);
-  border-color: var(--co-stat-accent);
+  border-color: var(--co-stat-hover-border, var(--co-stat-accent));
 }
 
 .co-stat-card:hover .co-stat-card-arrow {
-  transform: translate(2px, -2px);
-  opacity: 1;
+  transform: translateX(3px);
 }
 
 .co-stat-card:focus-visible {
@@ -127,44 +133,60 @@ button:hover .co-cta-arrow {
   outline-offset: 2px;
 }
 
-.co-stat-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .co-stat-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--co-stat-icon-bg, #effaf7);
   color: var(--co-stat-accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
-.co-stat-card-arrow {
-  color: var(--co-stat-accent);
-  opacity: 0.65;
-  transition: transform 190ms ease, opacity 190ms ease;
+.co-stat-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .co-stat-card-val {
-  margin-top: 10px;
-  font-size: clamp(28px, 2.5vw, 33px);
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.025em;
-  color: var(--co-ink);
+  color: #102b2b;
 }
 
 .co-stat-card.is-zero-muted .co-stat-card-val {
-  color: #526460;
+  color: #4d605c;
 }
 
 .co-stat-card-label {
   margin-top: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #3f5551;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #364b47;
+  overflow-wrap: anywhere;
+}
+
+.co-stat-card-action {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--co-stat-accent);
+}
+
+.co-stat-card-arrow {
+  transition: transform 180ms ease;
+  flex-shrink: 0;
 }
 
 /* 3. Two-Column Dashboard Layout (62% / 38%) */
@@ -1452,8 +1474,30 @@ button:hover .co-cta-arrow {
   }
 
   .co-stat-card {
-    min-height: 100px;
-    padding: 15px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 120px;
+    padding: 16px;
+  }
+
+  .co-stat-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .co-stat-card-val {
+    font-size: 26px;
+  }
+
+  .co-stat-card-label {
+    font-size: 13.5px;
+  }
+
+  .co-stat-card-action {
+    margin-top: 6px;
+    font-size: 12.5px;
   }
 
   /* Exact mobile stacking order:
@@ -1648,7 +1692,8 @@ button:hover .co-cta-arrow {
     animation-iteration-count: 1 !important;
   }
 
-  .co-stat-card:hover {
+  .co-stat-card:hover,
+  .co-stat-card:hover .co-stat-card-arrow {
     transform: none;
   }
 }

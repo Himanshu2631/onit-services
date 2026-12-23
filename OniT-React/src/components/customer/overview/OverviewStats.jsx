@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
-  ArrowUpRight,
+  ArrowRight,
   CalendarClock,
   CircleCheck,
   MessageSquareWarning,
@@ -16,33 +16,37 @@ export default function OverviewStats({ metrics }) {
   const cards = [
     {
       id: 'active',
-      label: 'Active bookings',
+      label: activeCount === 0 ? 'No active bookings' : 'Active bookings',
+      actionLabel: activeCount === 0 ? 'Book a service' : 'Track bookings',
       value: activeCount,
-      to: '/customer/bookings?tab=active',
+      to: activeCount === 0 ? '/services' : '/customer/bookings?tab=active',
       Icon: CalendarClock,
-      muted: false,
+      muted: activeCount === 0,
     },
     {
       id: 'completed',
-      label: 'Completed services',
+      label: completedCount === 0 ? 'No completed services' : 'Completed services',
+      actionLabel: completedCount === 0 ? 'View bookings' : 'View history',
       value: completedCount,
-      to: '/customer/bookings?tab=completed',
+      to: completedCount === 0 ? '/customer/bookings' : '/customer/bookings?tab=completed',
       Icon: CircleCheck,
-      muted: false,
+      muted: completedCount === 0,
     },
     {
       id: 'complaints',
-      label: 'Open complaints',
+      label: complaintCount === 0 ? 'No open complaints' : 'Open complaints',
+      actionLabel: complaintCount === 0 ? 'Get support' : 'View complaints',
       value: complaintCount,
-      to: '/customer/support',
+      to: complaintCount === 0 ? '/customer/support' : '/customer/support?status=open',
       Icon: MessageSquareWarning,
       muted: complaintCount === 0,
     },
     {
       id: 'reviews',
-      label: 'Pending reviews',
+      label: reviewCount === 0 ? 'No pending reviews' : 'Pending reviews',
+      actionLabel: reviewCount === 0 ? 'View reviews' : 'Write review',
       value: reviewCount,
-      to: '/customer/reviews',
+      to: reviewCount === 0 ? '/customer/reviews' : '/customer/reviews#pending-reviews-heading',
       Icon: Star,
       muted: reviewCount === 0,
     },
@@ -50,25 +54,29 @@ export default function OverviewStats({ metrics }) {
 
   return (
     <nav className="co-stats-grid" aria-label="Booking summary statistics">
-      {cards.map(({ id, label, value, to, Icon, muted }) => (
+      {cards.map(({ id, label, actionLabel, value, to, Icon, muted }) => (
         <Link
           key={id}
           to={to}
           className={`co-stat-card is-${id}${muted ? ' is-zero-muted' : ''}`}
         >
-          <span className="co-stat-card-top">
-            <span className="co-stat-card-icon" aria-hidden="true">
-              <Icon size={20} strokeWidth={2} />
-            </span>
-            <ArrowUpRight
-              size={17}
-              strokeWidth={2}
-              className="co-stat-card-arrow"
-              aria-hidden="true"
-            />
+          <span className="co-stat-card-icon" aria-hidden="true">
+            <Icon size={23} strokeWidth={2} />
           </span>
-          <strong className="co-stat-card-val tabular-nums">{value}</strong>
-          <span className="co-stat-card-label">{label}</span>
+
+          <span className="co-stat-card-body">
+            <strong className="co-stat-card-val tabular-nums">{value}</strong>
+            <span className="co-stat-card-label">{label}</span>
+            <span className="co-stat-card-action">
+              <span>{actionLabel}</span>
+              <ArrowRight
+                size={14}
+                strokeWidth={2.2}
+                className="co-stat-card-arrow"
+                aria-hidden="true"
+              />
+            </span>
+          </span>
         </Link>
       ))}
     </nav>
