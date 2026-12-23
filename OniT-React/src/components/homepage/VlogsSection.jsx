@@ -330,8 +330,7 @@ export default function VlogsSection({ compact = false, items = VLOG_ITEMS }) {
             </div>
 
             <p className="vg-side-note">
-              Independent prototype walkthroughs using sample data. Approved company videos can be
-              configured in <code>src/data/company.js</code>.
+              Independent prototype walkthroughs using sample data for demonstration.
             </p>
           </aside>
         </div>

@@ -2,7 +2,7 @@
 // Reuses existing catalog, initials, and KYC progress definitions.
 // Strictly isolates private fields from the customer-facing preview.
 
-import { getServiceById } from '../data/catalog.js'
+import { filterSupportedServiceIds, getServiceById } from '../data/catalog.js'
 import { getPersonInitials } from './clientProfile.js'
 import { computeKycProgress, KYC_DOC_SLOTS } from './providerAnalytics.js'
 
@@ -47,19 +47,26 @@ export function getProviderServiceAreas(provider, pincodeCoverage = []) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function getProviderSpecialisation(provider) {
-  const skills = Array.isArray(provider?.skills) ? provider.skills : []
-  const primaryId = provider?.primarySkill || skills[0] || ''
+  const skills = filterSupportedServiceIds(provider?.skills)
+  const primaryId =
+    provider?.primarySkill && skills.includes(provider.primarySkill)
+      ? provider.primarySkill
+      : skills[0] || ''
   if (!primaryId) return 'Service Professional'
   const svcName = getServiceById(primaryId)?.name
   return svcName ? `${svcName} Specialist` : 'Service Professional'
 }
 
 export function getProviderSkillNames(provider) {
-  const skills = Array.isArray(provider?.skills) ? provider.skills : []
+  const skills = filterSupportedServiceIds(provider?.skills)
+  const primaryId =
+    provider?.primarySkill && skills.includes(provider.primarySkill)
+      ? provider.primarySkill
+      : skills[0]
   return skills.map((id) => ({
     id,
     name: getServiceById(id)?.name || id,
-    isPrimary: id === (provider?.primarySkill || skills[0]),
+    isPrimary: id === primaryId,
   }))
 }
 

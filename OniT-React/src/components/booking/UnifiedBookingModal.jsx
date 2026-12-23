@@ -27,7 +27,7 @@ import {
 } from '../../data/catalog'
 import { classifyService } from '../../utils/classifier'
 import { checkProviderEligibility } from '../../utils/dispatch'
-import { cleanMobile, validateIndianMobile } from '../../utils/auth'
+import { cleanMobile, formatIndianMobile, validateIndianMobile } from '../../utils/auth'
 import { usePlatform } from '../../context/AppContext'
 import ServiceThumbnail from '../common/ServiceThumbnail'
 import TaskThumbnail from '../common/TaskThumbnail'
@@ -177,6 +177,7 @@ export default function UnifiedBookingModal() {
   const [saveNewAddress, setSaveNewAddress] = useState(Boolean(draft?.saveNewAddress))
   const [newAddressLabel, setNewAddressLabel] = useState(draft?.newAddressLabel || 'Home')
   const [stepError, setStepError] = useState('')
+  const [clearedProNotice, setClearedProNotice] = useState('')
   const [pendingKey, setPendingKey] = useState('')
   const [confirmedRef, setConfirmedRef] = useState(null)
 
@@ -222,6 +223,21 @@ export default function UnifiedBookingModal() {
   const selectedProviderCheck = preferredProviderId
     ? providerChecks.find((c) => c.provider.id === preferredProviderId)
     : null
+
+  // Automatically clear any selected technician who becomes ineligible when service, PIN, or area changes.
+  useEffect(() => {
+    if (!preferredProviderId) return
+    const check = providerChecks.find((c) => c.provider.id === preferredProviderId)
+    if (!check || !check.eligible) {
+      const removedName = check?.provider?.name || 'Previously selected technician'
+      const reasonText = check?.reasons?.length ? ` (${check.reasons[0]})` : ''
+      setPreferredProviderId('')
+      setAutoAssign(true)
+      setClearedProNotice(
+        `${removedName} was cleared because they are not eligible for this selection${reasonText}.`,
+      )
+    }
+  }, [preferredProviderId, providerChecks])
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow
@@ -341,6 +357,17 @@ export default function UnifiedBookingModal() {
         setStepError('Choose a date with available time slots.')
         return
       }
+      if (!autoAssign && preferredProviderId) {
+        const liveCheck = providerChecks.find((c) => c.provider.id === preferredProviderId)
+        if (!liveCheck || !liveCheck.eligible) {
+          setPreferredProviderId('')
+          setAutoAssign(true)
+          setStepError(
+            'The selected technician is not eligible for this service or PIN. Choose an eligible technician or keep auto-assign.',
+          )
+          return
+        }
+      }
     }
     if (step === 2) {
       if (custName.trim().length < 2) {
@@ -372,6 +399,23 @@ export default function UnifiedBookingModal() {
 
   function handleConfirm() {
     if (submitLockRef.current) return
+
+    // Final eligibility revalidation immediately prior to booking dispatch
+    const validPreferredProvider =
+      !autoAssign && preferredProviderId
+        ? providerChecks.find((c) => c.provider.id === preferredProviderId && c.eligible)
+        : null
+
+    if (!autoAssign && preferredProviderId && !validPreferredProvider) {
+      setPreferredProviderId('')
+      setAutoAssign(true)
+      setStepError(
+        'Selected technician is no longer eligible for this booking. Please review and try again.',
+      )
+      setStep(1)
+      return
+    }
+
     submitLockRef.current = true
 
     if (saveNewAddress && selectedAddressId === 'new') {
@@ -401,7 +445,7 @@ export default function UnifiedBookingModal() {
       pincode: pinCode,
       siteLabel: addressLine.trim(),
       customerName: custName.trim(),
-      customerPhone: '+91 ' + cleanMobile(custMobile),
+      customerPhone: formatIndianMobile(custMobile),
       description:
         description.trim() || `${selectedService.name} — ${selectedTask.name}`,
       serviceDetails: Object.keys(formValues).length > 0 ? formValues : null,
@@ -409,8 +453,8 @@ export default function UnifiedBookingModal() {
       scheduledSlot: scheduledSlotLabel,
       amount: selectedTask.price,
       advance: bookingType ? 0 : Math.min(advance, selectedTask.price),
-      preferredProviderId: !autoAssign && preferredProviderId ? preferredProviderId : null,
-      autoAssign: autoAssign && bookingType === 0,
+      preferredProviderId: validPreferredProvider ? validPreferredProvider.provider.id : null,
+      autoAssign: autoAssign && bookingType === 0 && eligibleProviders.length > 0,
       type: bookingType,
       priorJobId: effectivePrior?.id || null,
       submissionKey: key,
@@ -512,18 +556,18 @@ export default function UnifiedBookingModal() {
               </div>
 
               <div className="box saved">
-                <div className="flex justify-between gap-2 text-sm">
-                  <span className="text-muted">Address</span>
-                  <strong className="text-right">{confirmedRef.address}</strong>
+                <div className="flex justify-between gap-3 text-sm min-w-0">
+                  <span className="text-muted shrink-0 whitespace-nowrap">Address</span>
+                  <strong className="text-right min-w-0 break-words">{confirmedRef.address}</strong>
                 </div>
-                <div className="flex justify-between gap-2 text-sm">
-                  <span className="text-muted">PIN code</span>
-                  <strong className="tabular-nums">{confirmedRef.pincode}</strong>
+                <div className="flex justify-between gap-3 text-sm min-w-0">
+                  <span className="text-muted shrink-0 whitespace-nowrap">PIN code</span>
+                  <strong className="tabular-nums shrink-0">{confirmedRef.pincode}</strong>
                 </div>
                 {confirmedRef.preferredName && (
-                  <div className="flex justify-between gap-2 text-sm">
-                    <span className="text-muted">Selected pro</span>
-                    <strong>
+                  <div className="flex justify-between gap-3 text-sm min-w-0">
+                    <span className="text-muted shrink-0 whitespace-nowrap">Technician</span>
+                    <strong className="text-right min-w-0 break-words">
                       {confirmedRef.preferredName} (
                       {confirmedRef.preferredEligible ? 'Assigned' : 'Pending review'})
                     </strong>
@@ -856,13 +900,20 @@ export default function UnifiedBookingModal() {
 
               <div className="pt-2 border-t border-line">
                 <strong className="text-sm block mb-2">Technician preference</strong>
-                {selectedProviderCheck && !selectedProviderCheck.eligible && (
-                  <div className="info info-warning text-xs flex items-start gap-2 mb-2.5" role="alert">
+                {clearedProNotice && (
+                  <div className="info info-warning text-xs flex items-start gap-2 mb-2.5" role="status">
+                    <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{clearedProNotice}</span>
+                  </div>
+                )}
+
+                {eligibleProviders.length === 0 && (
+                  <div className="info info-warning text-xs flex items-start gap-2 mb-2.5" role="status">
                     <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      <strong>{selectedProviderCheck.provider.name}</strong> is currently ineligible (
-                      {selectedProviderCheck.reasons.join(', ')}). We will not replace them without
-                      your choice — keep pending or switch to auto-assign below.
+                      No technicians are currently eligible for {selectedService.name}
+                      {pinCode ? ` in ${pinCode}` : ''}. You can still submit an unassigned request
+                      for manual review and scheduling.
                     </span>
                   </div>
                 )}
@@ -871,35 +922,54 @@ export default function UnifiedBookingModal() {
                   <input
                     type="radio"
                     name="pro-pref"
-                    className="size-4 accent-brand"
+                    className="size-4 accent-brand shrink-0"
                     checked={autoAssign}
                     onChange={() => {
                       setAutoAssign(true)
                       setPreferredProviderId('')
+                      setClearedProNotice('')
+                      setStepError('')
                     }}
                   />
-                  <span className="flex-1">
-                    <strong>Auto-assign eligible professional</strong>
-                    <small>{eligibleProviders.length} eligible for {selectedService.name} in {pinCode}</small>
+                  <span className="flex-1 min-w-0">
+                    <strong>
+                      {eligibleProviders.length > 0
+                        ? 'Auto-assign eligible professional'
+                        : 'Submit request for manual assignment (unassigned)'}
+                    </strong>
+                    <small className="block">
+                      {eligibleProviders.length > 0
+                        ? `${eligibleProviders.length} eligible for ${selectedService.name}${pinCode ? ` in ${pinCode}` : ''}`
+                        : 'No eligible professionals currently available — support will assign one'}
+                    </small>
                   </span>
                 </label>
 
                 <div className="grid gap-2">
                   {providerChecks.map(({ provider, eligible, reasons, openJobs }) => {
-                    const checked = !autoAssign && preferredProviderId === provider.id
+                    const checked = eligible && !autoAssign && preferredProviderId === provider.id
                     return (
                       <label
                         key={provider.id}
-                        className={'option' + (checked ? ' selected' : '') + (!eligible ? ' opacity-70' : '')}
+                        aria-disabled={!eligible}
+                        className={
+                          'option' +
+                          (checked ? ' selected' : '') +
+                          (!eligible ? ' is-disabled opacity-60 cursor-not-allowed' : '')
+                        }
                       >
                         <input
                           type="radio"
                           name="pro-pref"
-                          className="size-4 accent-brand"
+                          className="size-4 accent-brand shrink-0"
+                          disabled={!eligible}
                           checked={checked}
                           onChange={() => {
+                            if (!eligible) return
                             setAutoAssign(false)
                             setPreferredProviderId(provider.id)
+                            setClearedProNotice('')
+                            setStepError('')
                           }}
                         />
                         <span className="flex-1 min-w-0">
@@ -911,11 +981,14 @@ export default function UnifiedBookingModal() {
                                 {provider.sampleRating} sample
                               </span>
                             )}
+                            {!eligible && (
+                              <span className="badge badge-pending text-[11px]">Unavailable</span>
+                            )}
                           </span>
-                          <small className="tabular-nums">
+                          <small className="tabular-nums block">
                             {eligible
                               ? `Available · ${openJobs}/${provider.maxOpenJobs} open jobs`
-                              : reasons[0]}
+                              : reasons.join(' · ')}
                           </small>
                         </span>
                       </label>
@@ -986,15 +1059,15 @@ export default function UnifiedBookingModal() {
                       <button
                         key={addr.id}
                         type="button"
-                        className={'option' + (selectedAddressId === addr.id ? ' selected' : '')}
+                        className={'option wizard-addr-opt' + (selectedAddressId === addr.id ? ' selected' : '')}
                         onClick={() => handleChooseAddress(addr)}
                       >
-                        <MapPin size={16} className="text-brand shrink-0" aria-hidden="true" />
+                        <MapPin size={16} className="text-brand shrink-0 mt-0.5" aria-hidden="true" />
                         <span className="flex-1 text-left min-w-0">
-                          <strong>
+                          <strong className="block break-words">
                             {addr.label} {addr.isDefault ? '· Default' : ''}
                           </strong>
-                          <small className="truncate">
+                          <small className="block break-words">
                             {addr.addressLine} ({addr.pincode})
                           </small>
                         </span>
@@ -1115,14 +1188,14 @@ export default function UnifiedBookingModal() {
               </div>
 
               <div className="box">
-                <div className="flex justify-between gap-2">
-                  <strong>{custName}</strong>
-                  <button type="button" className="action text-xs" onClick={() => setStep(2)}>
+                <div className="flex justify-between gap-2 min-w-0">
+                  <strong className="min-w-0 break-words">{custName}</strong>
+                  <button type="button" className="action text-xs shrink-0" onClick={() => setStep(2)}>
                     Edit
                   </button>
                 </div>
-                <small className="tabular-nums">+91 {cleanMobile(custMobile)}</small>
-                <small>
+                <small className="tabular-nums block">{formatIndianMobile(custMobile)}</small>
+                <small className="block break-words">
                   {addressLine} ({pinCode})
                 </small>
               </div>

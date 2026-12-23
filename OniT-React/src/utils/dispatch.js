@@ -2,6 +2,8 @@
 // Preserves legacy rank(r, records) for existing Support Desk & unit tests,
 // AND adds provider-ID based eligibility checks for the multi-role workflow.
 
+import { filterSupportedServiceIds } from '../data/catalog.js'
+
 const people = [
   ['Arjun Mehta', [0, 4], [2.2, 6, 4], 1],
   ['Neeraj Singh', [0, 2, 4], [1.4, 2, 3], 2],
@@ -97,7 +99,7 @@ export function searchPublicTechnicians(providers = [], filters = {}) {
     .map(({ id, name, skills, pincodes, availability: avail, sampleRating }) => ({
       id,
       name,
-      skills: [...(skills || [])],
+      skills: filterSupportedServiceIds(skills),
       pincodes: [...(pincodes || [])],
       availability: avail,
       sampleRating: sampleRating ?? null,

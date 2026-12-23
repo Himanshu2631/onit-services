@@ -26,6 +26,7 @@ import { EmptyState } from '../../components/common/DashboardUI'
 import { usePlatform } from '../../context/AppContext'
 import { areas } from '../../data/catalog'
 import { ROLE_IDS } from '../../data/roles'
+import { formatIndianMobile, validateIndianMobile } from '../../utils/auth'
 
 function CustomerTrackView() {
   const { jobId } = useParams()
@@ -100,8 +101,8 @@ function validateProfileFields({ name, phone, email }) {
   const errs = {}
   const cleanName = String(name || '').trim()
   if (cleanName.length < 2) errs.name = 'Enter your full name (at least 2 characters).'
-  const phoneDigits = String(phone || '').replace(/\D/g, '')
-  if (phoneDigits.length < 10) errs.phone = 'Enter a valid 10-digit mobile number.'
+  const mobileErr = validateIndianMobile(phone)
+  if (mobileErr) errs.phone = mobileErr
   const cleanEmail = String(email || '').trim()
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     errs.email = 'Enter a valid email address.'
@@ -174,7 +175,7 @@ function CustomerProfileView() {
     actions.updateCustomerProfile({
       customerId: customer.id,
       name: name.trim(),
-      phone: phone.trim(),
+      phone: formatIndianMobile(phone),
       email: email.trim(),
       address: customer?.address || '',
     })
@@ -244,7 +245,9 @@ function CustomerProfileView() {
                     <Phone size={15} className="text-brand" aria-hidden="true" />
                     <span>Mobile number</span>
                   </dt>
-                  <dd className="prof-info-val tabular-nums">{customer?.phone || '—'}</dd>
+                  <dd className="prof-info-val tabular-nums">
+                    {formatIndianMobile(customer?.phone) || customer?.phone || '—'}
+                  </dd>
                 </div>
                 <div className="prof-info-row">
                   <dt className="prof-info-label">

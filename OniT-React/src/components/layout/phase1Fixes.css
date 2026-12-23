@@ -1,0 +1,84 @@
+/* Targeted Phase 1 mobile responsiveness fixes for 320px–430px viewports.
+ * Scoped strictly to modals, booking options, saved addresses, and dashboard bottom clearance.
+ * Does NOT hide overflow globally on html/body.
+ */
+
+.wizard-panel .option,
+.wizard-addr-opt {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  align-items: flex-start;
+}
+
+.wizard-panel .option.is-disabled {
+  pointer-events: none;
+  background: #f5f7f7;
+  border-color: #e2e8e6;
+}
+
+.wizard-panel .box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wizard-panel,
+.pro-drawer-panel {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.wizard-foot {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 959px) {
+  .cust-content,
+  .prov-content {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 429px) {
+  .addr-card {
+    padding: 16px;
+  }
+
+  .addr-card-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .addr-card-label,
+  .addr-line-location {
+    overflow-wrap: anywhere;
+  }
+
+  .addr-card-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .addr-card-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .addr-btn-sm {
+    padding-inline: 11px;
+    font-size: 12.5px;
+  }
+
+  .wizard-steps {
+    gap: 4px;
+  }
+
+  .wizard-step {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .wizard-head {
+    padding-inline: 16px;
+  }
+}

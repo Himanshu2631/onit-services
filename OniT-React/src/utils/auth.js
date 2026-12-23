@@ -41,8 +41,31 @@ const VALID_ROLES = new Set([
 
 const CUSTOMER_PUBLIC_RETURN_PREFIXES = ['/reviews', '/services', '/contact']
 
+// Normalises an Indian mobile number to its 10-digit subscriber number without ever
+// truncating digits or stripping "91" from a legitimate 10-digit number like 9123456789.
 export function cleanMobile(raw) {
-  return String(raw || '').replace(/\D/g, '').slice(0, 10)
+  const str = String(raw || '').trim()
+  if (!str) return ''
+
+  // Strip explicit +91 or 0091 international prefix when present
+  const strippedPrefix = str.replace(/^(?:\+\s*91[\s-]*|0091[\s-]*)/, '')
+  let digits = strippedPrefix.replace(/\D/g, '')
+
+  // If no explicit prefix was found, only strip country code 91 on 12-digit inputs
+  // or trunk prefix 0 on 11-digit inputs.
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2)
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1)
+  }
+
+  return digits.slice(0, 10)
+}
+
+export function formatIndianMobile(raw) {
+  const digits = cleanMobile(raw)
+  if (!digits) return ''
+  return `+91 ${digits}`
 }
 
 export function validateIndianMobile(raw) {

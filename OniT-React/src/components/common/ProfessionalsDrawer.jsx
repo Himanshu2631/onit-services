@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Star, X, ShieldCheck, MapPin } from 'lucide-react'
-import { areas, getServiceById, serviceCatalog } from '../../data/catalog'
+import { areas, filterSupportedServiceIds, getServiceById, serviceCatalog } from '../../data/catalog'
 import { countOpenJobsForProvider, searchPublicTechnicians } from '../../utils/dispatch'
 import { useApp } from '../../context/AppContext'
 import { StatusBadge } from './DashboardUI'
@@ -191,7 +191,7 @@ export default function ProfessionalsDrawer({
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5 mt-2.5">
-                        {pro.skills.map((skillId) => {
+                        {filterSupportedServiceIds(pro.skills).map((skillId) => {
                           const svc = getServiceById(skillId)
                           return (
                             <span key={skillId} className="pro-skill-pill">

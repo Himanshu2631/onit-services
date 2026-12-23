@@ -269,6 +269,16 @@ export function getServiceById(serviceId) {
   return serviceCatalog.find((s) => s.id === serviceId) || legacyServiceArchive[serviceId] || null
 }
 
+const SUPPORTED_SERVICE_IDS = new Set(serviceCatalog.map((s) => s.id))
+
+export function isSupportedServiceId(serviceId) {
+  return SUPPORTED_SERVICE_IDS.has(serviceId)
+}
+
+export function filterSupportedServiceIds(ids = []) {
+  return (Array.isArray(ids) ? ids : []).filter((id) => SUPPORTED_SERVICE_IDS.has(id))
+}
+
 export function getServiceIdFromLegacyIndex(index) {
   return legacyIndexToServiceId[index] || null
 }

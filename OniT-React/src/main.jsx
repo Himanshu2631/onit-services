@@ -8,6 +8,8 @@ import PwaInstallBanner from './components/pwa/PwaInstallBanner'
 import PwaStatusOverlays from './components/pwa/PwaStatusOverlays'
 import PublicLayout from './components/layout/PublicLayout'
 import HashLegacyRedirect from './components/layout/HashLegacyRedirect'
+import ScrollManager from './components/layout/ScrollManager'
+import './components/layout/phase1Fixes.css'
 import { ErrorBoundary, LoadingState } from './components/common/DashboardUI'
 import Home from './pages/Home'
 import { RateVisit } from './components/Feedback'
@@ -194,6 +196,7 @@ function AppRoutes() {
     <>
       <HashLegacyRedirect />
       <Suspense fallback={<RouteFallback />}>
+        <ScrollManager />
         <Routes>
           {/* Role portals (separate dashboard layout shell, lazy-loaded) */}
           <Route path="/admin/login" element={<AdminLogin />} />
