@@ -296,6 +296,9 @@ export function detectIntentAndEntities(rawText, context = {}, role = '') {
   if (/\b(status|track|where is|meri booking|my booking|my bookings|appointment status|kahan hai|technician status|kab aayega)\b/i.test(lower) || (bookingRef && !serviceId)) {
     return { intent: 'booking_status', entities, ambiguous: false }
   }
+  if (/\b(gas\s*refill|ac\s*gas|gas\s*bharw[a-z]*|gas\s*charge|refrigerant|r-?32|r-?410|r-?22)\b/i.test(lower)) {
+    return { intent: 'ac_gas_refill', entities: { ...entities, serviceId: 'ac-services' }, ambiguous: false }
+  }
   if (/\b(price|pricing|cost|charges?|rate|fee|how much|kitna|kitne|estimate)\b/i.test(lower)) {
     return { intent: 'pricing', entities, ambiguous: false }
   }

@@ -7,8 +7,8 @@ import {
   CheckCircle2,
   Info,
   MessageSquareWarning,
-  Sparkles,
 } from 'lucide-react'
+import OniTAssistMascot from '../assistant/OniTAssistMascot'
 import { getServiceById } from '../../data/catalog'
 import { cleanMobile } from '../../utils/auth'
 import {
@@ -246,7 +246,7 @@ export default function DynamicEnquiryForm({
               <span>Report issue</span>
             </button>
             <button type="button" className="ct-quick-btn" onClick={handleOpenAssist}>
-              <Sparkles size={17} aria-hidden="true" />
+              <OniTAssistMascot size="button" />
               <span>OniT Assist</span>
             </button>
           </div>

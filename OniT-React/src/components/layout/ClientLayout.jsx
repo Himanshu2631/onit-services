@@ -227,7 +227,12 @@ export default function ClientLayout({
                 Bulk Upload
               </Link>
 
-              <button type="button" className="btn b2b-action-btn" onClick={onNewRequest}>
+              <button
+                type="button"
+                className="btn b2b-action-btn"
+                aria-label="New Request"
+                onClick={onNewRequest}
+              >
                 <Plus size={15} aria-hidden="true" />
                 <span className="hidden sm:inline">New Request</span>
               </button>

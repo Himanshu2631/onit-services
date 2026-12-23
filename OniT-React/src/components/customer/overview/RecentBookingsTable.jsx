@@ -212,26 +212,18 @@ export default function RecentBookingsTable({
               </tbody>
             </table>
 
-            {/* Mobile Stacked Rows (no horizontal scrolling) */}
+            {/* Mobile Stacked Rows (no horizontal scrolling, no nested interactive controls) */}
             <div className="co-mobile-history">
               {bookings.map((job) => {
                 const svc = getServiceById(job.serviceId)
                 const isCompleted = job.status === 'completed'
                 return (
-                  <div
-                    key={job.id}
-                    className="co-mob-hist-row"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => onSelectJob?.(job)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        onSelectJob?.(job)
-                      }
-                    }}
-                  >
-                    <div className="co-mob-hist-top">
+                  <div key={job.id} className="co-mob-hist-row">
+                    <button
+                      type="button"
+                      className="co-mob-hist-top-btn"
+                      onClick={() => onSelectJob?.(job)}
+                    >
                       <div className="co-tbl-svc">
                         <span className="co-svc-thumb-sm" aria-hidden="true">
                           <ServiceThumbnail
@@ -241,17 +233,14 @@ export default function RecentBookingsTable({
                             fallbackClassName="co-svc-fallback"
                           />
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 text-left">
                           <strong>{svc?.name || job.serviceId}</strong>
                           <small>{job.taskLabel}</small>
                         </div>
                       </div>
                       <StatusBadge status={job.status} />
-                    </div>
-                    <div
-                      className="co-mob-hist-foot"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    </button>
+                    <div className="co-mob-hist-foot">
                       <span className="tabular-nums">
                         #{job.ref} · {job.scheduledDate}
                       </span>
@@ -259,10 +248,7 @@ export default function RecentBookingsTable({
                         <button
                           type="button"
                           className="co-row-outline-btn"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onRebook?.(job)
-                          }}
+                          onClick={() => onRebook?.(job)}
                         >
                           Book again
                         </button>
@@ -270,10 +256,7 @@ export default function RecentBookingsTable({
                         <button
                           type="button"
                           className="co-row-cta"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onSelectJob?.(job)
-                          }}
+                          onClick={() => onSelectJob?.(job)}
                         >
                           View details
                         </button>

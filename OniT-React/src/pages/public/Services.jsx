@@ -31,6 +31,8 @@ import ProfessionalsDrawer from '../../components/common/ProfessionalsDrawer'
 import { ServiceCategoryIcon } from '../../components/services/ServiceSelectionDrawer'
 import ServiceCategoryModal from '../../components/services/ServiceCategoryModal'
 import ServiceThumbnail from '../../components/common/ServiceThumbnail'
+import OniTAssistBanner from '../../components/assistant/OniTAssistBanner'
+import OniTAssistMascot from '../../components/assistant/OniTAssistMascot'
 
 const FILTER_ICONS = {
   LayoutGrid,
@@ -247,7 +249,11 @@ export default function ServicesPage() {
   function handleAskAssist() {
     window.dispatchEvent(
       new CustomEvent('onit:open-assist', {
-        detail: { prompt: query.trim() },
+        detail: {
+          prompt: query.trim(),
+          serviceId: activeCategoryId || '',
+          pincode: cleanPin.length === 6 ? cleanPin : '',
+        },
       }),
     )
   }
@@ -488,7 +494,7 @@ export default function ServicesPage() {
               className="btn py-2 px-4 min-h-[44px] text-sm"
               onClick={handleAskAssist}
             >
-              <Sparkles size={15} aria-hidden="true" />
+              <OniTAssistMascot size="inline" />
               <span>Ask OniT Assist</span>
               <ArrowRight size={14} aria-hidden="true" />
             </button>
@@ -525,25 +531,8 @@ export default function ServicesPage() {
         </div>
       )}
 
-      {/* 6. Compact OniT Assist Section */}
-      <div className="sv-assist-band">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <span className="sv-assist-icon" aria-hidden="true">
-            <Sparkles size={19} />
-          </span>
-          <div className="min-w-0">
-            <h2>Not sure which service you need?</h2>
-            <p>
-              Describe your problem in English or Hinglish and OniT Assist will help you find the
-              right service.
-            </p>
-          </div>
-        </div>
-        <button type="button" className="btn sv-assist-btn" onClick={handleAskAssist}>
-          <span>Ask OniT Assist</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </button>
-      </div>
+      {/* 6. Shared OniT Assist Banner */}
+      <OniTAssistBanner onAsk={handleAskAssist} />
 
       {/* Reusable Task Selection Modal */}
       <ServiceCategoryModal

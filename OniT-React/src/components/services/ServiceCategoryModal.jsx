@@ -1,8 +1,9 @@
 import { useEffect, useId, useMemo, useRef } from 'react'
-import { ArrowRight, MapPin, Sparkles, X } from 'lucide-react'
+import { MapPin, X } from 'lucide-react'
 import { getEligibleProviders } from '../../utils/servicesPage'
 import { groupTasksForModal } from '../../utils/taskMedia'
 import TaskThumbnail from '../common/TaskThumbnail'
+import OniTAssistBanner from '../assistant/OniTAssistBanner'
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -85,10 +86,15 @@ export default function ServiceCategoryModal({
     const prompt = pinMatch?.active
       ? `Help me choose a task under ${service.name} in ${pinMatch.areaName} (${pinMatch.pincode})`
       : `Help me choose a task under ${service.name}`
-    // Close category modal first so interfaces never overlap
+    const detail = {
+      prompt,
+      serviceId: service.id,
+      pincode: pinMatch?.active ? pinMatch.pincode : '',
+    }
+    // Close category modal first so backdrops and focus traps never conflict
     onClose()
     window.setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('onit:open-assist', { detail: { prompt } }))
+      window.dispatchEvent(new CustomEvent('onit:open-assist', { detail }))
     }, 20)
   }
 
@@ -184,22 +190,8 @@ export default function ServiceCategoryModal({
             </div>
           ))}
 
-          {/* OniT Assist Strip */}
-          <div className="scm-assist">
-            <span className="scm-assist-icon" aria-hidden="true">
-              <Sparkles size={17} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <strong className="block text-sm text-ink">Not sure what you need?</strong>
-              <span className="block text-xs text-muted mt-0.5">
-                Describe your problem and let OniT Assist help.
-              </span>
-            </div>
-            <button type="button" className="scm-assist-btn" onClick={handleAskAssist}>
-              <span>Ask OniT Assist</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </div>
+          {/* Shared OniT Assist Banner */}
+          <OniTAssistBanner variant="compact" onAsk={handleAskAssist} />
         </div>
       </div>
     </div>

@@ -52,7 +52,7 @@ export default function PwaInstallBanner() {
           </button>
         </div>
         <p className="pwa-desk-desc">
-          Access all your services directly from your desktop.
+          Quick access without visiting an app store.
         </p>
         <div className="pwa-desk-actions">
           <button

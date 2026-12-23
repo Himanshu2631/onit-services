@@ -219,7 +219,12 @@ export default function OemLayout({
                 Bulk Upload
               </Link>
 
-              <button type="button" className="btn b2b-action-btn" onClick={onCreateTicket}>
+              <button
+                type="button"
+                className="btn b2b-action-btn"
+                aria-label="Create Ticket"
+                onClick={onCreateTicket}
+              >
                 <Plus size={15} aria-hidden="true" />
                 <span className="hidden sm:inline">Create Ticket</span>
               </button>

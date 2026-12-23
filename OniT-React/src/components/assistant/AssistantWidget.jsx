@@ -114,6 +114,15 @@ export default function AssistantWidget() {
   useEffect(() => {
     const onOpenAssist = (e) => {
       if (!shouldShowLauncher(location.pathname)) return
+      const serviceId = typeof e?.detail?.serviceId === 'string' ? e.detail.serviceId : ''
+      const pincode = typeof e?.detail?.pincode === 'string' ? e.detail.pincode : ''
+      if (serviceId || pincode) {
+        setContext((prev) => ({
+          ...prev,
+          ...(serviceId ? { serviceId } : {}),
+          ...(pincode ? { pincode } : {}),
+        }))
+      }
       setOpen(true)
       const prompt = typeof e?.detail?.prompt === 'string' ? e.detail.prompt.trim() : ''
       if (prompt) {

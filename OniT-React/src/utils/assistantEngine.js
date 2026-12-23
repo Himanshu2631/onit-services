@@ -1197,6 +1197,36 @@ export function processAssistantMessage({
     }
   }
 
+  // Specific AC gas refill query (never show unrelated AC cleaning/install charges as gas refill cost)
+  if (intent === 'ac_gas_refill') {
+    const svc = getServiceById('ac-services')
+    const coolingCheck = svc?.tasks?.find((t) => t.id === 'ac-cooling') || svc?.tasks?.[0]
+    return {
+      intent,
+      text: 'Gas refill pricing depends on the AC type, refrigerant and quantity required. A technician can confirm the final cost after inspection.',
+      cards: svc
+        ? [
+            {
+              type: 'service',
+              serviceId: svc.id,
+              name: svc.name,
+              tasks: coolingCheck ? [coolingCheck] : [],
+              selectedTaskIndex: 0,
+              pincode: resolvedPin,
+              issueText: entities.original,
+            },
+          ]
+        : [],
+      quickReplies: ['Book service', 'Check availability', 'Contact support'],
+      context: mergeAssistantContext(context, {
+        serviceId: 'ac-services',
+        taskIndex: 0,
+        lastIntent: intent,
+        unknownStreak: 0,
+      }),
+    }
+  }
+
   // Pricing
   if (intent === 'pricing') {
     if (resolvedServiceId) {

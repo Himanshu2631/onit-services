@@ -95,6 +95,8 @@ export default function ProfessionalsDrawer({
     })
   }
 
+  const availableCount = professionals.filter((p) => p.status === 'available').length
+
   if (!open) return null
 
   return (
@@ -110,11 +112,15 @@ export default function ProfessionalsDrawer({
         <div className="pro-drawer-head">
           <div className="min-w-0">
             <h2 id={titleId} ref={headingRef} tabIndex={-1} className="outline-none text-xl">
-              Available professionals
+              Service professionals
             </h2>
-            <p className="text-sm text-muted flex items-center gap-1.5 mt-0.5">
-              <MapPin size={14} className="text-brand" aria-hidden="true" />
-              {pinEntry ? `${pinEntry.areaName} (${pinEntry.pincode})` : areas[area]}
+            <p className="text-sm text-muted flex flex-wrap items-center gap-1.5 mt-0.5">
+              <MapPin size={14} className="text-brand shrink-0" aria-hidden="true" />
+              <span>{pinEntry ? `${pinEntry.areaName} (${pinEntry.pincode})` : areas[area]}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                {availableCount} available, {professionals.length} registered
+              </span>
             </p>
           </div>
           <button type="button" className="close" aria-label="Close" onClick={onClose}>
