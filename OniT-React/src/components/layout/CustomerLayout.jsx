@@ -5,7 +5,6 @@ import {
   Bell,
   CalendarCheck,
   ChevronDown,
-  Download,
   Headset,
   Home as HomeIcon,
   LogOut,
@@ -18,8 +17,8 @@ import {
   X,
 } from 'lucide-react'
 import { usePlatform } from '../../context/AppContext'
-import { usePwa } from '../../context/PwaContext'
 import OniTLogo from '../common/OniTLogo'
+import DashboardProfileDropdown from './DashboardProfileDropdown'
 
 const SIDEBAR_ITEMS = [
   { to: '/customer', label: 'Overview', Icon: HomeIcon, end: true },
@@ -34,7 +33,6 @@ const SIDEBAR_ITEMS = [
 
 export default function CustomerLayout({ children }) {
   const { session, actions, selectors } = usePlatform()
-  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileRef = useRef(null)
@@ -177,45 +175,15 @@ export default function CustomerLayout({ children }) {
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 {profileOpen && (
-                  <div className="profile-dropdown" role="menu">
-                    <div className="profile-dropdown-head">
-                      <span className="dash-role-pill">Customer (Demo)</span>
-                      <strong className="block text-sm text-ink truncate mt-1">
-                        {session?.name}
-                      </strong>
-                    </div>
-                    <Link
-                      to="/customer/profile"
-                      role="menuitem"
-                      className="profile-dropdown-item"
-                      onClick={() => setProfileOpen(false)}
-                    >
-                      My Profile
-                    </Link>
-                    {canShowInstallEntry && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="profile-dropdown-item"
-                        onClick={() => {
-                          setProfileOpen(false)
-                          promptInstall()
-                        }}
-                      >
-                        <Download size={15} aria-hidden="true" />
-                        {installLabel}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="profile-dropdown-item is-danger"
-                      onClick={handleLogout}
-                    >
-                      <LogOut size={15} aria-hidden="true" />
-                      Sign Out
-                    </button>
-                  </div>
+                  <DashboardProfileDropdown
+                    roleLabel="Customer (Demo)"
+                    name={session?.name}
+                    profileTo="/customer/profile"
+                    profileLabel="My Profile"
+                    ProfileIcon={UserRound}
+                    onClose={() => setProfileOpen(false)}
+                    onLogout={handleLogout}
+                  />
                 )}
               </div>
             </div>

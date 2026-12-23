@@ -23,6 +23,10 @@ export default function OEMGreeting({
   return (
     <header className="oo-welcome">
       <div className="oo-welcome-main">
+        <div className="oo-welcome-badges">
+          <span className="eyebrow font-bold">OEM OVERVIEW</span>
+          <span className="demo-workspace-pill">Demo workspace</span>
+        </div>
         <h1>
           {greeting}, <span>{oemName}</span>
         </h1>
@@ -31,7 +35,6 @@ export default function OEMGreeting({
 
       <div className="oo-welcome-meta" aria-label="Workspace scope">
         <span className="oo-scope-pill">{scopeLabel}</span>
-        <span className="oo-demo-pill">Demo workspace</span>
         {updatedTime && (
           <span className="oo-updated tabular-nums">Updated {updatedTime}</span>
         )}

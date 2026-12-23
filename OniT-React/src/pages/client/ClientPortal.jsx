@@ -93,6 +93,7 @@ export default function ClientPortal() {
                 jobs={scopedJobs}
                 invoices={invoices}
                 complaints={complaints}
+                selectedSiteId={selectedSiteId}
               />
             }
           />

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Download, Info, RotateCcw, Search, X } from 'lucide-react'
 import { usePlatform } from '../../../context/AppContext'
 import {
@@ -22,10 +23,15 @@ export default function OEMWarrantyManagement({
   selectedCategory = 'all',
 }) {
   const { state } = usePlatform()
+  const [searchParams] = useSearchParams()
   const lastTriggerRef = useRef(null)
 
+  const initialStatusParam = searchParams.get('status')
+  const validStatuses = ['in_warranty', 'out_of_warranty', 'pending_verification', 'not_applicable']
   const [showInfo, setShowInfo] = useState(false)
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState(
+    initialStatusParam && validStatuses.includes(initialStatusParam) ? initialStatusParam : 'all',
+  )
   const [modelFilter, setModelFilter] = useState('all')
   const [dateRange, setDateRange] = useState('all')
   const [search, setSearch] = useState('')

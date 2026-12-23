@@ -29,7 +29,11 @@ export default function ClientRequests({
   const [searchParams] = useSearchParams()
   const lastTriggerRef = useRef(null)
 
-  const [historyTab, setHistoryTab] = useState('all')
+  const initialTab = searchParams.get('tab') || ''
+  const validTab = ['all', 'active', 'unassigned', 'completed', 'cancelled'].includes(initialTab)
+    ? initialTab
+    : 'all'
+  const [historyTab, setHistoryTab] = useState(validTab)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all')
   const [viewMode, setViewMode] = useState('list')

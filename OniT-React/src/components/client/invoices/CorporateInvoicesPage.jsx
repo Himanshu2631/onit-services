@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Download, Info } from 'lucide-react'
 import {
   computeInvoiceSummary,
@@ -24,8 +25,17 @@ export default function CorporateInvoicesPage({
   selectedSiteId = 'all',
 }) {
   const lastTriggerRef = useRef(null)
+  const [searchParams] = useSearchParams()
+  const rawStatus = searchParams.get('status') || 'all'
+  const validStatus = ['all', 'outstanding', 'unpaid', 'overdue', 'paid'].includes(rawStatus)
+    ? rawStatus
+    : 'all'
 
-  const [statusTab, setStatusTab] = useState('all')
+  const [statusTab, setStatusTab] = useState(validStatus)
+
+  useEffect(() => {
+    setStatusTab(validStatus)
+  }, [validStatus])
   const [search, setSearch] = useState('')
   const [dateRange, setDateRange] = useState('all')
   const [customStart, setCustomStart] = useState('')

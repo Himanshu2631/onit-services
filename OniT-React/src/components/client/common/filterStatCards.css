@@ -1,0 +1,164 @@
+/* Shared compact filter statistic cards across Corporate Client Dashboard pages:
+ * Complaints & Resolution, Service Requests, and Sites & Customers.
+ */
+
+.fsc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fsc-card {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  min-height: 104px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.04);
+  text-align: left;
+  color: #102b2b;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.fsc-card.is-teal {
+  --fsc-bg: #e4f7f3;
+  --fsc-fg: #00685f;
+}
+
+.fsc-card.is-orange {
+  --fsc-bg: #fff1e6;
+  --fsc-fg: #b45309;
+}
+
+.fsc-card.is-blue {
+  --fsc-bg: #eaf2fe;
+  --fsc-fg: #1d4ed8;
+}
+
+.fsc-card.is-green {
+  --fsc-bg: #e7f6ee;
+  --fsc-fg: #156d43;
+}
+
+.fsc-card.is-purple {
+  --fsc-bg: #f3eefe;
+  --fsc-fg: #6d28d9;
+}
+
+.fsc-card.is-grey {
+  --fsc-bg: #f1f5f4;
+  --fsc-fg: #475d59;
+}
+
+.fsc-card:hover {
+  transform: translateY(-2px);
+  border-color: #9ec8c0;
+  box-shadow: 0 8px 20px rgba(11, 48, 46, 0.08);
+}
+
+.fsc-card.is-selected {
+  background: #effaf7;
+  border-color: #00766c;
+  box-shadow: 0 0 0 1px #00766c, 0 4px 12px rgba(0, 118, 108, 0.08);
+}
+
+.fsc-card.is-selected:hover {
+  border-color: #00766c;
+  box-shadow: 0 0 0 1px #00766c, 0 8px 20px rgba(0, 118, 108, 0.12);
+}
+
+.fsc-card:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+.fsc-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--fsc-bg, #e4f7f3);
+  color: var(--fsc-fg, #00685f);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.fsc-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fsc-val {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #102b2b;
+}
+
+.fsc-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: #364b47;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1199px) {
+  .fsc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .fsc-grid {
+    gap: 12px;
+  }
+
+  .fsc-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 102px;
+    padding: 14px 15px;
+  }
+
+  .fsc-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .fsc-val {
+    font-size: 26px;
+  }
+
+  .fsc-label {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fsc-card {
+    transition: none;
+  }
+
+  .fsc-card:hover {
+    transform: none;
+  }
+}

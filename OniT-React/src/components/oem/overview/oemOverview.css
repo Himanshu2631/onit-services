@@ -102,11 +102,18 @@ button:hover .oo-cta-arrow {
   min-width: 0;
 }
 
+.oo-welcome-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .oo-welcome h1 {
-  margin: 0;
-  font-size: clamp(26px, 3vw, 35px);
+  margin: 4px 0 0;
+  font-size: clamp(24px, 2.8vw, 32px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.18;
   letter-spacing: -0.025em;
   color: var(--oo-ink);
 }
@@ -116,22 +123,21 @@ button:hover .oo-cta-arrow {
 }
 
 .oo-welcome p {
-  margin: 6px 0 0;
-  font-size: 15px;
+  margin: 4px 0 0;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--oo-muted);
-  max-width: 66ch;
+  max-width: 68ch;
 }
 
 .oo-welcome-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 10px;
 }
 
-.oo-scope-pill,
-.oo-demo-pill {
+.oo-scope-pill {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
@@ -140,18 +146,9 @@ button:hover .oo-cta-arrow {
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.oo-scope-pill {
   background: var(--oo-mint);
   border: 1px solid #cce7e1;
   color: var(--oo-teal);
-}
-
-.oo-demo-pill {
-  background: #f2f5f4;
-  border: 1px solid #e0e8e6;
-  color: var(--oo-muted);
 }
 
 .oo-updated {
@@ -160,7 +157,7 @@ button:hover .oo-cta-arrow {
   white-space: nowrap;
 }
 
-/* 2. Four Colour-Coded Primary KPI Cards */
+/* 2. Four Compact Horizontal Summary Cards (aligned with Customer & Corporate Overview) */
 .oo-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -168,49 +165,71 @@ button:hover .oo-cta-arrow {
 }
 
 .oo-kpi-card {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
   min-height: 122px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   border-radius: 16px;
-  border: 1px solid transparent;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.04);
   text-decoration: none;
   color: var(--oo-ink);
   transition:
-    transform 190ms ease,
-    box-shadow 190ms ease,
-    border-color 190ms ease;
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 .oo-kpi-card.is-active {
-  background: #eaf8f5;
-  border-color: #cbe9e2;
-  --oo-kpi-accent: #00766c;
+  background: #effaf7;
+  border-color: #b9e1d8;
+  --oo-kpi-accent: #00685f;
+  --oo-kpi-icon-bg: #d7f2ec;
+  --oo-kpi-hover-border: #5db8ab;
 }
 
 .oo-kpi-card.is-warranty {
-  background: #eef5fc;
-  border-color: #d0e2f5;
-  --oo-kpi-accent: #2563a6;
+  border-color: #cfe0fa;
+  --oo-kpi-accent: #1d4ed8;
+  --oo-kpi-icon-bg: #eaf2fe;
+  --oo-kpi-hover-border: #8ab4f8;
 }
 
 .oo-kpi-card.is-tat {
-  background: #f3effe;
   border-color: #ddd3f8;
-  --oo-kpi-accent: #7651b5;
+  --oo-kpi-accent: #6d28d9;
+  --oo-kpi-icon-bg: #f3eefe;
+  --oo-kpi-hover-border: #a78bfa;
 }
 
 .oo-kpi-card.is-overdue {
-  background: #fff0f0;
-  border-color: #f3cfcf;
-  --oo-kpi-accent: #c24141;
+  background: #fff5f5;
+  border-color: #f5c2c0;
+  --oo-kpi-accent: #b42318;
+  --oo-kpi-icon-bg: #fee4e2;
+  --oo-kpi-hover-border: #e28b87;
+}
+
+.oo-kpi-card.is-zero-muted {
+  background: #ffffff;
+  border-color: #dde6e4;
+  --oo-kpi-accent: #475d59;
+  --oo-kpi-icon-bg: #f1f5f4;
+  --oo-kpi-hover-border: #9cb2ae;
 }
 
 .oo-kpi-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(16, 43, 43, 0.08);
-  border-color: var(--oo-kpi-accent);
+  border-color: var(--oo-kpi-hover-border, var(--oo-kpi-accent));
+}
+
+.oo-kpi-card:hover .oo-cta-arrow {
+  transform: translateX(3px);
 }
 
 .oo-kpi-card:focus-visible {
@@ -218,50 +237,78 @@ button:hover .oo-cta-arrow {
   outline-offset: 2px;
 }
 
-.oo-kpi-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.oo-kpi-label {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #364d4a;
-  line-height: 1.3;
-}
-
 .oo-kpi-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--oo-kpi-icon-bg, #effaf7);
   color: var(--oo-kpi-accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
 }
 
+.oo-kpi-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.oo-kpi-val-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  min-width: 0;
+  width: 100%;
+}
+
 .oo-kpi-val {
-  margin-top: 8px;
-  font-size: clamp(28px, 2.5vw, 33px);
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--oo-ink);
 }
 
-.oo-kpi-foot {
-  margin-top: 8px;
-  font-size: 12.5px;
-  color: var(--oo-muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  line-height: 1.25;
+.oo-kpi-val.is-duration {
+  font-size: clamp(22px, 1.85vw, 28px);
+  white-space: nowrap;
 }
 
-.oo-kpi-foot.is-action {
-  color: var(--oo-kpi-accent);
+.oo-kpi-card.is-zero-muted .oo-kpi-val {
+  color: #4d605c;
+}
+
+.oo-kpi-meta {
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.2;
+  color: var(--oo-muted);
+  white-space: nowrap;
+}
+
+.oo-kpi-label {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #364b47;
+  overflow-wrap: break-word;
+}
+
+.oo-kpi-action {
+  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--oo-kpi-accent);
+  white-space: nowrap;
 }
 
 /* 3. Operational Two-Column Section (60% / 40%) */
@@ -1315,11 +1362,13 @@ button:hover .oo-cta-arrow {
 }
 
 /* Tablet */
-@media (max-width: 1120px) {
+@media (max-width: 1199px) {
   .oo-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+@media (max-width: 1120px) {
   .oo-ops-grid,
   .oo-analytics-grid,
   .oo-perf-grid {
@@ -1328,7 +1377,7 @@ button:hover .oo-cta-arrow {
 }
 
 /* Mobile (exact section order: Greeting → 2x2 KPIs → Attention → Operations → Priority cards → Trends → Warranty → Product activity → Resolution) */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .oem-overview {
     gap: 16px;
     padding-bottom: 84px;
@@ -1341,17 +1390,35 @@ button:hover .oo-cta-arrow {
   }
 
   .oo-kpi-grid {
-    gap: 10px;
+    gap: 12px;
   }
 
   .oo-kpi-card {
-    min-height: 108px;
-    padding: 14px;
-    border-radius: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 122px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .oo-kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
   .oo-kpi-val {
     font-size: 26px;
+  }
+
+  .oo-kpi-val.is-duration {
+    font-size: 21px;
+  }
+
+  .oo-kpi-action {
+    margin-top: 6px;
+    font-size: 12.5px;
   }
 
   /* Place Needs your attention ABOVE Service operations on mobile */
@@ -1379,16 +1446,24 @@ button:hover .oo-cta-arrow {
 
 /* 320px safeguard */
 @media (max-width: 360px) {
+  .oo-kpi-grid {
+    gap: 10px;
+  }
+
   .oo-kpi-card {
-    padding: 12px;
+    padding: 13px;
   }
 
   .oo-kpi-label {
     font-size: 12.5px;
   }
 
-  .oo-kpi-foot {
-    font-size: 11.5px;
+  .oo-kpi-val.is-duration {
+    font-size: 19px;
+  }
+
+  .oo-kpi-action {
+    font-size: 12px;
   }
 }
 

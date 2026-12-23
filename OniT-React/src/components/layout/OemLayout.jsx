@@ -3,11 +3,11 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   BarChart3,
   Bell,
+  Building2,
   ChevronDown,
   ClipboardList,
   Clock,
   Cpu,
-  Download,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -29,8 +29,8 @@ import {
 import { DEMO_AUTH_NOTICE } from '../../data/roles'
 import { getServiceById } from '../../data/catalog'
 import { usePlatform } from '../../context/AppContext'
-import { usePwa } from '../../context/PwaContext'
 import OniTLogo from '../common/OniTLogo'
+import DashboardProfileDropdown from './DashboardProfileDropdown'
 
 const OEM_NAV = [
   { to: '/oem', label: 'Overview', Icon: LayoutDashboard, end: true },
@@ -58,7 +58,6 @@ export default function OemLayout({
   children,
 }) {
   const { session, actions, selectors } = usePlatform()
-  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -255,45 +254,15 @@ export default function OemLayout({
                   <ChevronDown size={13} aria-hidden="true" />
                 </button>
                 {profileOpen && (
-                  <div className="profile-dropdown" role="menu">
-                    <div className="profile-dropdown-head">
-                      <span className="dash-role-pill">OEM / Manufacturer</span>
-                      <strong className="block text-sm text-ink truncate mt-1">
-                        {oem?.companyName || session?.name}
-                      </strong>
-                    </div>
-                    <Link
-                      to="/oem/profile"
-                      role="menuitem"
-                      className="profile-dropdown-item"
-                      onClick={() => setProfileOpen(false)}
-                    >
-                      Company Profile
-                    </Link>
-                    {canShowInstallEntry && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="profile-dropdown-item"
-                        onClick={() => {
-                          setProfileOpen(false)
-                          promptInstall()
-                        }}
-                      >
-                        <Download size={15} aria-hidden="true" />
-                        {installLabel}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="profile-dropdown-item is-danger"
-                      onClick={handleLogout}
-                    >
-                      <LogOut size={15} aria-hidden="true" />
-                      Sign Out
-                    </button>
-                  </div>
+                  <DashboardProfileDropdown
+                    roleLabel="OEM / Manufacturer"
+                    name={oem?.companyName || session?.name}
+                    profileTo="/oem/profile"
+                    profileLabel="Company Profile"
+                    ProfileIcon={Building2}
+                    onClose={() => setProfileOpen(false)}
+                    onLogout={handleLogout}
+                  />
                 )}
               </div>
             </div>

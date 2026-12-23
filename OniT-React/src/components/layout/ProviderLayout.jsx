@@ -5,7 +5,6 @@ import {
   Bell,
   Briefcase,
   ChevronDown,
-  Download,
   FileCheck2,
   Headset,
   Home as HomeIcon,
@@ -27,8 +26,8 @@ import { getServiceById } from '../../data/catalog'
 import { DEMO_AUTH_NOTICE } from '../../data/roles'
 import { countOpenJobsForProvider } from '../../utils/dispatch'
 import { usePlatform } from '../../context/AppContext'
-import { usePwa } from '../../context/PwaContext'
 import OniTLogo from '../common/OniTLogo'
+import DashboardProfileDropdown from './DashboardProfileDropdown'
 
 const PROVIDER_NAV = [
   { to: '/provider', label: 'Overview', Icon: HomeIcon, end: true },
@@ -51,7 +50,6 @@ export default function ProviderLayout({
   children,
 }) {
   const { state, session, actions, selectors } = usePlatform()
-  const { canShowInstallEntry, installLabel, promptInstall } = usePwa()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -291,45 +289,15 @@ export default function ProviderLayout({
                   <ChevronDown size={13} aria-hidden="true" />
                 </button>
                 {profileOpen && (
-                  <div className="profile-dropdown" role="menu">
-                    <div className="profile-dropdown-head">
-                      <span className="dash-role-pill">Service Provider (Demo)</span>
-                      <strong className="block text-sm text-ink leading-snug mt-1">
-                        {provider?.name}
-                      </strong>
-                    </div>
-                    <Link
-                      to="/provider/profile"
-                      role="menuitem"
-                      className="profile-dropdown-item"
-                      onClick={() => setProfileOpen(false)}
-                    >
-                      My Profile
-                    </Link>
-                    {canShowInstallEntry && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="profile-dropdown-item"
-                        onClick={() => {
-                          setProfileOpen(false)
-                          promptInstall()
-                        }}
-                      >
-                        <Download size={15} aria-hidden="true" />
-                        {installLabel}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="profile-dropdown-item is-danger"
-                      onClick={handleLogout}
-                    >
-                      <LogOut size={15} aria-hidden="true" />
-                      Sign Out
-                    </button>
-                  </div>
+                  <DashboardProfileDropdown
+                    roleLabel="Service Provider (Demo)"
+                    name={provider?.name}
+                    profileTo="/provider/profile"
+                    profileLabel="My Profile"
+                    ProfileIcon={UserRound}
+                    onClose={() => setProfileOpen(false)}
+                    onLogout={handleLogout}
+                  />
                 )}
               </div>
             </div>

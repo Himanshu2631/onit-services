@@ -18,8 +18,6 @@ import {
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
-  ClipboardList,
   Clock,
   Receipt,
   UserX,
@@ -32,8 +30,9 @@ import {
   computeTrendSeries,
 } from '../../utils/clientAnalytics'
 import { usePlatform } from '../../context/AppContext'
-import { KpiCard, StatusBadge } from '../../components/common/DashboardUI'
+import { StatusBadge } from '../../components/common/DashboardUI'
 import TicketDrawer from '../../components/client/TicketDrawer'
+import ClientOverviewStats from '../../components/client/overview/ClientOverviewStats'
 
 // Accessible distinct palette keyed explicitly by status
 const STATUS_COLORS = {
@@ -55,11 +54,26 @@ const TOOLTIP_STYLE = {
   color: '#0d2f33',
 }
 
-export default function ClientOverview({ orgName, sites, jobs, invoices, complaints = [] }) {
+export default function ClientOverview({
+  orgName,
+  sites,
+  jobs,
+  invoices,
+  complaints = [],
+  selectedSiteId = 'all',
+}) {
   const { selectors } = usePlatform()
   const navigate = useNavigate()
   const [rangeDays, setRangeDays] = useState(30)
   const [activeJobId, setActiveJobId] = useState('')
+
+  const selectedSite =
+    selectedSiteId && selectedSiteId !== 'all'
+      ? sites.find((s) => s.id === selectedSiteId) || null
+      : null
+  const scopeLabel = selectedSite
+    ? `Showing activity for ${selectedSite.label}`
+    : 'Showing activity for all sites'
 
   const kpis = useMemo(() => computeClientKpis(jobs, invoices), [jobs, invoices])
   const trendData = useMemo(() => computeTrendSeries(jobs, rangeDays), [jobs, rangeDays])
@@ -155,30 +169,10 @@ export default function ClientOverview({ orgName, sites, jobs, invoices, complai
             Monitor service requests, site performance and outstanding payments.
           </p>
         </div>
-        <small className="text-xs text-muted">
-          KPIs &amp; status totals show all records for the selected site
-        </small>
+        <small className="text-xs text-muted">{scopeLabel}</small>
       </div>
 
-      <div className="kpi-grid kpi-grid-equal">
-        <Link to="/client/tickets" className="kpi-link-wrap">
-          <KpiCard label="Total service requests" value={kpis.total} icon={ClipboardList} />
-        </Link>
-        <Link to="/client/tickets?status=assigned" className="kpi-link-wrap">
-          <KpiCard label="Active tickets" value={kpis.active} icon={Clock} />
-        </Link>
-        <Link to="/client/tickets?status=completed" className="kpi-link-wrap">
-          <KpiCard label="Resolved tickets" value={kpis.resolved} icon={CheckCircle2} />
-        </Link>
-        <Link to="/client/invoices?status=unpaid" className="kpi-link-wrap">
-          <KpiCard
-            label="Outstanding invoices"
-            value={`₹${kpis.outstandingAmount.toLocaleString('en-IN')}`}
-            hint={kpis.overdueCount > 0 ? `${kpis.overdueCount} overdue` : undefined}
-            icon={Receipt}
-          />
-        </Link>
-      </div>
+      <ClientOverviewStats kpis={kpis} />
 
       {attentionItems.length > 0 && (
         <section className="b2b-attention-bar" aria-labelledby="needs-attention-title">

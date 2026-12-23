@@ -1,0 +1,217 @@
+/* Corporate Client Operations Overview summary cards — aligned with Customer OverviewStats design */
+
+.cl-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cl-stat-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 120px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.04);
+  text-decoration: none;
+  color: #102b2b;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.cl-stat-card.is-total {
+  border-color: #cfe0fa;
+  --cl-stat-accent: #1d4ed8;
+  --cl-stat-icon-bg: #eaf2fe;
+  --cl-stat-hover-border: #8ab4f8;
+}
+
+.cl-stat-card.is-active {
+  background: #effaf7;
+  border-color: #b9e1d8;
+  --cl-stat-accent: #00685f;
+  --cl-stat-icon-bg: #d7f2ec;
+  --cl-stat-hover-border: #5db8ab;
+}
+
+.cl-stat-card.is-resolved {
+  border-color: #cde8d8;
+  --cl-stat-accent: #156d43;
+  --cl-stat-icon-bg: #e7f6ee;
+  --cl-stat-hover-border: #76c59c;
+}
+
+.cl-stat-card.is-invoices {
+  border-color: #f6d7bf;
+  --cl-stat-accent: #b45309;
+  --cl-stat-icon-bg: #fff1e6;
+  --cl-stat-hover-border: #eba870;
+}
+
+.cl-stat-card.is-zero-muted {
+  border-color: #dde6e4;
+  --cl-stat-accent: #475d59;
+  --cl-stat-icon-bg: #f1f5f4;
+  --cl-stat-hover-border: #9cb2ae;
+}
+
+.cl-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 43, 43, 0.08);
+  border-color: var(--cl-stat-hover-border, var(--cl-stat-accent));
+}
+
+.cl-stat-card:hover .cl-stat-card-arrow {
+  transform: translateX(3px);
+}
+
+.cl-stat-card:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+.cl-stat-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--cl-stat-icon-bg, #effaf7);
+  color: var(--cl-stat-accent);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cl-stat-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cl-stat-val-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.cl-stat-card-val {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #102b2b;
+  overflow-wrap: anywhere;
+}
+
+.cl-stat-card-val.is-currency {
+  font-size: clamp(22px, 1.9vw, 28px);
+}
+
+.cl-stat-card.is-zero-muted .cl-stat-card-val {
+  color: #4d605c;
+}
+
+.cl-stat-overdue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fee4e2;
+  border: 1px solid #f7c0bc;
+  color: #a1231b;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cl-stat-card-label {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #364b47;
+  overflow-wrap: anywhere;
+}
+
+.cl-stat-card-action {
+  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cl-stat-accent);
+}
+
+.cl-stat-card-arrow {
+  transition: transform 180ms ease;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1199px) {
+  .cl-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .cl-stats-grid {
+    gap: 12px;
+  }
+
+  .cl-stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 120px;
+    padding: 16px;
+  }
+
+  .cl-stat-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .cl-stat-card-val {
+    font-size: 26px;
+  }
+
+  .cl-stat-card-val.is-currency {
+    font-size: 22px;
+  }
+
+  .cl-stat-card-label {
+    font-size: 13.5px;
+  }
+
+  .cl-stat-card-action {
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-stat-card,
+  .cl-stat-card-arrow {
+    transition: none;
+  }
+
+  .cl-stat-card:hover,
+  .cl-stat-card:hover .cl-stat-card-arrow {
+    transform: none;
+  }
+}
