@@ -63,7 +63,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2,ttf}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/offline\.html$/],
+        navigateFallbackDenylist: [/^\/api\//, /^\/_vercel\//, /^\/offline\.html$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: false,
@@ -73,6 +73,7 @@ export default defineConfig({
             urlPattern: ({ url, request, sameOrigin }) =>
               sameOrigin &&
               !url.pathname.startsWith('/api/') &&
+              !url.pathname.startsWith('/_vercel/') &&
               ['style', 'script', 'font', 'image'].includes(request.destination),
             handler: 'StaleWhileRevalidate',
             options: {
