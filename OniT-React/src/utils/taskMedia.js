@@ -82,6 +82,12 @@ export const TASK_IMAGE_BY_SERVICE_TASK = Object.freeze({
   'kitchen-appliances:appl-kitchen': '/task-images/microwave.webp',
   // AC Services
   'ac-services:ac-cooling': '/task-images/ac-check.webp',
+  'ac-services:ac-repair': '/task-images/ac-repair-unit.jpg',
+  'ac-services:ac-gas-refill': '/task-images/ac-gas-refill.jpg',
+  'ac-services:ac-not-cooling': '/task-images/ac-not-cooling.jpg',
+  'ac-services:ac-water-leakage': '/task-images/ac-water-leakage.jpg',
+  'ac-services:ac-unusual-noise': '/task-images/ac-unusual-noise.jpg',
+  'ac-services:ac-not-turning-on': '/task-images/ac-not-turning-on.jpg',
   'ac-services:ac-cleaning': '/task-images/ac-clean.webp',
   'ac-services:ac-install': '/task-images/ac-install.webp',
   // CCTV
@@ -131,6 +137,12 @@ export const TASK_ICON_MAP = Object.freeze({
   'appl-kitchen': 'Flame',
   // AC Services
   'ac-cooling': 'ThermometerSnowflake',
+  'ac-repair': 'Wrench',
+  'ac-gas-refill': 'Gauge',
+  'ac-not-cooling': 'ThermometerSnowflake',
+  'ac-water-leakage': 'Droplets',
+  'ac-unusual-noise': 'Volume2',
+  'ac-not-turning-on': 'Zap',
   'ac-cleaning': 'Wind',
   'ac-install': 'AirVent',
   // CCTV

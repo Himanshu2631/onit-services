@@ -27,8 +27,18 @@ export function resolveTaskIndex(service, { taskIndex, taskId } = {}) {
  * Never fabricates warranties, free repairs, service durations, or included materials.
  */
 export function getTaskScope(service, task) {
-  const hasIncluded = Array.isArray(task?.included) && task.included.length > 0
-  const hasExcluded = Array.isArray(task?.excluded) && task.excluded.length > 0
+  const includedList = Array.isArray(task?.inclusions) && task.inclusions.length > 0
+    ? task.inclusions
+    : Array.isArray(task?.included) && task.included.length > 0
+      ? task.included
+      : []
+  const excludedList = Array.isArray(task?.exclusions) && task.exclusions.length > 0
+    ? task.exclusions
+    : Array.isArray(task?.excluded) && task.excluded.length > 0
+      ? task.excluded
+      : []
+  const hasIncluded = includedList.length > 0
+  const hasExcluded = excludedList.length > 0
 
   return {
     description:
@@ -36,13 +46,13 @@ export function getTaskScope(service, task) {
       service?.summary ||
       'Standard service visit based on your selected task.',
     included: hasIncluded
-      ? task.included
+      ? includedList
       : [
           'General estimate only — detailed task-specific inclusions are not listed in the current catalogue.',
           'Scope of work is confirmed with you by the assigned professional before work begins.',
         ],
     excluded: hasExcluded
-      ? task.excluded
+      ? excludedList
       : [
           'Spare parts, consumables and additional repairs outside the selected task are not included unless approved separately.',
         ],

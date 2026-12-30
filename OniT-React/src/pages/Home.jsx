@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -26,10 +26,9 @@ import {
   resolveBookingUrl,
 } from '../utils/qrBooking'
 import { getHomepageFollowUpSummary } from '../utils/homepageFollowUp'
-import { buildBookingHandoffPayload } from '../utils/serviceDetails'
+import { getCategoryStartingPriceLabel } from '../utils/servicePricing'
 import { useApp } from '../context/AppContext'
 import ServiceThumbnail from '../components/common/ServiceThumbnail'
-import ServiceCategoryModal from '../components/services/ServiceCategoryModal'
 import SmartSearch from '../components/SmartSearch'
 import BusinessStatsBand from '../components/homepage/BusinessStatsBand'
 import HowItWorks from '../components/homepage/howItWorks/HowItWorks'
@@ -46,11 +45,6 @@ export default function Home() {
   const { open, session, state, area, selectors } = useApp()
   const navigate = useNavigate()
   const searchInputRef = useRef(null)
-  const [selectedCategory, setSelectedCategory] = useState(null)
-
-  const currentPin = Number.isInteger(area)
-    ? state.pincodeCoverage[area]?.pincode || ''
-    : ''
 
   const bookingUrlStatus = resolveBookingUrl(import.meta.env.VITE_BOOKING_URL, {
     isProd: import.meta.env.PROD,
@@ -73,28 +67,18 @@ export default function Home() {
     })
   }, [session, selectors])
 
-  function openCategoryOnServices(serviceId) {
+  function openCategoryOnServices(serviceId, taskId = '') {
     if (serviceId) {
       const matched = serviceCatalog.find((s) => s.id === serviceId)
       if (matched) {
-        setSelectedCategory(matched)
+        const suffix = taskId ? `?task=${encodeURIComponent(taskId)}` : ''
+        navigate(`/services/${matched.id}${suffix}`)
+        window.scrollTo(0, 0)
         return
       }
     }
-    navigate(serviceId ? '/services?category=' + encodeURIComponent(serviceId) : '/services')
+    navigate('/services')
     window.scrollTo(0, 0)
-  }
-
-  function handleSelectTaskFromModal(service, _task, taskIdx) {
-    const payload = buildBookingHandoffPayload({
-      service,
-      taskIndex: taskIdx,
-      pin: currentPin,
-      areaIndex: area,
-      autoAssign: true,
-    })
-    setSelectedCategory(null)
-    open('booking', payload)
   }
 
   function handleCustomerFollowUp() {
@@ -233,34 +217,33 @@ export default function Home() {
         </div>
 
         <div className="hm-services-grid">
-          {serviceCatalog.map((svc) => {
-            const minPrice = Math.min(...svc.tasks.map((t) => t.price))
-            return (
-              <button
-                key={svc.id}
-                type="button"
-                className="hm-service-card"
-                onClick={() => setSelectedCategory(svc)}
-              >
-                <span className="hm-service-thumb" aria-hidden="true">
-                  <ServiceThumbnail
-                    serviceId={svc.id}
-                    size={60}
-                    className="hm-service-thumb-img"
-                    fallbackClassName="hm-service-thumb-fallback"
-                  />
+          {serviceCatalog.map((svc) => (
+            <Link
+              key={svc.id}
+              to={`/services/${svc.id}`}
+              className="hm-service-card"
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              <span className="hm-service-thumb" aria-hidden="true">
+                <ServiceThumbnail
+                  serviceId={svc.id}
+                  size={60}
+                  className="hm-service-thumb-img"
+                  fallbackClassName="hm-service-thumb-fallback"
+                />
+              </span>
+              <span className="hm-service-body">
+                <strong className="hm-service-name">{svc.name}</strong>
+                <span className="hm-service-desc">
+                  {svc.shortDescription || svc.summary}
                 </span>
-                <span className="hm-service-body">
-                  <strong className="hm-service-name">{svc.name}</strong>
-                  <span className="hm-service-desc">
-                    {svc.shortDescription || svc.summary}
-                  </span>
-                  <span className="hm-service-price tabular-nums">From ₹{minPrice}</span>
+                <span className="hm-service-price tabular-nums">
+                  {getCategoryStartingPriceLabel(svc)}
                 </span>
-                <ArrowRight size={16} className="hm-service-arrow" aria-hidden="true" />
-              </button>
-            )
-          })}
+              </span>
+              <ArrowRight size={16} className="hm-service-arrow" aria-hidden="true" />
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -495,16 +478,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-      {/* Shared Category Task Selection Modal */}
-      <ServiceCategoryModal
-        service={selectedCategory}
-        pincode={currentPin}
-        pinCoverage={state.pincodeCoverage}
-        providers={state.serviceProviders}
-        jobs={state.jobs}
-        onSelectTask={handleSelectTaskFromModal}
-        onClose={() => setSelectedCategory(null)}
-      />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   AirVent,
   ArrowRight,
@@ -20,16 +20,11 @@ import {
   getEligibleProviders,
   getSearchSuggestions,
   getServiceFilterMatches,
-  getStartingPrice,
 } from '../../utils/servicesPage'
-import {
-  buildBookingHandoffPayload,
-  revalidatePreferredProvider,
-} from '../../utils/serviceDetails'
+import { formatInrPrice, getCategoryStartingPriceLabel } from '../../utils/servicePricing'
 import { useApp } from '../../context/AppContext'
 import ProfessionalsDrawer from '../../components/common/ProfessionalsDrawer'
 import { ServiceCategoryIcon } from '../../components/services/ServiceSelectionDrawer'
-import ServiceCategoryModal from '../../components/services/ServiceCategoryModal'
 import ServiceThumbnail from '../../components/common/ServiceThumbnail'
 import OniTAssistBanner from '../../components/assistant/OniTAssistBanner'
 import OniTAssistMascot from '../../components/assistant/OniTAssistMascot'
@@ -43,9 +38,11 @@ const FILTER_ICONS = {
 }
 
 export default function ServicesPage() {
-  const { open, state, area, setArea, clearArea } = useApp()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { state, area, setArea, clearArea } = useApp()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const initialCategory = searchParams.get('category') || ''
+  const initialTask = searchParams.get('task') || ''
 
   const [query, setQuery] = useState('')
   const [activeGroup, setActiveGroup] = useState('all')
@@ -58,20 +55,16 @@ export default function ServicesPage() {
   const [highlightIdx, setHighlightIdx] = useState(-1)
   const searchWrapRef = useRef(null)
 
-  const [activeCategoryId, setActiveCategoryId] = useState(
-    initialCategory && getServiceById(initialCategory) ? initialCategory : '',
-  )
-  const [preferredProvider, setPreferredProvider] = useState(null)
-
   const [prosDrawerOpen, setProsDrawerOpen] = useState(false)
   const [prosDrawerServiceId, setProsDrawerServiceId] = useState('')
 
-  // Keep deep-linked /services?category=<id> synchronized
+  // Redirect legacy /services?category=<id> deep links straight to /services/:categoryId
   useEffect(() => {
     if (initialCategory && getServiceById(initialCategory)) {
-      setActiveCategoryId(initialCategory)
+      const taskQuery = initialTask ? `?task=${encodeURIComponent(initialTask)}` : ''
+      navigate(`/services/${initialCategory}${taskQuery}`, { replace: true })
     }
-  }, [initialCategory])
+  }, [initialCategory, initialTask, navigate])
 
   // Synchronize PIN input cleanly with global location context
   useEffect(() => {
@@ -121,7 +114,6 @@ export default function ServicesPage() {
   )
 
   const hasActiveFilters = activeGroup !== 'all' || query.trim().length > 0
-  const activeCategory = activeCategoryId ? getServiceById(activeCategoryId) : null
 
   function handlePinChange(raw) {
     const next = raw.replace(/\D/g, '').slice(0, 6)
@@ -144,65 +136,17 @@ export default function ServicesPage() {
     }
   }
 
-  function openCategoryModal(serviceId) {
-    if (!getServiceById(serviceId)) return
-    setActiveCategoryId(serviceId)
-    setSearchParams({ category: serviceId }, { replace: true })
-  }
-
-  function closeCategoryModal() {
-    setActiveCategoryId('')
-    if (searchParams.get('category') || searchParams.get('task')) {
-      setSearchParams({}, { replace: true })
-    }
-  }
-
-  // Launch existing booking wizard directly at Schedule with exact task & context populated
-  function launchBookingForTask(service, taskIdx, overrideQuery) {
-    const targetPin =
-      cleanPin.length === 6
-        ? cleanPin
-        : Number.isInteger(area)
-          ? state.pincodeCoverage[area]?.pincode || ''
-          : ''
-    const targetLocation = pinMatch?.areaIndex ?? area
-
-    let useProviderId = ''
-    if (preferredProvider) {
-      const check = revalidatePreferredProvider({
-        provider: preferredProvider,
-        serviceId: service.id,
-        pincode: targetPin,
-        pinCoverage: state.pincodeCoverage,
-        providers: state.serviceProviders,
-        jobs: state.jobs,
-      })
-      if (check.valid) useProviderId = preferredProvider.id
-    }
-
-    const payload = buildBookingHandoffPayload({
-      service,
-      taskIndex: taskIdx,
-      pin: targetPin,
-      areaIndex: targetLocation,
-      preferredProviderId: useProviderId,
-      autoAssign: !useProviderId,
-      query: overrideQuery ?? query,
-    })
-
-    // Close category modal before opening booking wizard so modals never stack
-    closeCategoryModal()
-    open('booking', payload)
-  }
-
-  // Direct task autocomplete bypasses the category modal completely
+  // Navigate directly to the dedicated category page with matched sub-service highlighted
   function handleSelectSuggestion(item) {
     const svc = getServiceById(item.serviceId)
     setSuggestOpen(false)
     setHighlightIdx(-1)
     if (!svc) return
+    const task = svc.tasks?.[item.taskIndex]
     setQuery(item.label)
-    launchBookingForTask(svc, item.taskIndex, item.label)
+    const suffix = task?.id ? `?task=${encodeURIComponent(task.id)}` : ''
+    navigate(`/services/${svc.id}${suffix}`)
+    window.scrollTo(0, 0)
   }
 
   function handleSearchSubmit(e) {
@@ -251,7 +195,7 @@ export default function ServicesPage() {
       new CustomEvent('onit:open-assist', {
         detail: {
           prompt: query.trim(),
-          serviceId: activeCategoryId || '',
+          serviceId: '',
           pincode: cleanPin.length === 6 ? cleanPin : '',
         },
       }),
@@ -373,7 +317,7 @@ export default function ServicesPage() {
                     <small className="block text-xs text-muted truncate">{s.subtitle}</small>
                   </span>
                   {s.price !== null && (
-                    <span className="sv-suggest-price tabular-nums">₹{s.price}</span>
+                    <span className="sv-suggest-price tabular-nums">{formatInrPrice(s.price)}</span>
                   )}
                   <ArrowRight size={14} className="text-muted shrink-0" aria-hidden="true" />
                 </button>
@@ -502,48 +446,36 @@ export default function ServicesPage() {
         </div>
       ) : (
         <div className="sv-cat-grid">
-          {filteredServices.map((svc) => {
-            const minPrice = getStartingPrice(svc)
-            return (
-              <button
-                key={svc.id}
-                type="button"
-                className="sv-cat-card"
-                onClick={() => openCategoryModal(svc.id)}
-              >
-                <span className="sv-cat-thumb" aria-hidden="true">
-                  <ServiceThumbnail
-                    serviceId={svc.id}
-                    size={64}
-                    className="sv-cat-thumb-img"
-                    fallbackClassName="sv-cat-thumb-fallback"
-                  />
+          {filteredServices.map((svc) => (
+            <Link
+              key={svc.id}
+              to={`/services/${svc.id}`}
+              className="sv-cat-card"
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              <span className="sv-cat-thumb" aria-hidden="true">
+                <ServiceThumbnail
+                  serviceId={svc.id}
+                  size={64}
+                  className="sv-cat-thumb-img"
+                  fallbackClassName="sv-cat-thumb-fallback"
+                />
+              </span>
+              <span className="sv-cat-body">
+                <strong className="sv-cat-name">{svc.name}</strong>
+                <span className="sv-cat-desc">{svc.shortDescription || svc.summary}</span>
+                <span className="sv-cat-price tabular-nums">
+                  {getCategoryStartingPriceLabel(svc)}
                 </span>
-                <span className="sv-cat-body">
-                  <strong className="sv-cat-name">{svc.name}</strong>
-                  <span className="sv-cat-desc">{svc.shortDescription || svc.summary}</span>
-                  <span className="sv-cat-price tabular-nums">From ₹{minPrice}</span>
-                </span>
-                <ArrowRight size={17} className="sv-cat-arrow" aria-hidden="true" />
-              </button>
-            )
-          })}
+              </span>
+              <ArrowRight size={17} className="sv-cat-arrow" aria-hidden="true" />
+            </Link>
+          ))}
         </div>
       )}
 
       {/* 6. Shared OniT Assist Banner */}
       <OniTAssistBanner onAsk={handleAskAssist} />
-
-      {/* Reusable Task Selection Modal */}
-      <ServiceCategoryModal
-        service={activeCategory}
-        pincode={cleanPin}
-        pinCoverage={state.pincodeCoverage}
-        providers={state.serviceProviders}
-        jobs={state.jobs}
-        onSelectTask={(svc, _task, taskIdx) => launchBookingForTask(svc, taskIdx)}
-        onClose={closeCategoryModal}
-      />
 
       {/* Preserved Global Professionals Discovery Drawer */}
       <ProfessionalsDrawer
@@ -551,7 +483,6 @@ export default function ServicesPage() {
         onClose={() => setProsDrawerOpen(false)}
         pincode={cleanPin}
         initialServiceId={prosDrawerServiceId}
-        onSelectProvider={(pro) => setPreferredProvider(pro)}
       />
     </section>
   )

@@ -28,6 +28,7 @@ import './style.css'
 // portal/chart/dashboard code until a user navigates to those routes.
 const About = lazy(() => import('./pages/About'))
 const ServicesPage = lazy(() => import('./pages/public/Services'))
+const ServiceCategoryPage = lazy(() => import('./pages/public/ServiceCategoryPage'))
 const ReviewsPage = lazy(() => import('./pages/public/Reviews'))
 const VlogsPage = lazy(() => import('./pages/public/Vlogs'))
 const ContactPage = lazy(() => import('./pages/public/Contact'))
@@ -229,6 +230,14 @@ function AppRoutes() {
             element={
               <PublicLayout>
                 <ServicesPage />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/services/:categoryId"
+            element={
+              <PublicLayout>
+                <ServiceCategoryPage />
               </PublicLayout>
             }
           />

@@ -99,7 +99,7 @@ test('Customer booking synchronizes directly with assigned provider, supports re
       taskIndex: 0,
       pincode: '201014',
       areaIndex: 0,
-      scheduledDate: '22 Dec 2026',
+      scheduledDate: '29 Dec 2026',
       scheduledSlot: '9 am – 11 am',
       autoAssign: true,
     },
@@ -114,11 +114,11 @@ test('Customer booking synchronizes directly with assigned provider, supports re
   // Reschedule reflects on both roles
   state = platformReducer(state, {
     type: 'RESCHEDULE_BOOKING',
-    payload: { jobId: job.id, scheduledDate: '23 Dec 2026', scheduledSlot: '4 pm – 6 pm' },
+    payload: { jobId: job.id, scheduledDate: '30 Dec 2026', scheduledSlot: '4 pm – 6 pm' },
     now: 2000,
   })
   assert.equal(selectJobsForSession(state, provSession).find((j) => j.id === job.id)?.scheduledSlot, '4 pm – 6 pm')
-  assert.equal(selectJobsForSession(state, custSession).find((j) => j.id === job.id)?.scheduledDate, '23 Dec 2026')
+  assert.equal(selectJobsForSession(state, custSession).find((j) => j.id === job.id)?.scheduledDate, '30 Dec 2026')
 
   // Provider accepts -> customer sees accepted
   state = platformReducer(state, {

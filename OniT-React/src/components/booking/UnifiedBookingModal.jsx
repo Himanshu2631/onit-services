@@ -6,34 +6,47 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  Info,
   MapPin,
   ShieldCheck,
-  Star,
+  Sun,
+  Sunrise,
+  Sunset,
   Upload,
   X,
-  AlertTriangle,
 } from 'lucide-react'
 import {
   advance,
-  areas,
-  availableSlots,
   getServiceById,
   legacyIndexToServiceId,
   pins,
   serviceCatalog,
-  slots,
-  visitDate,
   warrantyDays,
 } from '../../data/catalog'
+import { getTaskPricing } from '../../utils/servicePricing'
 import { classifyService } from '../../utils/classifier'
 import { checkProviderEligibility } from '../../utils/dispatch'
+import {
+  addDaysToIsoDate,
+  DEFAULT_BOOKING_HORIZON_DAYS,
+  diffIsoDays,
+  evaluateSlotsForDate,
+  findNextAvailableDate,
+  formatBookingDateLabel,
+  formatCompactDateLabel,
+  getIstNowParts,
+  isDateBookable,
+  TIME_SLOT_GROUPS,
+} from '../../utils/scheduling'
 import { cleanMobile, formatIndianMobile, validateIndianMobile } from '../../utils/auth'
 import { usePlatform } from '../../context/AppContext'
 import ServiceThumbnail from '../common/ServiceThumbnail'
 import TaskThumbnail from '../common/TaskThumbnail'
+import DatePickerCalendar from './DatePickerCalendar'
 import { getMissingRequiredFields } from '../../utils/serviceDetails'
 
 const STEP_LABELS = ['Service', 'Schedule', 'Details', 'Review']
+const SLOT_GROUP_ICONS = { Sunrise, Sun, Sunset }
 
 function findMatchingWarrantyJob(state, ownerId, serviceId, pincode) {
   const now = Date.now()
@@ -105,12 +118,12 @@ export default function UnifiedBookingModal() {
     return Number.isInteger(area) ? pins[area] || '' : ''
   })()
 
-  const initialDayOffset =
-    Number.isInteger(draft?.dayOffset) && availableSlots(draft.dayOffset).length
-      ? draft.dayOffset
-      : availableSlots(0).length
-        ? 0
-        : 1
+  const istToday = useMemo(() => getIstNowParts().isoDate, [])
+  const [selectedDateIso, setSelectedDateIso] = useState(
+    () => draft?.selectedDateIso || istToday,
+  )
+  const [selectedSlotId, setSelectedSlotId] = useState(draft?.selectedSlotId || '')
+  const [calendarOpen, setCalendarOpen] = useState(false)
 
   const [step, setStep] = useState(
     Number.isInteger(modal?.initialStep) && modal.initialStep >= 0 && modal.initialStep <= 3
@@ -144,21 +157,6 @@ export default function UnifiedBookingModal() {
   const [previewUrl, setPreviewUrl] = useState(draft?.previewUrl || '')
   const [previewName, setPreviewName] = useState(draft?.previewName || '')
 
-  const [dayOffset, setDayOffset] = useState(initialDayOffset)
-  const [slotIndex, setSlotIndex] = useState(() => {
-    const valid = availableSlots(initialDayOffset)
-    if (Number.isInteger(draft?.slotIndex) && valid.includes(draft.slotIndex)) {
-      return draft.slotIndex
-    }
-    return valid[0] ?? 0
-  })
-  const [preferredProviderId, setPreferredProviderId] = useState(
-    draft?.preferredProviderId ?? modal?.preferredProviderId ?? '',
-  )
-  const [autoAssign, setAutoAssign] = useState(
-    draft?.autoAssign !== undefined ? Boolean(draft.autoAssign) : !modal?.preferredProviderId,
-  )
-
   const [custName, setCustName] = useState(draft?.custName ?? customerProfile?.name ?? '')
   const [custMobile, setCustMobile] = useState(
     cleanMobile(draft?.custMobile ?? customerProfile?.phone ?? ''),
@@ -177,7 +175,6 @@ export default function UnifiedBookingModal() {
   const [saveNewAddress, setSaveNewAddress] = useState(Boolean(draft?.saveNewAddress))
   const [newAddressLabel, setNewAddressLabel] = useState(draft?.newAddressLabel || 'Home')
   const [stepError, setStepError] = useState('')
-  const [clearedProNotice, setClearedProNotice] = useState('')
   const [pendingKey, setPendingKey] = useState('')
   const [confirmedRef, setConfirmedRef] = useState(null)
 
@@ -210,34 +207,61 @@ export default function UnifiedBookingModal() {
     [serviceId, pinCode, areaIndex],
   )
 
-  const providerChecks = useMemo(
+  const eligibleProviders = useMemo(
     () =>
-      state.serviceProviders.map((provider) => ({
-        provider,
-        ...checkProviderEligibility(provider, draftJobForEligibility, state.jobs),
-      })),
+      state.serviceProviders.filter(
+        (provider) => checkProviderEligibility(provider, draftJobForEligibility, state.jobs).eligible,
+      ),
     [state.serviceProviders, draftJobForEligibility, state.jobs],
   )
 
-  const eligibleProviders = providerChecks.filter((c) => c.eligible)
-  const selectedProviderCheck = preferredProviderId
-    ? providerChecks.find((c) => c.provider.id === preferredProviderId)
-    : null
+  const evaluatedSlots = useMemo(
+    () =>
+      evaluateSlotsForDate({
+        isoDate: selectedDateIso,
+        service: selectedService,
+        task: selectedTask,
+        pincode: pinCode,
+        areaIndex,
+        providers: state.serviceProviders,
+        jobs: state.jobs,
+        maxAdvanceDays: DEFAULT_BOOKING_HORIZON_DAYS,
+      }),
+    [selectedDateIso, selectedService, selectedTask, pinCode, areaIndex, state.serviceProviders, state.jobs],
+  )
 
-  // Automatically clear any selected technician who becomes ineligible when service, PIN, or area changes.
+  const availableSlotCount = useMemo(
+    () => evaluatedSlots.filter((s) => s.available).length,
+    [evaluatedSlots],
+  )
+
+  const selectedSlotObj = useMemo(
+    () => evaluatedSlots.find((s) => s.id === selectedSlotId) || null,
+    [evaluatedSlots, selectedSlotId],
+  )
+
+  // Clear previous time slot if date/service/PIN changes make it unavailable
   useEffect(() => {
-    if (!preferredProviderId) return
-    const check = providerChecks.find((c) => c.provider.id === preferredProviderId)
-    if (!check || !check.eligible) {
-      const removedName = check?.provider?.name || 'Previously selected technician'
-      const reasonText = check?.reasons?.length ? ` (${check.reasons[0]})` : ''
-      setPreferredProviderId('')
-      setAutoAssign(true)
-      setClearedProNotice(
-        `${removedName} was cleared because they are not eligible for this selection${reasonText}.`,
-      )
+    if (!selectedSlotId) return
+    const match = evaluatedSlots.find((s) => s.id === selectedSlotId)
+    if (!match || !match.available) {
+      setSelectedSlotId('')
     }
-  }, [preferredProviderId, providerChecks])
+  }, [selectedSlotId, evaluatedSlots])
+
+  const nextAvailableIso = useMemo(() => {
+    if (availableSlotCount > 0) return ''
+    return findNextAvailableDate({
+      startIsoDate: addDaysToIsoDate(selectedDateIso, 1),
+      service: selectedService,
+      task: selectedTask,
+      pincode: pinCode,
+      areaIndex,
+      providers: state.serviceProviders,
+      jobs: state.jobs,
+      maxAdvanceDays: DEFAULT_BOOKING_HORIZON_DAYS,
+    })
+  }, [availableSlotCount, selectedDateIso, selectedService, selectedTask, pinCode, areaIndex, state.serviceProviders, state.jobs])
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow
@@ -266,9 +290,6 @@ export default function UnifiedBookingModal() {
     const assigned = actualJob.assignedProviderId
       ? state.serviceProviders.find((p) => p.id === actualJob.assignedProviderId)
       : null
-    const preferred = actualJob.originalProviderId
-      ? state.serviceProviders.find((p) => p.id === actualJob.originalProviderId)
-      : null
     setConfirmedRef({
       id: actualJob.id,
       ref: actualJob.ref,
@@ -279,8 +300,7 @@ export default function UnifiedBookingModal() {
       address: actualJob.siteLabel,
       pincode: actualJob.pincode,
       bookingType: actualJob.type,
-      preferredName: preferred?.name || assigned?.name || '',
-      preferredEligible: Boolean(actualJob.assignedProviderId),
+      assignedName: assigned?.name || '',
     })
   }, [pendingKey, confirmedRef, state.jobs, state.serviceProviders])
 
@@ -313,10 +333,8 @@ export default function UnifiedBookingModal() {
         isRepeatClaim,
         previewUrl,
         previewName,
-        dayOffset,
-        slotIndex,
-        preferredProviderId,
-        autoAssign,
+        selectedDateIso,
+        selectedSlotId,
         custName,
         custMobile,
         selectedAddressId,
@@ -353,20 +371,13 @@ export default function UnifiedBookingModal() {
       }
     }
     if (step === 1) {
-      if (availableSlots(dayOffset).length === 0) {
-        setStepError('Choose a date with available time slots.')
+      if (availableSlotCount === 0) {
+        setStepError('No slots available for this date. Please choose another date.')
         return
       }
-      if (!autoAssign && preferredProviderId) {
-        const liveCheck = providerChecks.find((c) => c.provider.id === preferredProviderId)
-        if (!liveCheck || !liveCheck.eligible) {
-          setPreferredProviderId('')
-          setAutoAssign(true)
-          setStepError(
-            'The selected technician is not eligible for this service or PIN. Choose an eligible technician or keep auto-assign.',
-          )
-          return
-        }
+      if (!selectedSlotObj || !selectedSlotObj.available) {
+        setStepError('Please select an available time slot to continue.')
+        return
       }
     }
     if (step === 2) {
@@ -400,18 +411,21 @@ export default function UnifiedBookingModal() {
   function handleConfirm() {
     if (submitLockRef.current) return
 
-    // Final eligibility revalidation immediately prior to booking dispatch
-    const validPreferredProvider =
-      !autoAssign && preferredProviderId
-        ? providerChecks.find((c) => c.provider.id === preferredProviderId && c.eligible)
-        : null
-
-    if (!autoAssign && preferredProviderId && !validPreferredProvider) {
-      setPreferredProviderId('')
-      setAutoAssign(true)
-      setStepError(
-        'Selected technician is no longer eligible for this booking. Please review and try again.',
-      )
+    // Revalidate slot availability immediately prior to confirmation
+    const freshSlots = evaluateSlotsForDate({
+      isoDate: selectedDateIso,
+      service: selectedService,
+      task: selectedTask,
+      pincode: pinCode,
+      areaIndex,
+      providers: state.serviceProviders,
+      jobs: state.jobs,
+      maxAdvanceDays: DEFAULT_BOOKING_HORIZON_DAYS,
+    })
+    const liveSlot = freshSlots.find((s) => s.id === selectedSlotId)
+    if (!liveSlot || !liveSlot.available) {
+      setSelectedSlotId('')
+      setStepError('The selected time slot is no longer available. Please choose another time slot.')
       setStep(1)
       return
     }
@@ -429,8 +443,8 @@ export default function UnifiedBookingModal() {
       })
     }
 
-    const scheduledDateLabel = visitDate(dayOffset)
-    const scheduledSlotLabel = slots[slotIndex]
+    const scheduledDateLabel = formatBookingDateLabel(selectedDateIso)
+    const scheduledSlotLabel = liveSlot.label
     const bookingType =
       isRepeatClaim && (effectivePrior || warrantyMatch.expiredPrior) ? (effectivePrior ? 1 : 2) : 0
     const key = submissionKeyRef.current
@@ -453,17 +467,23 @@ export default function UnifiedBookingModal() {
       scheduledSlot: scheduledSlotLabel,
       amount: selectedTask.price,
       advance: bookingType ? 0 : Math.min(advance, selectedTask.price),
-      preferredProviderId: validPreferredProvider ? validPreferredProvider.provider.id : null,
-      autoAssign: autoAssign && bookingType === 0 && eligibleProviders.length > 0,
+      preferredProviderId: null,
+      autoAssign: bookingType === 0 && eligibleProviders.length > 0,
       type: bookingType,
       priorJobId: effectivePrior?.id || null,
       submissionKey: key,
     })
   }
 
+  const selectedPricing = getTaskPricing(selectedTask)
   const bookingAdvance = isRepeatClaim && effectivePrior ? 0 : Math.min(advance, selectedTask.price)
   const balanceDue = Math.max(0, selectedTask.price - bookingAdvance)
-  const dateOptions = [0, 1, 2].filter((offset) => availableSlots(offset).length > 0)
+  const summaryPriceLine = selectedPricing.isDiagnosis
+    ? `Price after diagnosis${selectedPricing.inspectionFeeLabel ? ` · ${selectedPricing.inspectionFeeLabel}` : ''}`
+    : `${selectedPricing.displayPrice}${selectedPricing.durationLabel ? ` · ${selectedPricing.durationLabel}` : ''}`
+  const quickDateOffsets = [0, 1, 2]
+  const selectedDayOffset = diffIsoDays(istToday, selectedDateIso)
+  const isCustomCalendarDate = selectedDayOffset > 2 || selectedDayOffset < 0
 
   function openTrackAfterConfirm() {
     if (session?.role !== 'customer') {
@@ -564,15 +584,12 @@ export default function UnifiedBookingModal() {
                   <span className="text-muted shrink-0 whitespace-nowrap">PIN code</span>
                   <strong className="tabular-nums shrink-0">{confirmedRef.pincode}</strong>
                 </div>
-                {confirmedRef.preferredName && (
-                  <div className="flex justify-between gap-3 text-sm min-w-0">
-                    <span className="text-muted shrink-0 whitespace-nowrap">Technician</span>
-                    <strong className="text-right min-w-0 break-words">
-                      {confirmedRef.preferredName} (
-                      {confirmedRef.preferredEligible ? 'Assigned' : 'Pending review'})
-                    </strong>
-                  </div>
-                )}
+                <div className="flex justify-between gap-3 text-sm min-w-0">
+                  <span className="text-muted shrink-0 whitespace-nowrap">Technician</span>
+                  <strong className="text-right min-w-0 break-words">
+                    {confirmedRef.assignedName || 'Awaiting technician assignment'}
+                  </strong>
+                </div>
               </div>
 
               <p className="text-sm text-muted">
@@ -623,7 +640,9 @@ export default function UnifiedBookingModal() {
               <div>
                 <label className="text-sm font-bold block mb-2">Select task</label>
                 <div className="grid gap-2">
-                  {selectedService.tasks.map((t, idx) => (
+                  {selectedService.tasks.map((t, idx) => {
+                    const tp = getTaskPricing(t)
+                    return (
                     <button
                       key={t.id}
                       type="button"
@@ -632,14 +651,17 @@ export default function UnifiedBookingModal() {
                       onClick={() => setTaskIndex(idx)}
                     >
                       <span className="flex-1 text-left">
-                        <strong>{t.name}</strong>
+                        <strong>{t.serviceName || t.name}</strong>
                         <small className="tabular-nums">
-                          ₹{t.price} · {t.feeType === 'service' ? 'Sample service fee' : 'Sample visit & assessment'}
+                          {tp.isDiagnosis
+                            ? `${tp.displayPrice}${tp.inspectionFeeLabel ? ` · ${tp.inspectionFeeLabel}` : ''}`
+                            : `${tp.displayPrice}${tp.durationLabel ? ` · ${tp.durationLabel}` : ''}`}
                         </small>
                       </span>
                       {idx === safeTaskIndex && <Check size={16} aria-hidden="true" />}
                     </button>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
 
@@ -800,7 +822,7 @@ export default function UnifiedBookingModal() {
                   <strong className="wizard-summary-task">{selectedTask.name}</strong>
                   <span className="wizard-summary-cat">{selectedService.name}</span>
                   <span className="wizard-summary-price tabular-nums">
-                    Estimated ₹{selectedTask.price}
+                    {summaryPriceLine}
                   </span>
                 </div>
                 <button
@@ -856,145 +878,143 @@ export default function UnifiedBookingModal() {
                 </div>
               )}
 
-              <div>
+              <div className="wizard-date-wrap">
                 <strong className="text-sm flex items-center gap-1.5 mb-2">
                   <CalendarDays size={16} className="text-brand" aria-hidden="true" />
                   Select date
                 </strong>
                 <div className="wizard-date-grid">
-                  {dateOptions.map((offset) => (
-                    <button
-                      key={offset}
-                      type="button"
-                      aria-pressed={dayOffset === offset}
-                      className={'wizard-date-btn' + (dayOffset === offset ? ' is-selected' : '')}
-                      onClick={() => {
-                        setDayOffset(offset)
-                        setSlotIndex(availableSlots(offset)[0] ?? 0)
-                      }}
-                    >
-                      <span className="text-xs text-muted">
-                        {offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : 'Day after'}
-                      </span>
-                      <strong className="text-sm tabular-nums">{visitDate(offset)}</strong>
-                    </button>
-                  ))}
+                  {quickDateOffsets.map((offset) => {
+                    const iso = addDaysToIsoDate(istToday, offset)
+                    const active = selectedDateIso === iso
+                    const label = offset === 0 ? 'Today' : offset === 1 ? 'Tomorrow' : 'Day after'
+                    return (
+                      <button
+                        key={offset}
+                        type="button"
+                        aria-pressed={active}
+                        className={'wizard-date-btn' + (active ? ' is-selected' : '')}
+                        onClick={() => {
+                          setSelectedDateIso(iso)
+                          setCalendarOpen(false)
+                          setStepError('')
+                        }}
+                      >
+                        <span className="text-xs text-muted">{label}</span>
+                        <strong className="text-xs sm:text-sm tabular-nums">
+                          {formatCompactDateLabel(iso)}
+                        </strong>
+                      </button>
+                    )
+                  })}
+
+                  <button
+                    type="button"
+                    aria-expanded={calendarOpen}
+                    aria-pressed={isCustomCalendarDate}
+                    className={'wizard-date-btn' + (isCustomCalendarDate || calendarOpen ? ' is-selected' : '')}
+                    onClick={() => setCalendarOpen((v) => !v)}
+                  >
+                    <CalendarDays size={15} className="text-brand" aria-hidden="true" />
+                    <strong className="text-xs sm:text-sm tabular-nums">
+                      {isCustomCalendarDate ? formatCompactDateLabel(selectedDateIso) : 'Choose date'}
+                    </strong>
+                  </button>
                 </div>
+
+                <DatePickerCalendar
+                  open={calendarOpen}
+                  selectedIsoDate={selectedDateIso}
+                  maxAdvanceDays={DEFAULT_BOOKING_HORIZON_DAYS}
+                  isDateDisabled={(iso) =>
+                    !isDateBookable({
+                      isoDate: iso,
+                      service: selectedService,
+                      task: selectedTask,
+                      pincode: pinCode,
+                      areaIndex,
+                      providers: state.serviceProviders,
+                      jobs: state.jobs,
+                      maxAdvanceDays: DEFAULT_BOOKING_HORIZON_DAYS,
+                    })
+                  }
+                  onConfirm={(iso) => {
+                    setSelectedDateIso(iso)
+                    setCalendarOpen(false)
+                    setStepError('')
+                  }}
+                  onClose={() => setCalendarOpen(false)}
+                />
               </div>
 
               <div>
-                <strong className="text-sm block mb-2">Available sample time slots</strong>
-                <div className="choices">
-                  {availableSlots(dayOffset).map((idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      aria-pressed={slotIndex === idx}
-                      onClick={() => setSlotIndex(idx)}
-                    >
-                      {slots[idx]}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                <strong className="text-sm block mb-2.5">Select a time slot</strong>
 
-              <div className="pt-2 border-t border-line">
-                <strong className="text-sm block mb-2">Technician preference</strong>
-                {clearedProNotice && (
-                  <div className="info info-warning text-xs flex items-start gap-2 mb-2.5" role="status">
-                    <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{clearedProNotice}</span>
+                {availableSlotCount === 0 ? (
+                  <div className="info info-warning text-xs flex flex-wrap items-center justify-between gap-2.5" role="status">
+                    <span>No slots available for this date. Please choose another date.</span>
+                    {nextAvailableIso && (
+                      <button
+                        type="button"
+                        className="outline-btn py-1.5 px-3 min-h-[34px] text-xs"
+                        onClick={() => {
+                          setSelectedDateIso(nextAvailableIso)
+                          setStepError('')
+                        }}
+                      >
+                        Next available date ({formatCompactDateLabel(nextAvailableIso)})
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="wizard-slot-groups">
+                    {TIME_SLOT_GROUPS.map((grp) => {
+                      const Icon = SLOT_GROUP_ICONS[grp.icon] || Sun
+                      const grpSlots = evaluatedSlots.filter((s) => s.group === grp.id)
+                      if (grpSlots.length === 0) return null
+                      return (
+                        <div key={grp.id}>
+                          <div className="wizard-slot-group-head">
+                            <Icon size={14} className="text-brand" aria-hidden="true" />
+                            <span>{grp.label}</span>
+                          </div>
+                          <div className="wizard-slot-grid">
+                            {grpSlots.map((slot) => {
+                              const isSelected = slot.id === selectedSlotId && slot.available
+                              return (
+                                <button
+                                  key={slot.id}
+                                  type="button"
+                                  disabled={!slot.available}
+                                  aria-pressed={isSelected}
+                                  className={'wizard-slot-btn' + (isSelected ? ' is-selected' : '')}
+                                  onClick={() => {
+                                    setSelectedSlotId(slot.id)
+                                    setStepError('')
+                                  }}
+                                >
+                                  <span className="tabular-nums">{slot.label}</span>
+                                  {slot.booked && <span className="wizard-slot-tag">Booked</span>}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
                 )}
 
                 {eligibleProviders.length === 0 && (
-                  <div className="info info-warning text-xs flex items-start gap-2 mb-2.5" role="status">
-                    <AlertTriangle size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="info info-info text-xs flex items-start gap-2 mt-3" role="status">
+                    <Info size={15} className="shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
-                      No technicians are currently eligible for {selectedService.name}
-                      {pinCode ? ` in ${pinCode}` : ''}. You can still submit an unassigned request
-                      for manual review and scheduling.
+                      No technician is currently available for {selectedService.name}
+                      {pinCode ? ` in ${pinCode}` : ''}. Your booking will be submitted as{' '}
+                      <strong>Awaiting technician assignment</strong>.
                     </span>
                   </div>
                 )}
-
-                <label className="option mb-2">
-                  <input
-                    type="radio"
-                    name="pro-pref"
-                    className="size-4 accent-brand shrink-0"
-                    checked={autoAssign}
-                    onChange={() => {
-                      setAutoAssign(true)
-                      setPreferredProviderId('')
-                      setClearedProNotice('')
-                      setStepError('')
-                    }}
-                  />
-                  <span className="flex-1 min-w-0">
-                    <strong>
-                      {eligibleProviders.length > 0
-                        ? 'Auto-assign eligible professional'
-                        : 'Submit request for manual assignment (unassigned)'}
-                    </strong>
-                    <small className="block">
-                      {eligibleProviders.length > 0
-                        ? `${eligibleProviders.length} eligible for ${selectedService.name}${pinCode ? ` in ${pinCode}` : ''}`
-                        : 'No eligible professionals currently available — support will assign one'}
-                    </small>
-                  </span>
-                </label>
-
-                <div className="grid gap-2">
-                  {providerChecks.map(({ provider, eligible, reasons, openJobs }) => {
-                    const checked = eligible && !autoAssign && preferredProviderId === provider.id
-                    return (
-                      <label
-                        key={provider.id}
-                        aria-disabled={!eligible}
-                        className={
-                          'option' +
-                          (checked ? ' selected' : '') +
-                          (!eligible ? ' is-disabled opacity-60 cursor-not-allowed' : '')
-                        }
-                      >
-                        <input
-                          type="radio"
-                          name="pro-pref"
-                          className="size-4 accent-brand shrink-0"
-                          disabled={!eligible}
-                          checked={checked}
-                          onChange={() => {
-                            if (!eligible) return
-                            setAutoAssign(false)
-                            setPreferredProviderId(provider.id)
-                            setClearedProNotice('')
-                            setStepError('')
-                          }}
-                        />
-                        <span className="flex-1 min-w-0">
-                          <span className="flex flex-wrap items-center gap-2">
-                            <strong>{provider.name}</strong>
-                            {provider.sampleRating && (
-                              <span className="inline-flex items-center gap-0.5 text-xs font-bold tabular-nums">
-                                <Star size={11} fill="#f5b233" stroke="#d99316" aria-hidden="true" />
-                                {provider.sampleRating} sample
-                              </span>
-                            )}
-                            {!eligible && (
-                              <span className="badge badge-pending text-[11px]">Unavailable</span>
-                            )}
-                          </span>
-                          <small className="tabular-nums block">
-                            {eligible
-                              ? `Available · ${openJobs}/${provider.maxOpenJobs} open jobs`
-                              : reasons.join(' · ')}
-                          </small>
-                        </span>
-                      </label>
-                    )
-                  })}
-                </div>
               </div>
             </div>
           ) : step === 2 ? (
@@ -1013,7 +1033,7 @@ export default function UnifiedBookingModal() {
                   <strong className="wizard-summary-task">{selectedTask.name}</strong>
                   <span className="wizard-summary-cat">{selectedService.name}</span>
                   <span className="wizard-summary-price tabular-nums">
-                    Estimated ₹{selectedTask.price}
+                    {summaryPriceLine}
                   </span>
                 </div>
                 <button
@@ -1155,7 +1175,7 @@ export default function UnifiedBookingModal() {
                   <strong className="wizard-summary-task">{selectedTask.name}</strong>
                   <span className="wizard-summary-cat">{selectedService.name}</span>
                   <span className="wizard-summary-price tabular-nums">
-                    Estimated ₹{selectedTask.price}
+                    {summaryPriceLine}
                   </span>
                 </div>
                 <button
@@ -1171,19 +1191,16 @@ export default function UnifiedBookingModal() {
               <div className="box">
                 <div className="flex justify-between gap-2">
                   <strong>
-                    {visitDate(dayOffset)} · {slots[slotIndex]}
+                    {formatBookingDateLabel(selectedDateIso)} · {selectedSlotObj?.label || ''}
                   </strong>
                   <button type="button" className="action text-xs" onClick={() => setStep(1)}>
                     Edit
                   </button>
                 </div>
                 <small>
-                  Technician:{' '}
-                  {autoAssign
-                    ? eligibleProviders[0]
-                      ? `Auto-assign (${eligibleProviders[0].provider.name} currently top eligible)`
-                      : 'Pending assignment'
-                    : selectedProviderCheck?.provider.name || 'Pending assignment'}
+                  {eligibleProviders.length > 0
+                    ? 'An eligible technician will be assigned automatically upon confirmation.'
+                    : 'Awaiting technician assignment — support will allocate a technician.'}
                 </small>
               </div>
 
@@ -1202,16 +1219,26 @@ export default function UnifiedBookingModal() {
 
               <div className="box">
                 <div className="flex justify-between text-sm">
-                  <span>Sample estimated visit charge</span>
-                  <strong className="tabular-nums">₹{selectedTask.price}</strong>
+                  <span>{selectedPricing.isDiagnosis ? 'Inspection fee' : 'Service price'}</span>
+                  <strong className="tabular-nums">
+                    {selectedPricing.isDiagnosis && selectedPricing.inspectionFee
+                      ? `₹${selectedPricing.inspectionFee}`
+                      : selectedPricing.displayPrice}
+                  </strong>
                 </div>
+                {selectedPricing.isDiagnosis && (
+                  <div className="flex justify-between text-xs text-muted">
+                    <span>Repair cost</span>
+                    <span>Price after diagnosis</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm">
                   <span>Simulated advance</span>
                   <strong className="tabular-nums">₹{bookingAdvance}</strong>
                 </div>
                 <hr />
                 <div className="flex justify-between text-sm font-bold">
-                  <span>Balance after visit</span>
+                  <span>{selectedPricing.isDiagnosis ? 'Inspection balance after visit' : 'Balance after visit'}</span>
                   <span className="tabular-nums">₹{balanceDue}</span>
                 </div>
                 <small>

@@ -10,6 +10,7 @@ import {
   warrantyDays,
 } from '../data/catalog.js'
 import { buildDemoSessionForRole, isSessionIdValidForRole } from './auth.js'
+import { selectAutoAssignedProvider } from './scheduling.js'
 import {
   corporateClients,
   customers,
@@ -240,7 +241,14 @@ function makeJobEntry(state, source, payload, now = Date.now()) {
       preferredProviderNote = `${preferred.name} is currently unavailable for this service/PIN. Pending manual assignment.`
     }
   } else if (payload.autoAssign && payload.type !== 1 && payload.type !== 2) {
-    const best = rankEligibleProviders(state.serviceProviders, draftForCheck, state.jobs)[0]
+    const best = selectAutoAssignedProvider({
+      providers: state.serviceProviders,
+      jobDraft: draftForCheck,
+      jobs: state.jobs,
+      scheduledDate: payload.scheduledDate,
+      scheduledSlot: payload.scheduledSlot,
+      now,
+    })
     if (best) {
       assignedProviderId = best.provider.id
       status = 'assigned'

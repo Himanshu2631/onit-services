@@ -326,20 +326,13 @@ export default function AssistantActions({ cards = [], onSendQuick, onClosePanel
                 ))}
               </ul>
               <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  className="btn py-1.5 px-3 min-h-[36px] text-xs flex-1"
-                  onClick={() => {
-                    onClosePanel?.()
-                    open('booking', {
-                      serviceId: card.serviceId,
-                      q: card.issueText || '',
-                      pincode: card.pincode || '',
-                    })
-                  }}
+                <Link
+                  to={`/services/${card.serviceId}`}
+                  className="btn py-1.5 px-3 min-h-[36px] text-xs flex-1 text-center"
+                  onClick={() => onClosePanel?.()}
                 >
-                  Book service
-                </button>
+                  View &amp; book
+                </Link>
                 <button
                   type="button"
                   className="outline-btn py-1.5 px-3 min-h-[36px] text-xs"

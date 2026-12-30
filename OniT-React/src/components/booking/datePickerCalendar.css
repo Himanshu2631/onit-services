@@ -1,0 +1,216 @@
+/* Interactive DatePickerCalendar:
+ * Desktop: anchored popover under date selector.
+ * Mobile (<640px): responsive bottom sheet above booking modal.
+ */
+
+.dpc-root {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+}
+
+.dpc-backdrop {
+  display: none;
+}
+
+.dpc-surface {
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background: #ffffff;
+  border: 1px solid #cde2dd;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 18px 40px rgba(11, 48, 46, 0.18);
+}
+
+.dpc-handle {
+  display: none;
+}
+
+.dpc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dpc-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dpc-month-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #102b2b;
+  text-align: center;
+  flex: 1;
+}
+
+.dpc-nav-btn,
+.dpc-close-mobile {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #dce8e5;
+  background: #ffffff;
+  color: #102b2b;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.dpc-nav-btn:hover:not(:disabled),
+.dpc-close-mobile:hover {
+  background: #effaf7;
+  border-color: #00766c;
+  color: #00766c;
+}
+
+.dpc-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.dpc-close-mobile {
+  display: none;
+}
+
+.dpc-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #607470;
+}
+
+.dpc-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.dpc-empty {
+  height: 36px;
+}
+
+.dpc-day {
+  appearance: none;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #ffffff;
+  color: #102b2b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.dpc-day:hover:not(:disabled) {
+  background: #effaf7;
+  border-color: #9ec8c0;
+}
+
+.dpc-day.is-today:not(.is-selected) {
+  border-color: #00766c;
+  color: #00766c;
+  font-weight: 700;
+}
+
+.dpc-day.is-selected {
+  background: #00766c;
+  border-color: #00766c;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.dpc-day:disabled {
+  color: #b0bfbc;
+  background: #f6f9f8;
+  cursor: not-allowed;
+}
+
+.dpc-day.is-unavailable:not(.is-selected) {
+  text-decoration: line-through;
+}
+
+.dpc-day:focus-visible,
+.dpc-nav-btn:focus-visible,
+.dpc-close-mobile:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+.dpc-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e7f0ee;
+}
+
+.dpc-foot-btn {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 639px) {
+  .dpc-root {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .dpc-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 48, 46, 0.45);
+    border: 0;
+  }
+
+  .dpc-surface {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 32px rgba(11, 48, 46, 0.24);
+  }
+
+  .dpc-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cde0dc;
+    margin: 0 auto 10px;
+  }
+
+  .dpc-close-mobile {
+    display: inline-grid;
+  }
+
+  .dpc-day,
+  .dpc-empty {
+    height: 40px;
+  }
+}

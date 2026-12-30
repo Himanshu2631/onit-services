@@ -70,9 +70,14 @@ test('change task updates fee label and honest scope fallback without fabricatin
   assert.equal(getFeeTypeLabel(serviceTask.feeType), 'Base service estimate')
 
   const scope = getTaskScope(ac, visitTask)
-  assert.equal(scope.isGeneralFallback, true)
-  assert.ok(scope.included[0].includes('not listed in the current catalogue'))
-  assert.ok(scope.excluded[0].includes('Spare parts'))
+  assert.equal(scope.isGeneralFallback, false)
+  assert.ok(scope.included.length > 0)
+  assert.ok(scope.excluded.length > 0)
+
+  const fallbackScope = getTaskScope(ac, { id: 'custom-task', name: 'Custom task' })
+  assert.equal(fallbackScope.isGeneralFallback, true)
+  assert.ok(fallbackScope.included[0].includes('not listed in the current catalogue'))
+  assert.ok(fallbackScope.excluded[0].includes('Spare parts'))
 })
 
 test('preferred provider revalidation flags incompatible service or inactive PIN honestly', () => {

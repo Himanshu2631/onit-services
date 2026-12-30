@@ -172,6 +172,8 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
     if (match.mode === 'legacy') {
       const serviceName = services[match.category]
       const taskName = tasks[match.category][match.taskIndex]
+      const matchedSvc = getServiceById(match.serviceId)
+      const matchedTask = matchedSvc?.tasks?.[match.taskIndex]
       return [
         {
           id: 'primary-match',
@@ -182,29 +184,36 @@ export default function SmartSearch({ inputRef, onBookingJump }) {
             ? match.prior
               ? 'Possible repeat issue · Matches past visit #' + reference(match.prior)
               : 'Possible repeat issue · Support can review manually'
-            : 'From ₹' + prices[match.category][match.taskIndex] + ' · Continue to booking',
+            : 'From ₹' + prices[match.category][match.taskIndex] + ' · View service page',
           repeat: match.repeat,
-          action: () => open('booking', { q: query.trim() }),
+          action: () =>
+            match.serviceId && onBookingJump
+              ? onBookingJump(match.serviceId, matchedTask?.id || '')
+              : open('booking', { q: query.trim() }),
         },
         {
           id: 'browse-category',
           kind: 'browse',
           title: 'Browse all ' + serviceName.toLowerCase() + ' options',
           subtitle: tasks[match.category].join(' · '),
-          action: () => open('booking', { i: match.category, q: '' }),
+          action: () =>
+            match.serviceId && onBookingJump
+              ? onBookingJump(match.serviceId, '')
+              : open('booking', { i: match.category, q: '' }),
         },
       ]
     }
     if (match.mode === 'extended') {
       const svc = getServiceById(match.serviceId)
+      const matchedTask = svc?.tasks?.[match.taskIndex]
       return [
         {
           id: 'extended-match',
           kind: 'browse',
           title: svc?.name || 'Matched service',
-          subtitle: 'View available tasks and sample pricing on Services page',
+          subtitle: 'View available services and sample pricing',
           repeat: match.repeat,
-          action: () => onBookingJump?.(match.serviceId),
+          action: () => onBookingJump?.(match.serviceId, matchedTask?.id || ''),
         },
       ]
     }

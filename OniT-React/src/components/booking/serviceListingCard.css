@@ -1,0 +1,360 @@
+/* Unified nested sub-service card — mint-grey surface, 16px radius,
+ * 120×120px right image, bottom divider with View details + Select + button.
+ */
+
+.slc-card {
+  background: #f8fbfa;
+  border: 1px solid #dce8e5;
+  border-radius: 16px;
+  padding: 16px 18px;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.slc-card:hover {
+  border-color: #9ec8c0;
+  box-shadow: 0 6px 18px rgba(11, 48, 46, 0.06);
+}
+
+.slc-card.is-selected {
+  background: #effaf7;
+  border-color: #00766c;
+  box-shadow: 0 0 0 1px rgba(0, 118, 108, 0.14), 0 6px 18px rgba(11, 48, 46, 0.07);
+}
+
+.slc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.slc-left {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.slc-promo {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #00766c;
+  margin-bottom: 4px;
+}
+
+.slc-title {
+  margin: 0;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #102b2b;
+}
+
+.slc-rating-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #364b47;
+  cursor: pointer;
+}
+
+.slc-rating-star {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #d99200;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.slc-rating-star.is-new {
+  background: #e6f6f2;
+  color: #00766c;
+}
+
+.slc-rating-text {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+  text-decoration-color: #9bb5b0;
+}
+
+.slc-rating-text.is-new {
+  text-decoration: none;
+  color: #00766c;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.slc-rating-btn:hover .slc-rating-text {
+  color: #00766c;
+  text-decoration-color: #00766c;
+}
+
+.slc-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.slc-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #102b2b;
+}
+
+.slc-price.is-diagnosis {
+  font-size: 16.5px;
+  color: #00685f;
+}
+
+.slc-original {
+  font-size: 14px;
+  color: #6b7d79;
+  text-decoration: line-through;
+}
+
+.slc-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  color: #526460;
+}
+
+.slc-dot {
+  color: #8ea39f;
+}
+
+.slc-price-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #526460;
+}
+
+.slc-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #00766c;
+}
+
+.slc-bullets {
+  margin: 10px 0 0;
+  padding: 10px 0 0 17px;
+  width: 100%;
+  border-top: 1px dashed #d6e5e2;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #4f6460;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Right photograph — 120×120px, no overlapping buttons */
+.slc-media {
+  width: 120px;
+  height: 120px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e1eeeb;
+  flex-shrink: 0;
+}
+
+.slc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slc-img.is-contain {
+  object-fit: contain;
+  padding: 6px;
+}
+
+/* Bottom divider + action row */
+.slc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #e1eeeb;
+}
+
+.slc-details-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #00766c;
+  cursor: pointer;
+}
+
+.slc-details-toggle:hover {
+  text-decoration: underline;
+}
+
+.slc-chevron {
+  transition: transform 180ms ease;
+}
+
+.slc-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.slc-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slc-option-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #526460;
+  white-space: nowrap;
+}
+
+.slc-select-btn {
+  appearance: none;
+  min-width: 102px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1.5px solid #00766c;
+  background: #ffffff;
+  color: #00766c;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.slc-select-btn:hover {
+  background: #effaf7;
+}
+
+.slc-select-btn.is-selected {
+  background: #00766c;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 118, 108, 0.22);
+}
+
+.slc-rating-btn:focus-visible,
+.slc-details-toggle:focus-visible,
+.slc-select-btn:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.slc-details-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+}
+
+.slc-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.slc-details-grid strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #102b2b;
+  margin-bottom: 5px;
+}
+
+.slc-details-grid ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #4f6460;
+}
+
+@media (max-width: 639px) {
+  .slc-card {
+    padding: 14px 14px 13px;
+  }
+
+  .slc-top {
+    gap: 12px;
+  }
+
+  .slc-title {
+    font-size: 16.5px;
+  }
+
+  .slc-price {
+    font-size: 16px;
+  }
+
+  .slc-media {
+    width: 88px;
+    height: 88px;
+    border-radius: 12px;
+  }
+
+  .slc-select-btn {
+    min-width: 92px;
+    min-height: 35px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .slc-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slc-card,
+  .slc-chevron,
+  .slc-select-btn {
+    transition: none;
+  }
+}

@@ -5068,9 +5068,13 @@
     height: 34px;
   }
 
+  .wizard-date-wrap {
+    position: relative;
+  }
+
   .wizard-date-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -5078,17 +5082,108 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 10px 8px;
+    justify-content: center;
+    gap: 3px;
+    min-height: 62px;
+    padding: 9px 6px;
     border-radius: 12px;
     border: 1px solid var(--color-line);
     background: var(--color-surface);
+    text-align: center;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .wizard-date-btn:hover {
+    border-color: #9ec8c0;
+    background: #f6fbfa;
   }
 
   .wizard-date-btn.is-selected {
     border-color: var(--color-brand);
     background: var(--color-mint);
     color: var(--color-brand);
+    box-shadow: 0 0 0 1px rgba(0, 118, 108, 0.14);
+  }
+
+  @media (max-width: 520px) {
+    .wizard-date-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Grouped Time Slots (Morning / Afternoon / Evening) */
+  .wizard-slot-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wizard-slot-group-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .wizard-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  @media (max-width: 639px) {
+    .wizard-slot-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .wizard-slot-btn {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--color-line);
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .wizard-slot-btn:hover:not(:disabled) {
+    background: #f5fbf9;
+    border-color: #8cc2b8;
+  }
+
+  .wizard-slot-btn.is-selected {
+    background: #effaf7;
+    border-color: #00766c;
+    color: #00766c;
+    box-shadow: 0 0 0 1px rgba(0, 118, 108, 0.16);
+  }
+
+  .wizard-slot-btn:disabled {
+    background: #f3f6f5;
+    border-color: #e4ecea;
+    color: #96a6a2;
+    cursor: not-allowed;
+  }
+
+  .wizard-slot-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: #9a3412;
   }
 
   .wizard-summary-card {

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   CalendarDays,
@@ -11,12 +11,16 @@ import {
   X,
 } from 'lucide-react'
 import {
-  availableSlots,
   getServiceById,
-  slots,
-  visitDate,
   warrantyDays,
 } from '../../data/catalog'
+import {
+  addDaysToIsoDate,
+  BOOKING_TIME_SLOTS,
+  evaluateSlotsForDate,
+  formatBookingDateLabel,
+  getIstNowParts,
+} from '../../utils/scheduling'
 import { usePlatform } from '../../context/AppContext'
 import { getBookingActions } from '../../utils/customerBookings'
 import { StatusBadge } from '../common/DashboardUI'
@@ -62,8 +66,8 @@ export default function BookingDetailsDrawer({
   const prevFocusRef = useRef(null)
 
   const [mode, setMode] = useState(initialPanel) // '', 'reschedule', 'cancel', 'invoice'
-  const [newDay, setNewDay] = useState(1)
-  const [newSlot, setNewSlot] = useState(0)
+  const [newDateIso, setNewDateIso] = useState(() => addDaysToIsoDate(getIstNowParts().isoDate, 1))
+  const [newSlot, setNewSlot] = useState('')
 
   useEffect(() => {
     setMode(initialPanel || '')
@@ -118,10 +122,42 @@ export default function BookingDetailsDrawer({
     job.status === 'under_review'
       ? 0
       : PROGRESS_STEPS.findIndex((s) => s.key === job.status)
-  const validDays = [0, 1, 2].filter((d) => availableSlots(d).length > 0)
-  const activeDay = validDays.includes(newDay) ? newDay : (validDays[0] ?? 1)
-  const activeSlots = availableSlots(activeDay)
-  const activeSlot = activeSlots.includes(newSlot) ? newSlot : (activeSlots[0] ?? 0)
+  const rescheduleDays = useMemo(() => {
+    const todayIso = getIstNowParts().isoDate
+    return [0, 1, 2, 3, 4, 5, 6]
+      .map((offset) => addDaysToIsoDate(todayIso, offset))
+      .filter((iso) =>
+        evaluateSlotsForDate({
+          isoDate: iso,
+          service: { id: job?.serviceId },
+          pincode: job?.pincode,
+          areaIndex: job?.areaIndex,
+          providers: state.serviceProviders,
+          jobs: state.jobs,
+        }).some((s) => s.available),
+      )
+  }, [job?.serviceId, job?.pincode, job?.areaIndex, state.serviceProviders, state.jobs])
+
+  const activeDateIso = rescheduleDays.includes(newDateIso)
+    ? newDateIso
+    : rescheduleDays[0] || getIstNowParts().isoDate
+
+  const activeSlots = useMemo(
+    () =>
+      evaluateSlotsForDate({
+        isoDate: activeDateIso,
+        service: { id: job?.serviceId },
+        pincode: job?.pincode,
+        areaIndex: job?.areaIndex,
+        providers: state.serviceProviders,
+        jobs: state.jobs,
+      }).filter((s) => s.available),
+    [activeDateIso, job?.serviceId, job?.pincode, job?.areaIndex, state.serviceProviders, state.jobs],
+  )
+
+  const activeSlotLabel = activeSlots.some((s) => s.label === newSlot)
+    ? newSlot
+    : activeSlots[0]?.label || BOOKING_TIME_SLOTS[0].label
 
   const partsCost = Number.isFinite(invoice?.partsCost) ? invoice.partsCost : 0
   const visitCharge = Number.isFinite(invoice?.serviceCharge) ? invoice.serviceCharge : (job.amount || 0)
@@ -342,28 +378,36 @@ export default function BookingDetailsDrawer({
                 <select
                   className="ds-select min-h-[40px] text-xs"
                   aria-label="New appointment date"
-                  value={activeDay}
+                  value={activeDateIso}
                   onChange={(e) => {
-                    const d = Number(e.target.value)
-                    setNewDay(d)
-                    setNewSlot(availableSlots(d)[0] ?? 0)
+                    const nextIso = e.target.value
+                    setNewDateIso(nextIso)
+                    const nextAvail = evaluateSlotsForDate({
+                      isoDate: nextIso,
+                      service: { id: job?.serviceId },
+                      pincode: job?.pincode,
+                      areaIndex: job?.areaIndex,
+                      providers: state.serviceProviders,
+                      jobs: state.jobs,
+                    }).find((s) => s.available)
+                    setNewSlot(nextAvail?.label || '')
                   }}
                 >
-                  {validDays.map((d) => (
-                    <option key={d} value={d}>
-                      {visitDate(d)}
+                  {rescheduleDays.map((iso) => (
+                    <option key={iso} value={iso}>
+                      {formatBookingDateLabel(iso)}
                     </option>
                   ))}
                 </select>
                 <select
                   className="ds-select min-h-[40px] text-xs"
                   aria-label="New time slot"
-                  value={activeSlot}
-                  onChange={(e) => setNewSlot(Number(e.target.value))}
+                  value={activeSlotLabel}
+                  onChange={(e) => setNewSlot(e.target.value)}
                 >
                   {activeSlots.map((s) => (
-                    <option key={s} value={s}>
-                      {slots[s]}
+                    <option key={s.id} value={s.label}>
+                      {s.label}
                     </option>
                   ))}
                 </select>
@@ -373,9 +417,10 @@ export default function BookingDetailsDrawer({
                   type="button"
                   className="btn py-2 px-3 min-h-[38px] text-xs flex-1"
                   onClick={() => {
-                    actions.rescheduleBooking(job.id, visitDate(activeDay), slots[activeSlot])
+                    const formattedDate = formatBookingDateLabel(activeDateIso)
+                    actions.rescheduleBooking(job.id, formattedDate, activeSlotLabel)
                     setMode('')
-                    onFeedback?.(`Booking #${job.ref} rescheduled to ${visitDate(activeDay)} · ${slots[activeSlot]}.`)
+                    onFeedback?.(`Booking #${job.ref} rescheduled to ${formattedDate} · ${activeSlotLabel}.`)
                   }}
                 >
                   Save schedule

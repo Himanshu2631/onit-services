@@ -28,7 +28,7 @@ const PUBLIC_TASK_IMAGES_DIR = path.resolve(__dirname, '../public/task-images')
 test('all 9 categories and all 27 tasks have centralized media, icon, and disk-verified WebP mappings', () => {
   assert.equal(serviceCatalog.length, 9)
   const diskFiles = new Set(
-    fs.readdirSync(PUBLIC_TASK_IMAGES_DIR).filter((f) => f.endsWith('.webp')),
+    fs.readdirSync(PUBLIC_TASK_IMAGES_DIR).filter((f) => /\.(webp|jpg|png)$/.test(f)),
   )
   const usedFiles = new Set()
   let totalTasks = 0
@@ -41,7 +41,7 @@ test('all 9 categories and all 27 tasks have centralized media, icon, and disk-v
       assert.ok(compositeKey in TASK_IMAGE_BY_SERVICE_TASK, `missing composite key ${compositeKey}`)
       assert.ok(task.id in TASK_IMAGE_MAP, `missing TASK_IMAGE_MAP slot for ${task.id}`)
       const src = getTaskImageSrc(task.id, svc.id)
-      assert.match(src, /^\/task-images\/[a-z0-9-]+\.webp$/)
+      assert.match(src, /^\/task-images\/[a-z0-9-]+\.(webp|jpg|png)$/)
       const filename = src.replace('/task-images/', '')
       assert.ok(diskFiles.has(filename), `missing file on disk: ${filename}`)
       usedFiles.add(filename)
@@ -52,9 +52,19 @@ test('all 9 categories and all 27 tasks have centralized media, icon, and disk-v
     }
   }
 
-  assert.equal(totalTasks, 27)
-  assert.equal(usedFiles.size, 27, 'every task should map to a unique image file')
-  assert.equal(diskFiles.size, 27, 'no orphan unused task images on disk')
+  for (const svc of serviceCatalog) {
+    for (const task of svc.tasks) {
+      for (const opt of task.repairOptions || []) {
+        const optFile = String(opt.image || '').replace('/task-images/', '')
+        assert.ok(diskFiles.has(optFile), `missing repair option image on disk: ${optFile}`)
+        usedFiles.add(optFile)
+      }
+    }
+  }
+
+  assert.equal(totalTasks, 29)
+  assert.equal(usedFiles.size, 33, 'every task and repair option should map to a unique image file')
+  assert.equal(diskFiles.size, 33, 'no orphan unused task images on disk')
 })
 
 test('getTaskImageSrc enforces composite serviceId:taskId pairing and returns empty fallback when missing', () => {

@@ -1,0 +1,1077 @@
+/* Dedicated category service listing page (/services/:categoryId)
+ * Two-column Urban Company–style browsing in OniT branding (#00766C, #EFFAF7, 16–20px radius).
+ */
+
+.scp-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 0 56px;
+  min-width: 0;
+}
+
+.scp-page.has-mobile-bar {
+  padding-bottom: 136px;
+}
+
+/* Breadcrumb */
+.scp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #526460;
+  margin-bottom: 14px;
+}
+
+.scp-breadcrumb a {
+  color: #00766c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.scp-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.scp-breadcrumb span[aria-current='page'] {
+  color: #102b2b;
+  font-weight: 600;
+}
+
+/* Compact Category Header */
+.scp-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #ffffff 0%, #effaf7 100%);
+  border: 1px solid #d5e7e3;
+  box-shadow: 0 2px 10px rgba(11, 48, 46, 0.04);
+  margin-bottom: 24px;
+}
+
+.scp-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.scp-hero-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.scp-hero-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.scp-hero-thumb-fallback {
+  width: 68px;
+  height: 68px;
+  display: inline-grid;
+  place-items: center;
+  color: #00766c;
+}
+
+.scp-hero-copy {
+  min-width: 0;
+}
+
+.scp-hero-copy h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #102b2b;
+}
+
+.scp-hero-copy p {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #526460;
+}
+
+.scp-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.scp-loc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cfe3df;
+  font-size: 13px;
+  color: #102b2b;
+}
+
+.scp-loc-text {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scp-loc-change {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #00766c;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.scp-avail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #e5f6f1;
+  border: 1px solid #b9e2d8;
+  color: #00685f;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.scp-avail-pill.is-empty {
+  background: #fff6ed;
+  border-color: #f3d2b3;
+  color: #9a3412;
+}
+
+.scp-avail-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00766c;
+}
+
+.scp-avail-dot.is-empty {
+  background: #c2410c;
+}
+
+/* Two-Column Layout (66% / 34%) */
+.scp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(290px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.scp-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scp-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scp-list-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #102b2b;
+  letter-spacing: -0.015em;
+}
+
+.scp-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #526460;
+}
+
+.scp-group-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scp-group-pill {
+  appearance: none;
+  border: 1px solid #d5e5e1;
+  background: #ffffff;
+  color: #364b47;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.scp-group-pill.is-active {
+  background: #00766c;
+  border-color: #00766c;
+  color: #ffffff;
+}
+
+.scp-group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scp-group-title {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #102b2b;
+}
+
+.scp-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Individual Service Listing Card */
+.scp-item-card {
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(11, 48, 46, 0.035);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.scp-item-card:hover {
+  border-color: #9ec8c0;
+  box-shadow: 0 8px 22px rgba(11, 48, 46, 0.07);
+}
+
+.scp-item-card.is-selected {
+  background: #f4fbf9;
+  border-color: #00766c;
+  box-shadow: 0 0 0 1px rgba(0, 118, 108, 0.16), 0 8px 22px rgba(11, 48, 46, 0.08);
+}
+
+.scp-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.scp-item-content {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.scp-promo-label {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #00766c;
+  margin-bottom: 4px;
+}
+
+.scp-item-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scp-item-name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #102b2b;
+}
+
+.scp-rating-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #364b47;
+  cursor: pointer;
+}
+
+.scp-rating-star {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #d99200;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scp-rating-star.is-new {
+  background: #effaf7;
+  color: #00766c;
+}
+
+.scp-rating-text {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+  text-decoration-color: #9bb5b0;
+  font-weight: 500;
+}
+
+.scp-rating-text.is-new {
+  text-decoration: none;
+  color: #00766c;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.scp-rating-btn:hover .scp-rating-text {
+  color: #00766c;
+  text-decoration-color: #00766c;
+}
+
+.scp-rating-btn:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.scp-selected-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #d7f2ec;
+  color: #00685f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scp-item-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.scp-item-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #102b2b;
+}
+
+.scp-item-price.is-diagnosis,
+.scp-item-price.is-inspection {
+  font-size: 16.5px;
+  color: #00685f;
+}
+
+.scp-item-original {
+  font-size: 14px;
+  color: #6b7d79;
+  text-decoration: line-through;
+}
+
+.scp-item-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: #526460;
+}
+
+.scp-dot {
+  color: #8ea39f;
+}
+
+.scp-inspection-note {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #526460;
+}
+
+.scp-unit-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #00766c;
+}
+
+.scp-item-desc {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #4f6460;
+}
+
+.scp-item-inclusions {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  padding-left: 17px;
+  width: 100%;
+  border-top: 1px dashed #dfebe8;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4f6460;
+}
+
+.scp-sub-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scp-item-card--nested {
+  background: #f9fcfb;
+  box-shadow: none;
+}
+
+.scp-item-card--nested.is-selected {
+  background: #effaf7;
+}
+
+.scp-item-meta-note {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: #526460;
+}
+
+.scp-item-media-col {
+  flex-shrink: 0;
+}
+
+.scp-item-media {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e4eeec;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.scp-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.scp-item-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e7f0ee;
+}
+
+/* Expandable Service Group Card (AC Services) */
+.scp-group-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+}
+
+.scp-group-trigger:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.scp-group-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e7f0ee;
+}
+
+.scp-group-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #526460;
+}
+
+.scp-sub-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    margin-top 200ms ease;
+}
+
+.scp-sub-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 12px;
+}
+
+.scp-sub-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.scp-sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scp-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fbfa;
+  border: 1px solid #e1eeeb;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.scp-sub-row.is-selected {
+  background: #effaf7;
+  border-color: #00766c;
+}
+
+.scp-sub-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.scp-sub-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #102b2b;
+}
+
+.scp-sub-desc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #526460;
+}
+
+.scp-sub-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.scp-sub-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #102b2b;
+  white-space: nowrap;
+}
+
+.scp-sub-price.is-inspection {
+  color: #00685f;
+}
+
+.scp-details-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #00766c;
+  cursor: pointer;
+}
+
+.scp-details-toggle:hover {
+  text-decoration: underline;
+}
+
+.scp-details-chevron {
+  transition: transform 180ms ease;
+}
+
+.scp-details-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.scp-select-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 104px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1.5px solid #00766c;
+  background: #ffffff;
+  color: #00766c;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.scp-select-btn:hover {
+  background: #effaf7;
+}
+
+.scp-select-btn.is-selected {
+  background: #00766c;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 118, 108, 0.22);
+}
+
+.scp-select-btn:focus-visible,
+.scp-details-toggle:focus-visible,
+.scp-remove-btn:focus-visible,
+.scp-loc-change:focus-visible {
+  outline: 2px solid #00766c;
+  outline-offset: 2px;
+}
+
+/* Expandable Details Drawer Inside Card */
+.scp-details-panel {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8fbfa;
+  border: 1px solid #e1eeeb;
+}
+
+.scp-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.scp-details-grid strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #102b2b;
+  margin-bottom: 5px;
+}
+
+.scp-details-grid ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #4f6460;
+}
+
+.scp-disclosure {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #526460;
+  margin: 2px 0 0;
+}
+
+/* Sticky Right Booking Summary */
+.scp-sidebar {
+  position: sticky;
+  top: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.scp-summary-card {
+  background: #ffffff;
+  border: 1px solid #d5e7e3;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 6px 20px rgba(11, 48, 46, 0.06);
+}
+
+.scp-summary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e7f0ee;
+}
+
+.scp-summary-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #102b2b;
+}
+
+.scp-summary-head span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #00766c;
+}
+
+.scp-summary-body {
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scp-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #effaf7;
+  border: 1px solid #cde8e1;
+}
+
+.scp-summary-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.scp-summary-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.scp-summary-task {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #102b2b;
+  line-height: 1.25;
+}
+
+.scp-summary-type {
+  display: block;
+  font-size: 12px;
+  color: #4f6460;
+  margin-top: 2px;
+}
+
+.scp-remove-btn {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #c6e0da;
+  background: #ffffff;
+  color: #4f6460;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.scp-remove-btn:hover {
+  background: #fee4e2;
+  border-color: #f4b4af;
+  color: #b42318;
+}
+
+.scp-summary-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.scp-summary-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.scp-summary-rows dt {
+  color: #526460;
+}
+
+.scp-summary-rows dd {
+  margin: 0;
+  font-weight: 700;
+  color: #102b2b;
+  text-align: right;
+}
+
+.scp-continue-btn {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.scp-single-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: #607470;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.scp-summary-empty {
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scp-summary-empty p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #526460;
+}
+
+.scp-trust-card {
+  background: #f5faf8;
+  border: 1px solid #dce8e5;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scp-trust-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #3a524e;
+}
+
+/* Sticky Mobile Bottom Booking Summary (hidden on desktop) */
+.scp-mobile-bar {
+  display: none;
+}
+
+/* Not-Found State */
+.scp-not-found {
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 32px 24px;
+  background: #ffffff;
+  border: 1px solid #dce8e5;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.scp-not-found h1 {
+  margin: 0;
+  font-size: 24px;
+  color: #102b2b;
+}
+
+.scp-not-found p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #526460;
+}
+
+/* Responsive (Tablet & Mobile <= 1023px) */
+@media (max-width: 1023px) {
+  .scp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scp-sidebar {
+    display: none;
+  }
+
+  .scp-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    z-index: 44;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #ffffff;
+    border-top: 1px solid #cfe3df;
+    box-shadow: 0 -8px 24px rgba(11, 48, 46, 0.12);
+  }
+
+  .scp-mobile-bar-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .scp-mobile-bar-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: #526460;
+  }
+
+  .scp-mobile-bar-price {
+    font-size: 17px;
+    font-weight: 700;
+    color: #102b2b;
+    white-space: nowrap;
+  }
+
+  .scp-mobile-bar-btn {
+    min-height: 42px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .scp-page {
+    padding: 14px 0 40px;
+  }
+
+  .scp-hero {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .scp-hero-thumb,
+  .scp-hero-thumb-fallback {
+    width: 56px;
+    height: 56px;
+  }
+
+  .scp-item-card {
+    padding: 15px 15px 13px;
+    border-radius: 16px;
+  }
+
+  .scp-item-top {
+    gap: 12px;
+  }
+
+  .scp-item-media {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+  }
+
+  .scp-item-name {
+    font-size: 16px;
+  }
+
+  .scp-sub-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .scp-sub-actions {
+    justify-content: space-between;
+  }
+
+  .scp-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scp-item-card,
+  .scp-details-chevron,
+  .scp-select-btn,
+  .scp-group-pill,
+  .scp-sub-collapse,
+  .scp-sub-row {
+    transition: none;
+  }
+}

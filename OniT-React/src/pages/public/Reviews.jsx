@@ -25,11 +25,8 @@ export default function ReviewsPage() {
 
   function handleExploreService(story) {
     if (story?.serviceId && getServiceById(story.serviceId)) {
-      open('category', {
-        serviceId: story.serviceId,
-        pin: currentPin,
-        location: area,
-      })
+      navigate('/services/' + encodeURIComponent(story.serviceId))
+      window.scrollTo(0, 0)
       return
     }
     navigate('/services')
